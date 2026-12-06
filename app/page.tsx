@@ -17,6 +17,7 @@ import MobileActionBar from "@/components/landing/MobileActionBar";
 import ImageCarousel from "@/components/ImageCarousel";
 import EnquiryForm from "@/components/landing/EnquiryForm";
 import Reviews from "@/components/Reviews";
+import PopularSearches from '@/components/PopularSearches';
 
 export default function HomePage() {
   const [isLoading, setIsLoading] = useState(true);

@@ -5,6 +5,7 @@ import {
   ArrowRight, ArrowUpRight, CalendarCheck, CarFront,
   CircleHelp, Gauge, MapPin, MessageSquareText, Settings2,
   Wallet, Zap, Banknote, Landmark, BookOpenCheck, ReceiptText,
+  Users, ClipboardCheck, IndianRupee,
 } from "lucide-react";
 
 const quickActions = [
@@ -13,6 +14,7 @@ const quickActions = [
   { label: "View enquiries", href: "/admin/leads", icon: MessageSquareText, tone: "violet" },
   { label: "Manage advance bookings", href: "/admin/advance-bookings", icon: CarFront, tone: "green" },
   { label: "Cash & Accounts", href: "/admin/accounts", icon: Wallet, tone: "blue" },
+  { label: "Driver Duty & Salary", href: "/admin/drivers", icon: ClipboardCheck, tone: "orange" },
 ];
 
 function MetricCard({ title, value, note, icon: Icon, tint }: {
@@ -25,15 +27,17 @@ function MetricCard({ title, value, note, icon: Icon, tint }: {
     green: "bg-emerald-50 text-emerald-600",
     violet: "bg-violet-50 text-violet-600",
   };
-  return <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
-    <div className="flex items-start justify-between gap-3">
-      <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tint]}`}><Icon size={20}/></div>
-      <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-400">Live data pending</span>
+  return (
+    <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm sm:p-5">
+      <div className="flex items-start justify-between gap-3">
+        <div className={`flex h-10 w-10 items-center justify-center rounded-xl ${tones[tint]}`}><Icon size={20}/></div>
+        <span className="rounded-full bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-400">Live data pending</span>
+      </div>
+      <p className="mt-4 text-xs font-semibold text-slate-500">{title}</p>
+      <p className="mt-1 text-2xl font-black tracking-tight text-slate-900">{value}</p>
+      <p className="mt-1 text-[11px] text-slate-400">{note}</p>
     </div>
-    <p className="mt-4 text-xs font-semibold text-slate-500">{title}</p>
-    <p className="mt-1 text-2xl font-black tracking-tight text-slate-900">{value}</p>
-    <p className="mt-1 text-[11px] text-slate-400">{note}</p>
-  </div>;
+  );
 }
 
 export default function AdminDashboardPage() {
@@ -69,6 +73,36 @@ export default function AdminDashboardPage() {
             <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-4"><div className="flex items-center gap-2 text-blue-100"><Wallet size={16}/><span className="text-[11px] font-bold">Dual fare view</span></div><p className="mt-2 text-xs text-white/70">Customer B2C · Vendor B2B</p></div>
             <div className="rounded-2xl border border-white/10 bg-white/[0.08] p-4"><div className="flex items-center gap-2 text-blue-100"><Settings2 size={16}/><span className="text-[11px] font-bold">Fare intelligence</span></div><p className="mt-2 text-xs text-white/70">Pickup rules · Coupons · Surcharges</p></div>
           </div>
+        </div>
+      </section>
+
+      {/* Driver Duty, Fleet Attendance & Live Payroll module entry point */}
+      <section className="relative overflow-hidden rounded-[26px] border border-amber-100 bg-white p-5 shadow-sm sm:p-6">
+        <div className="pointer-events-none absolute -right-10 -top-12 h-44 w-44 rounded-full bg-amber-50"/>
+        <div className="relative flex flex-col justify-between gap-5 lg:flex-row lg:items-center">
+          <div className="flex min-w-0 items-start gap-4">
+            <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-amber-500 to-orange-600 text-white shadow-lg shadow-amber-200">
+              <ClipboardCheck size={27}/>
+            </div>
+            <div className="min-w-0">
+              <div className="mb-1 inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-2.5 py-1 text-[9px] font-extrabold uppercase tracking-wider text-amber-700">
+                <span className="h-1.5 w-1.5 rounded-full bg-amber-500"/> Fleet & HR operations
+              </div>
+              <h2 className="text-lg font-black tracking-tight text-slate-950 sm:text-xl">Driver Attendance & Live Payroll</h2>
+              <p className="mt-1 max-w-2xl text-xs leading-5 text-slate-500 sm:text-sm">
+                Mark daily driver duty (Present, Paid Leave, Absent), assign cabs, track live salary generation, issue advance payments, auto-pay ₹200 bhatta and export monthly salary sheets.
+              </p>
+            </div>
+          </div>
+          <Link href="/admin/drivers" className="inline-flex h-11 shrink-0 items-center justify-center gap-2 rounded-xl bg-amber-600 px-5 text-sm font-extrabold text-white shadow-md shadow-amber-200 transition hover:bg-amber-700">
+            Open Driver Attendance <ArrowRight size={16}/>
+          </Link>
+        </div>
+        <div className="relative mt-5 grid grid-cols-2 gap-2 border-t border-slate-100 pt-4 sm:grid-cols-4">
+          <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3"><ClipboardCheck size={17} className="shrink-0 text-emerald-600"/><span className="text-[11px] font-bold text-slate-700">Daily Duty & Cab</span></div>
+          <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3"><IndianRupee size={17} className="shrink-0 text-blue-600"/><span className="text-[11px] font-bold text-slate-700">Live Salary & Advance</span></div>
+          <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3"><Banknote size={17} className="shrink-0 text-amber-600"/><span className="text-[11px] font-bold text-slate-700">Instant ₹200 Bhatta</span></div>
+          <div className="flex items-center gap-2 rounded-xl bg-slate-50 px-3 py-3"><Users size={17} className="shrink-0 text-violet-600"/><span className="text-[11px] font-bold text-slate-700">Drivers & Fleet</span></div>
         </div>
       </section>
 
@@ -114,7 +148,7 @@ export default function AdminDashboardPage() {
 
       <section>
         <div className="mb-3"><h2 className="text-sm font-black text-slate-900">Quick actions</h2><p className="mt-0.5 text-[11px] text-slate-400">Jump directly to your most-used workflows.</p></div>
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <div className="grid grid-cols-2 gap-3 xl:grid-cols-3">
           {quickActions.map((action) => { const Icon = action.icon; const tone = action.tone === "orange" ? "bg-orange-50 text-orange-600" : action.tone === "blue" ? "bg-blue-50 text-blue-600" : action.tone === "violet" ? "bg-violet-50 text-violet-600" : "bg-emerald-50 text-emerald-600"; return <Link key={action.label} href={action.href} className="group flex min-h-[88px] items-center gap-3 rounded-2xl border border-slate-200/80 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-blue-200 hover:shadow-md"><span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${tone}`}><Icon size={19}/></span><span className="min-w-0 flex-1 text-xs font-extrabold text-slate-700">{action.label}</span><ArrowUpRight size={15} className="shrink-0 text-slate-300 group-hover:text-blue-600"/></Link>; })}
         </div>
       </section>
