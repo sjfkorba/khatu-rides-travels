@@ -1,3 +1,5 @@
+// app/cabs/durg-bhilai/page.tsx
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -7,56 +9,69 @@ import {
   CheckCircle2,
   ChevronRight,
   Clock3,
+  Factory,
   MapPin,
-  Navigation,
   Phone,
   Plane,
+  Plus,
+  Route,
   ShieldCheck,
+  Sparkles,
   Star,
   TrainFront,
-  Users,
+  WalletCards,
+  Zap,
 } from "lucide-react";
 
+import Navbar from "@/components/landing/Navbar";
+import FareCalculator from "@/components/FareCalculator";
 import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
 
 /* =========================================================
-   BRAND / CONTACT
+   SITE & DURG-BHILAI HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
 ========================================================= */
 
-const SITE_URL = "https://www.khaturidescg.in";
+const SITE_URL = "https://khaturidescg.in";
+const PAGE_URL = `${SITE_URL}/cabs/durg-bhilai`;
+const BUSINESS_NAME = "Khatu Rides Travels Co.";
 
-const PHONE = "9244137353";
-const PHONE_DISPLAY = "+91 92441 37353";
+// Raipur Airport & Central CG Hub Desk handles Durg, Bhilai, Raipur, Rajnandgaon & Jagdalpur
+const DURG_BHILAI_DESK_PHONE = "9244137353";
+const DURG_BHILAI_DESK_DISPLAY = "+91 92441 37353";
+const KORBA_PHONE = "9893694232";
+const KORBA_PHONE_DISPLAY = "+91 98936 94232";
 const WHATSAPP = "919244137353";
+const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
-const whatsappUrl = (message: string) =>
-  `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+function waLink(message: string) {
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+}
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, mujhe Durg-Bhilai se taxi book karni hai. Please booking availability aur fare details share karein.";
+  "Namaste Khatu Rides Travels, mujhe Durg-Bhilai se taxi book karni hai. Please available vehicles aur one-way/round-trip fare details share karein.";
 
 /* =========================================================
    WHATSAPP ICON
 ========================================================= */
 
-function WhatsAppIcon({ size = 22 }: { size?: number }) {
+function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
     <svg
+      viewBox="0 0 32 32"
       width={size}
       height={size}
-      viewBox="0 0 32 32"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M16.03 3C8.86 3 3.05 8.8 3.05 15.96c0 2.28.6 4.5 1.73 6.47L3 29l6.77-1.74a12.9 12.9 0 0 0 6.26 1.61h.01c7.16 0 12.96-5.81 12.96-12.96C29 8.79 23.19 3 16.03 3Z"
+        d="M16 3.25C9.04 3.25 3.4 8.89 3.4 15.85c0 2.22.58 4.31 1.69 6.14L3.25 28.75l6.94-1.8a12.5 12.5 0 0 0 5.81 1.43h.01c6.95 0 12.59-5.64 12.59-12.6C28.6 8.89 22.96 3.25 16 3.25Z"
         fill="currentColor"
       />
       <path
-        d="M22.77 18.66c-.37-.18-2.2-1.08-2.54-1.2-.34-.13-.59-.18-.84.18-.25.37-.96 1.2-1.18 1.45-.22.25-.44.28-.81.1-.37-.19-1.56-.57-2.97-1.82-1.1-.98-1.84-2.2-2.06-2.57-.22-.37-.02-.57.16-.75.16-.16.37-.43.55-.65.18-.22.24-.37.37-.62.12-.25.06-.47-.03-.65-.1-.18-.84-2.02-1.15-2.76-.3-.73-.61-.63-.84-.64h-.72c-.25 0-.65.09-.99.47-.34.37-1.3 1.27-1.3 3.1 0 1.83 1.33 3.6 1.51 3.84.18.25 2.62 4 6.34 5.61.89.39 1.58.62 2.12.8.89.28 1.7.24 2.34.15.71-.11 2.2-.9 2.51-1.77.31-.87.31-1.61.22-1.77-.09-.15-.34-.25-.71-.43Z"
+        d="M11.05 9.85c.25-.28.53-.3.77-.3.2 0 .42 0 .61.01.2.01.46-.08.72.47.26.56.9 2.19.98 2.35.08.16.13.35.02.56-.1.2-.15.35-.3.54-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.07 1.3 2.37 1.45.3.15.48.13.66-.08.18-.2.76-.89.96-1.2.2-.31.4-.25.67-.15.28.1 1.75.83 205.98.3.15.5.23.57.36.08.13.08.77-.18 1.5-.25.72-1.47 1.38-2.03 1.46-.52.08-1.18.12-1.9-.12-.44-.15-1-.32-1.72-.64-3.03-1.3-5-4.33-5.15-4.53-.15-.2-1.23-1.64-1.23-3.13 0-1.48.77-2.2 1.05-2.5Z"
         fill="white"
       />
     </svg>
@@ -64,1383 +79,1194 @@ function WhatsAppIcon({ size = 22 }: { size?: number }) {
 }
 
 /* =========================================================
-   HIGH-INTENT ROUTES
-
-   Only verified route URLs are used here.
+   MAJOR CHHATTISGARH & INTERSTATE HUBS CONNECTED FROM DURG-BHILAI
 ========================================================= */
 
-const ROUTES = [
+const MAJOR_HUBS = [
   {
-    from: "Bhilai",
-    to: "Raipur",
-    slug: "bhilai-to-raipur-taxi",
-    distance: "Approx. 35 KM",
-    duration: "Approx. 45 Minutes",
-    type: "Intercity Cab",
-    badge: "Very High Demand",
+    name: "Raipur & Mana Airport",
+    slug: "raipur",
+    distance: "35 - 52 km • ~45 - 65 mins",
+    highway: "via NH-53 (Kumhari & Tatibandh)",
+    region: "Capital & Airport Corridor",
+    routeHref: "/cab-service/bhilai-to-raipur",
     description:
-      "Bhilai se Raipur ke liye direct one-way aur return cab enquiry.",
+      "Rapid 24/7 Durg & Bhilai to Swami Vivekananda Airport (Mana), Raipur Junction, AIIMS Tatibandh & Nava Raipur Mantralaya one-way and round-trip cabs.",
+    subHubs: [
+      { label: "Raipur Airport", href: "/airport-taxi/bhilai-to-raipur-airport" },
+      { label: "Durg → Airport", href: "/airport-taxi/durg-to-raipur-airport" },
+      { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
+      { label: "Raipur Taxi", href: "/taxi-service-in-raipur" },
+    ],
   },
   {
-    from: "Durg",
-    to: "Raipur",
-    slug: "durg-to-raipur-taxi",
-    distance: "Approx. 40 KM",
-    duration: "Approx. 1 Hour",
-    type: "Intercity Cab",
-    badge: "Popular",
+    name: "Bilaspur & High Court",
+    slug: "bilaspur",
+    distance: "155 - 165 km • ~3 hrs",
+    highway: "via Raipur Bypass & NH-130",
+    region: "Judicial & Railway Hub",
+    routeHref: "/cab-service/bhilai-to-bilaspur",
     description:
-      "Durg se Raipur ke liye comfortable cab booking for personal and business travel.",
+      "Comfortable Durg-Bhilai to Bilaspur one-way & same-day return cabs for Chhattisgarh High Court (Bodri), Bilaspur Junction, Uslapur & Apollo Hospital.",
+    subHubs: [
+      { label: "Bilaspur City", href: "/taxi-service-in-bilaspur" },
+      { label: "Uslapur Station", href: "/taxi-service-in-uslapur" },
+      { label: "Bemetara", href: "/taxi-service-in-bemetara" },
+      { label: "Mungeli", href: "/taxi-service-in-mungeli" },
+    ],
   },
   {
-    from: "Raipur",
-    to: "Bhilai",
-    slug: "raipur-to-bhilai-taxi",
-    distance: "Approx. 35 KM",
-    duration: "Approx. 45 Minutes",
-    type: "Intercity Cab",
-    badge: "Very High Demand",
+    name: "Korba & BALCO Belt",
+    slug: "korba",
+    distance: "240 - 245 km • ~5 hrs",
+    highway: "via Bilaspur NH-130 & Champa",
+    region: "Power & Industrial Corridor",
+    routeHref: "/cab-service/bhilai-to-korba",
     description:
-      "Raipur se Bhilai ke liye convenient one-way cab booking.",
+      "Direct Durg-Bhilai to Korba one-way cab with zero return fare for NTPC Jamnipali, Vedanta BALCO, SECL Dipka/Gevra/Kusmunda & Bus Stand Road.",
+    subHubs: [
+      { label: "Korba Taxi", href: "/taxi-service-in-korba" },
+      { label: "BALCO", href: "/taxi-service-in-balco" },
+      { label: "Dipka", href: "/taxi-service-in-dipka" },
+      { label: "Gevra", href: "/taxi-service-in-gevra" },
+      { label: "Champa", href: "/taxi-service-in-champa" },
+    ],
   },
   {
-    from: "Raipur",
-    to: "Durg",
-    slug: "raipur-to-durg-taxi",
-    distance: "Approx. 40 KM",
-    duration: "Approx. 1 Hour",
-    type: "Intercity Cab",
-    badge: "Popular",
+    name: "Rajnandgaon & Dongargarh",
+    slug: "rajnandgaon",
+    distance: "32 - 68 km • ~45 - 85 mins",
+    highway: "via NH-53 (Pulgaon & Somni)",
+    region: "Western CG & Temple Circuit",
+    routeHref: "/cab-service/durg-to-rajnandgaon",
     description:
-      "Raipur se Durg ke liye direct taxi service aur booking support.",
+      "Fast Durg & Bhilai to Rajnandgaon and Maa Bamleshwari Temple (Dongargarh) darshan round-trip & one-way cabs.",
+    subHubs: [
+      { label: "Rajnandgaon", href: "/taxi-service-in-rajnandgaon" },
+      { label: "Dongargarh", href: "/taxi-service-in-dongargarh" },
+      { label: "Balod", href: "/taxi-service-in-balod" },
+    ],
+  },
+  {
+    name: "Nagpur & Gondia (MH)",
+    slug: "nagpur",
+    distance: "245 km • ~4.5 - 5 hrs",
+    highway: "via Rajnandgaon, Deori & NH-53",
+    region: "Maharashtra Interstate Highway",
+    routeHref: "/outstation-cabs/bhilai-to-nagpur",
+    description:
+      "Direct interstate one-way & round-trip AC cabs from Durg & Bhilai to Nagpur Airport (Dr. Babasaheb Ambedkar), Nagpur Station, AIIMS Nagpur & Gondia.",
+    subHubs: [
+      { label: "Nagpur Outstation", href: "/outstation-cabs/durg-to-nagpur" },
+      { label: "Gondia", href: "/outstation-cabs/bhilai-to-gondia" },
+      { label: "Jabalpur", href: "/outstation-cabs/bhilai-to-jabalpur" },
+    ],
+  },
+  {
+    name: "Kawardha & Bhoramdeo",
+    slug: "kawardha",
+    distance: "115 - 135 km • ~2.5 hrs",
+    highway: "via Bemetara & Kawardha Road",
+    region: "Weekend Heritage & Temple Tour",
+    routeHref: "/tourist-taxi/bhilai-to-bhoramdeo",
+    description:
+      "Same-day family tour & pilgrimage cabs from Durg-Bhilai to Kawardha, Bhoramdeo Temple, Saroda Dadar & Chilpi Valley.",
+    subHubs: [
+      { label: "Bhoramdeo Tour", href: "/tourist-taxi/bhilai-to-bhoramdeo" },
+      { label: "Kawardha", href: "/taxi-service-in-kawardha" },
+      { label: "Bemetara", href: "/taxi-service-in-bemetara" },
+    ],
+  },
+  {
+    name: "Jagdalpur & Bastar",
+    slug: "jagdalpur",
+    distance: "325 km • ~6.5 hrs",
+    highway: "via Dhamtari, Kanker & Keshkal (NH-30)",
+    region: "Bastar & Chitrakote Gateway",
+    routeHref: "/cab-service/bhilai-to-jagdalpur",
+    description:
+      "Outstation AC SUVs & sedans from Durg-Bhilai to Kanker, Kondagaon, Jagdalpur, NMDC Nagarnar, Chitrakote & Tirathgarh Waterfalls.",
+    subHubs: [
+      { label: "Dhamtari", href: "/taxi-service-in-dhamtari" },
+      { label: "Kanker", href: "/taxi-service-in-kanker" },
+      { label: "Kondagaon", href: "/taxi-service-in-kondagaon" },
+      { label: "Jagdalpur", href: "/taxi-service-in-jagdalpur" },
+    ],
+  },
+  {
+    name: "Raigarh, Sambalpur & Jharsuguda",
+    slug: "raigarh",
+    distance: "285 - 350 km • ~5.5 - 6.5 hrs",
+    highway: "via Raipur, Saraipali & NH-53",
+    region: "Eastern Industrial & Odisha Belt",
+    routeHref: "/cab-service/bhilai-to-raigarh",
+    description:
+      "Long-distance one-way & round-trip cabs from Durg-Bhilai to JSPL Raigarh, Bargarh, Sambalpur & Jharsuguda Airport.",
+    subHubs: [
+      { label: "Raigarh", href: "/taxi-service-in-raigarh" },
+      { label: "Sambalpur", href: "/taxi-service-in-sambalpur" },
+      { label: "Jharsuguda", href: "/taxi-service-in-jharsuguda" },
+    ],
+  },
+  {
+    name: "Ambikapur & Mainpat",
+    slug: "ambikapur",
+    distance: "375 km • ~7.5 hrs",
+    highway: "via Bilaspur, Katghora & NH-130",
+    region: "North CG & Hill Station Tour",
+    routeHref: "/cab-service/bhilai-to-ambikapur",
+    description:
+      "Multi-day family tour packages & one-way cabs from Durg-Bhilai to Mainpat Hill Station, Ambikapur & Garhwa.",
+    subHubs: [
+      { label: "Ambikapur", href: "/taxi-service-in-ambikapur" },
+      { label: "Mainpat", href: "/taxi-service-in-mainpat" },
+      { label: "Garhwa", href: "/outstation-cabs/bhilai-to-garhwa" },
+    ],
   },
 ];
 
 /* =========================================================
-   SERVICES
+   DURG-BHILAI SUB-HUB & LOCAL COVERAGE
+========================================================= */
+
+const SUB_HUBS = [
+  {
+    name: "Bhilai Steel Plant & Sectors",
+    places:
+      "BSP Main Gate & Plant • Sector 1 to Sector 10 • Civic Centre • Maroda • Bhilai Nagar Station • Hospital Sector",
+  },
+  {
+    name: "Supela, Nehru Nagar & Smriti Nagar",
+    places:
+      "Supela Chowk • Nehru Nagar East & West • Smriti Nagar • Junwani • Surya Treasure Island Mall • Kohka",
+  },
+  {
+    name: "Power House, Charoda & Kumhari",
+    places:
+      "Power House Railway Station • Bhilai-3 • Charoda • Kumhari Toll Plaza • Khursipar • Chhaoni",
+  },
+  {
+    name: "Central Durg City & Junction",
+    places:
+      "Durg Railway Junction • Pulgaon Chowk • Padmanabhpur • Malviya Nagar • Station Road • Indira Market",
+  },
+  {
+    name: "South Durg, Risali & Borai",
+    places:
+      "Risali Sector • Borsi • Utai • Borai Industrial Area • Anjora • Nagpura Jain Temple • Dhamdha Road",
+  },
+  {
+    name: "Educational & Institutional Hubs",
+    places:
+      "IIT Bhilai (Kutelabhata) • CSVTU Newai • BIT Durg • Rungta College • Shankaracharya Technical Campus Junwani",
+  },
+];
+
+/* =========================================================
+   SERVICES (LINKED TO DEDICATED SERVICE PAGES)
 ========================================================= */
 
 const SERVICES = [
   {
-    icon: Car,
-    title: "One Way Taxi",
-    text: "Durg-Bhilai se Raipur aur nearby destinations ke liye one-way cab booking.",
-  },
-  {
-    icon: Navigation,
-    title: "Round Trip Cab",
-    text: "Business meetings, family travel aur scheduled return journeys ke liye round-trip cab.",
-  },
-  {
-    icon: Building2,
-    title: "Corporate Travel",
-    text: "Office visits, staff movement, business meetings aur commercial travel requirements ke liye cab.",
+    icon: Route,
+    title: "One-Way Taxi Service",
+    href: "/one-way-taxi/bhilai",
+    description:
+      "Pay strictly for one side from Durg & Bhilai to Raipur, Bilaspur, Korba, Rajnandgaon, Raigarh & Nagpur with zero return fare.",
   },
   {
     icon: Plane,
-    title: "Airport Transfer",
-    text: "Raipur Airport ke liye scheduled pickup aur drop requirements ke liye advance booking enquiry.",
+    title: "Raipur Airport Taxi (Mana)",
+    href: "/airport-taxi/bhilai-to-raipur-airport",
+    description:
+      "24/7 punctual airport pickups & drops between Durg-Bhilai and Swami Vivekananda Airport (Mana) for early-morning & late-night flights.",
+  },
+  {
+    icon: Car,
+    title: "Local Hourly Car Rental",
+    href: "/car-rental/bhilai",
+    description:
+      "Book 4hr/40km, 8hr/80km & 12hr/120km chauffeur-driven AC cabs across Durg & Bhilai for BSP visits, weddings & shopping.",
   },
   {
     icon: TrainFront,
-    title: "Railway Transfer",
-    text: "Durg aur Bhilai region se railway travel ke liye pickup-drop cab requirements.",
+    title: "Durg & Power House Station Cab",
+    href: "/taxi-service-in-durg",
+    description:
+      "Instant doorstep pickups from Durg Junction, Bhilai Power House & Bhilai Nagar Station to any sector, hotel, or outstation city.",
   },
   {
-    icon: Users,
-    title: "Family & Group Cab",
-    text: "Family aur group journeys ke liye sedan, Ertiga aur premium SUV options.",
+    icon: Building2,
+    title: "Corporate, BSP & Borai Fleet",
+    href: "/corporate-taxi/bhilai",
+    description:
+      "100% GST-compliant invoicing and monthly car attachments for Bhilai Steel Plant (BSP) vendors, Hathkhoj, Borai & IIT Bhilai.",
+  },
+  {
+    icon: Factory,
+    title: "Interstate Outstation Cabs",
+    href: "/outstation-cabs/bhilai-to-nagpur",
+    description:
+      "All-India commercial permit AC sedans & SUVs from Durg-Bhilai to Nagpur, Gondia, Jabalpur, Sambalpur, Bastar & Mainpat.",
   },
 ];
 
 /* =========================================================
-   LOCAL COVERAGE
+   TRAVEL INTENTS & LOCAL AREAS
 ========================================================= */
+
+const TRAVEL_INTENTS = [
+  { label: "Bhilai Taxi Service", href: "/taxi-service-in-bhilai" },
+  { label: "Durg Taxi Service", href: "/taxi-service-in-durg" },
+  { label: "Bhilai to Raipur Cab", href: "/cab-service/bhilai-to-raipur" },
+  { label: "Durg to Raipur Taxi", href: "/cab-service/durg-to-raipur" },
+  { label: "Bhilai to Raipur Airport", href: "/airport-taxi/bhilai-to-raipur-airport" },
+  { label: "Durg to Raipur Airport", href: "/airport-taxi/durg-to-raipur-airport" },
+  { label: "Bhilai to Bilaspur Taxi", href: "/cab-service/bhilai-to-bilaspur" },
+  { label: "Bhilai to Korba Cab", href: "/cab-service/bhilai-to-korba" },
+  { label: "Bhilai to Nagpur Cab", href: "/outstation-cabs/bhilai-to-nagpur" },
+  { label: "Local Hourly Rental", href: "/car-rental/bhilai" },
+  { label: "Corporate B2B Taxi", href: "/corporate-taxi/bhilai" },
+];
 
 const LOCAL_AREAS = [
-  "Durg City",
-  "Bhilai",
-  "Supela",
-  "Nehru Nagar",
-  "Civic Centre",
-  "Power House",
-  "Risali",
-  "Smriti Nagar",
-  "Junwani",
+  "Durg Railway Junction",
+  "Supela Bhilai",
+  "Civic Centre Bhilai",
+  "Nehru Nagar Bhilai",
+  "Power House Station",
+  "Smriti Nagar & Junwani",
+  "Risali Sector",
+  "BSP Township Sectors 1-10",
+  "Bhilai-3 & Charoda",
   "Kumhari",
-  "Padmanabhpur",
-  "Pulgaon",
+  "Padmanabhpur Durg",
+  "Pulgaon Chowk Durg",
+  "Malviya Nagar Durg",
+  "Borsi & Utai",
+  "IIT Bhilai Kutelabhata",
+  "Borai Industrial Area",
+  "Hathkhoj Industrial Area",
+  "Anjora & Nagpura",
 ];
 
 /* =========================================================
-   FLEET
+   VEHICLES
 ========================================================= */
 
-const FLEET = [
+const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "Premium Sedan • AC",
+    type: "AC Sedan • Best Value",
     image: "/dezire.png",
-    capacity: "4 Passengers",
-    luggage: "2 Bags",
-    price: "₹11/km onwards",
-    description:
-      "Daily city travel, business trips aur small family journeys ke liye suitable sedan.",
+    details: [
+      "4+1 Seats",
+      "Chilled AC",
+      "2 Luggage Bags",
+      "Airport & One-Way",
+    ],
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "Comfort MUV • 6+1",
+    type: "7-Seater MUV • Most Popular",
     image: "/ertiga.png",
-    capacity: "6 Passengers",
-    luggage: "4 Bags",
-    price: "₹13/km onwards",
-    description:
-      "Family aur group travel ke liye spacious MUV option.",
+    details: [
+      "6+1 Seats",
+      "Dual AC Vents",
+      "4 Luggage Bags",
+      "Family & Outstation",
+    ],
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV",
+    type: "Premium SUV • VIP Comfort",
     image: "/crysta.png",
-    capacity: "7 Passengers",
-    luggage: "Heavy Luggage",
-    price: "₹20/km onwards",
-    description:
-      "Premium business travel, executive journeys aur long-distance trips ke liye.",
+    details: [
+      "6+1 / 7+1 Seats",
+      "Captain Seats",
+      "Large Boot Space",
+      "BSP & Corporate VIP",
+    ],
   },
 ];
 
 /* =========================================================
-   WHY US
-========================================================= */
-
-const WHY_US = [
-  {
-    title: "Durg-Bhilai Focused Booking",
-    text: "Durg aur Bhilai region se local, intercity aur outstation cab requirements ke liye direct booking support.",
-  },
-  {
-    title: "Fast Direct Enquiry",
-    text: "Phone ya WhatsApp par pickup, destination aur travel details share karke booking requirement discuss karein.",
-  },
-  {
-    title: "One Way & Return",
-    text: "Sirf drop ke liye one-way cab ya return journey ke liye round-trip option enquire kiya ja sakta hai.",
-  },
-  {
-    title: "Corporate Travel",
-    text: "Business meetings, office travel aur commercial cab requirements ke liye vehicle options.",
-  },
-  {
-    title: "Multiple Vehicle Options",
-    text: "Sedan, MUV aur premium SUV options passenger count aur luggage ke according.",
-  },
-  {
-    title: "Regional Connectivity",
-    text: "Durg-Bhilai urban region se Raipur aur Chhattisgarh ke other destinations ke liye cab booking assistance.",
-  },
-];
-
-/* =========================================================
-   FAQ
+   HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
 ========================================================= */
 
 const FAQS = [
   {
-    q: "Durg-Bhilai se taxi kaise book karein?",
-    a: `Durg-Bhilai se taxi book karne ke liye ${PHONE_DISPLAY} par call karein ya WhatsApp par pickup location, destination, travel date aur passengers ki details share karein.`,
+    q: "How much is the taxi fare from Durg & Bhilai to Raipur and Swami Vivekananda Airport (Mana)?",
+    a: "Durg and Bhilai to Raipur city is approx. 35–42 km (~45–60 mins) and to Swami Vivekananda Airport (Mana) is approx. 48–55 km via NH-53. Khatu Rides Travels Co. offers 24/7 one-way drops and round-trip cabs in Swift Dzire, Ertiga, and Innova Crysta with zero hidden charges. Use our live Fare Calculator above or call +91 92441 37353.",
   },
   {
-    q: "Kya Bhilai se Raipur taxi available hai?",
-    a: "Haan. Bhilai to Raipur ek high-intent intercity route hai aur one-way ya return cab requirement ke liye booking enquiry ki ja sakti hai.",
+    q: "Do you provide 24/7 early morning & late-night airport pickups for Durg and Bhilai?",
+    a: "Yes! Our Raipur Airport & Durg-Bhilai dispatch desk operates 24/7 for early-morning departures and late-night flight arrivals at Mana Airport with doorstep pickup across Supela, Nehru Nagar, Civic Centre, Risali, Smriti Nagar, Padmanabhpur, and Durg Junction.",
   },
   {
-    q: "Durg se Raipur taxi milti hai?",
-    a: "Haan. Durg to Raipur ke liye direct taxi booking available hai. Vehicle aur journey requirement ke according suitable cab option enquire kiya ja sakta hai.",
+    q: "Can I book a one-way taxi from Bhilai or Durg to Bilaspur, Korba, or Rajnandgaon?",
+    a: "Yes. We specialize in zero-return-fare one-way drops from Durg-Bhilai to Rajnandgaon (32 km), Dongargarh (68 km), Bilaspur (155 km), Korba (240 km), and Raigarh (285 km).",
   },
   {
-    q: "Kya Durg-Bhilai se Raipur Airport cab book kar sakte hain?",
-    a: "Raipur Airport transfer requirements ke liye direct booking enquiry ki ja sakti hai. Pickup location, flight timing aur passenger details booking ke waqt share karein.",
+    q: "Do you provide interstate cabs from Durg-Bhilai to Nagpur, Gondia, or Jabalpur?",
+    a: "Yes! Nagpur is approx. 245 km (~4.5–5 hours) from Durg-Bhilai via NH-53. All our commercial vehicles carry valid interstate permits for Maharashtra (Nagpur, Gondia) and Madhya Pradesh (Jabalpur, Amarkantak) with transparent toll & tax quotes.",
   },
   {
-    q: "Kya Durg-Bhilai se outstation cab milti hai?",
-    a: "Haan. Durg-Bhilai se outstation travel ke liye one-way aur round-trip cab requirements ke liye booking team se contact kiya ja sakta hai.",
+    q: "Do you offer local hourly cab rental in Durg and Bhilai (4hr/40km & 8hr/80km)?",
+    a: "Yes. Keep an AC sedan or SUV with driver in Durg-Bhilai for 4 Hours / 40 Km, 8 Hours / 80 Km, or 12 Hours / 120 Km for Bhilai Steel Plant (BSP) official visits, IIT Bhilai, weddings, and family functions.",
   },
   {
-    q: "Family ke liye kaunsi car best rahegi?",
-    a: "4 passengers tak ke liye sedan suitable ho sakti hai. Larger family/group ke liye Ertiga ya Innova Crysta jaise spacious vehicle options enquire kiye ja sakte hain.",
+    q: "Which localities in Durg and Bhilai are covered for doorstep pickup?",
+    a: "We cover Durg Junction, Pulgaon, Padmanabhpur, Malviya Nagar, Borsi, Supela, Nehru Nagar, Civic Centre, Power House, Risali, Smriti Nagar, Junwani, Sector 1–10, Bhilai-3, Charoda, Kumhari, and IIT Bhilai 24/7.",
+  },
+  {
+    q: "Can I book a same-day weekend cab from Durg-Bhilai to Dongargarh or Bhoramdeo Temple?",
+    a: "Yes! Same-day round-trip packages are available for Maa Bamleshwari Temple Dongargarh (68 km) and Bhoramdeo Temple Kawardha (130 km) in Dzire, Ertiga, and Innova Crysta.",
+  },
+  {
+    q: "Is GST billing and monthly car rental available for corporate & BSP vendors in Bhilai-Durg?",
+    a: "Yes, we provide 100% GST-compliant invoices and monthly commercial vehicle attachments for Bhilai Steel Plant (BSP) contractors, Hathkhoj & Borai industrial units, banks, and corporate visitors.",
   },
 ];
 
 /* =========================================================
-   METADATA
+   MOBILE EXPANDABLE FLOATING ACTIONS (WHATSAPP + CALL)
+========================================================= */
+
+function ExpandableFloatingActions() {
+  const message = waLink(DEFAULT_WHATSAPP_MESSAGE);
+
+  return (
+    <details className="group fixed bottom-5 right-4 z-50 md:hidden">
+      <summary
+        aria-label="Quick Call and WhatsApp Options"
+        className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-[0_12px_30px_rgba(234,88,12,0.45)] transition-transform duration-300 active:scale-95 [&::-webkit-details-marker]:hidden"
+      >
+        <div className="relative flex items-center justify-center">
+          <Phone
+            size={22}
+            strokeWidth={2.6}
+            className="transition-all duration-300 group-open:scale-0 group-open:opacity-0"
+          />
+          <Plus
+            size={26}
+            strokeWidth={2.8}
+            className="absolute scale-0 opacity-0 transition-all duration-300 group-open:rotate-45 group-open:scale-100 group-open:opacity-100"
+          />
+        </div>
+      </summary>
+
+      <div className="absolute bottom-16 right-0 flex w-52 flex-col gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-2xl backdrop-blur-xl">
+        <TrackedCallButton
+          href={`tel:+91${DURG_BHILAI_DESK_PHONE}`}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-orange-500 px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <Phone size={15} fill="currentColor" />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-orange-100">
+              Durg-Bhilai Desk
+            </span>
+            <span>{DURG_BHILAI_DESK_PHONE}</span>
+          </div>
+        </TrackedCallButton>
+
+        <TrackedWhatsAppButton
+          href={message}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-[#25D366] px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <WhatsAppIcon size={17} />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-emerald-100">
+              Instant Quote
+            </span>
+            <span>WhatsApp</span>
+          </div>
+        </TrackedWhatsAppButton>
+      </div>
+    </details>
+  );
+}
+
+/* =========================================================
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
 ========================================================= */
 
 export const metadata: Metadata = {
   title:
-    "Durg Bhilai Taxi Service | Durg & Bhilai Cab Booking | Khatu Rides Travels",
-
+    "Durg Bhilai Taxi Service | #1 Cab Booking, Raipur Airport, Bilaspur & Nagpur Cabs",
   description:
-    "Book taxi from Durg and Bhilai for Raipur and nearby destinations. One-way taxi, round-trip cab, corporate travel, airport transfer and outstation cab booking with Khatu Rides Travels.",
-
+    "Book 24/7 Durg & Bhilai Taxi Service and Raipur Airport (Mana) cabs with Khatu Rides Travels Co. Lowest one-way & round-trip cab fares from Supela, Nehru Nagar, Civic Centre & Durg Junction to Raipur, Bilaspur, Korba, Rajnandgaon & Nagpur in Dzire, Ertiga & Innova Crysta. Call +91 92441 37353.",
   keywords: [
-    "Durg taxi service",
-    "Durg cab service",
-    "taxi service in Durg",
-    "Durg cab booking",
-    "Durg taxi booking",
-    "Bhilai taxi service",
-    "Bhilai cab service",
-    "taxi service in Bhilai",
-    "Bhilai cab booking",
-    "Bhilai taxi booking",
     "Durg Bhilai taxi service",
-    "Durg Bhilai cab service",
-    "Durg to Raipur taxi",
-    "Durg to Raipur cab",
+    "Bhilai taxi service",
+    "Durg taxi service",
+    "best taxi service in Bhilai",
+    "best taxi service in Durg",
     "Bhilai to Raipur taxi",
-    "Bhilai to Raipur cab",
-    "Raipur to Bhilai taxi",
-    "Raipur to Durg taxi",
-    "Durg outstation taxi",
-    "Bhilai outstation cab",
-    "Durg one way taxi",
-    "Bhilai one way taxi",
-    "Durg corporate cab",
-    "Bhilai corporate cab",
+    "Durg to Raipur taxi",
+    "Bhilai to Raipur Airport cab",
+    "Durg to Raipur Airport taxi",
+    "Bhilai to Bilaspur taxi",
+    "Bhilai to Korba cab",
+    "Bhilai to Nagpur taxi",
+    "Durg to Rajnandgaon Dongargarh cab",
+    "Supela Nehru Nagar Civic Centre Bhilai taxi",
+    "Durg railway station cab booking",
+    "Bhilai corporate cab BSP",
+    BUSINESS_NAME,
   ],
-
   alternates: {
-    canonical: `${SITE_URL}/cabs/durg-bhilai`,
+    canonical: PAGE_URL,
+    languages: {
+      "en-IN": PAGE_URL,
+    },
   },
-
   openGraph: {
     title:
-      "Durg Bhilai Taxi Service | Durg & Bhilai Cab Booking",
+      "Durg Bhilai Taxi Service | Raipur Airport & Outstation Cabs - Khatu Rides",
     description:
-      "Book one-way, round-trip, corporate, airport and outstation cabs from Durg-Bhilai with Khatu Rides Travels.",
-    url: `${SITE_URL}/cabs/durg-bhilai`,
-    siteName: "Khatu Rides Travels",
+      "24/7 one-way, round-trip, Mana Airport & corporate cabs from Durg and Bhilai to Raipur, Bilaspur, Korba, Rajnandgaon & Nagpur with zero hidden charges.",
+    url: PAGE_URL,
+    siteName: BUSINESS_NAME,
     locale: "en_IN",
     type: "website",
     images: [
       {
-        url: `${SITE_URL}/logo.png`,
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Khatu Rides Travels Durg Bhilai Taxi Service",
+        alt: "Khatu Rides Travels Co. Durg Bhilai Taxi Service",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
-    title:
-      "Durg Bhilai Taxi Service | Khatu Rides Travels",
+    title: "Durg Bhilai Taxi Service | Raipur Airport & Outstation Cabs - Khatu Rides",
     description:
-      "Book taxi from Durg and Bhilai for Raipur, airport, corporate and outstation travel.",
-    images: [`${SITE_URL}/logo.png`],
+      "Book 24/7 AC cabs from Durg and Bhilai to Raipur Airport, Bilaspur, Korba & Nagpur.",
+    images: [OG_IMAGE],
   },
-
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
 /* =========================================================
-   PAGE
+   UNIFIED SEO + AEO + GEO STRUCTURED DATA (@graph)
+========================================================= */
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Durg Bhilai Taxi Service | #1 Cab Booking, Raipur Airport, Bilaspur & Nagpur Cabs",
+      description:
+        "24/7 Durg and Bhilai taxi service, Swami Vivekananda Airport (Mana) transfers, corporate BSP cabs, and one-way outstation taxis.",
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@id": `${SITE_URL}/#website`,
+      },
+      about: {
+        "@id": `${PAGE_URL}#service`,
+      },
+      breadcrumb: {
+        "@id": `${PAGE_URL}#breadcrumb`,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Taxi Service in Bhilai",
+          item: `${SITE_URL}/taxi-service-in-bhilai`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Durg-Bhilai Cabs & Twin-City Hub",
+          item: PAGE_URL,
+        },
+      ],
+    },
+    {
+      "@type": ["LocalBusiness", "TravelAgency"],
+      "@id": `${PAGE_URL}#business`,
+      name: "Khatu Rides Travels Co. - Durg & Bhilai Taxi Hub",
+      url: PAGE_URL,
+      telephone: `+91-${DURG_BHILAI_DESK_PHONE}`,
+      email: "khaturides@gmail.com",
+      image: OG_IMAGE,
+      logo: `${SITE_URL}/logo.png`,
+      priceRange: "₹₹",
+      parentOrganization: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.9",
+        reviewCount: "72",
+        bestRating: "5",
+        worstRating: "1",
+      },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Supela, Nehru Nagar & Durg Station NH-53 Corridor",
+        addressLocality: "Bhilai",
+        addressRegion: "Chhattisgarh",
+        postalCode: "490020",
+        addressCountry: "IN",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 21.1938,
+        longitude: 81.3509,
+      },
+      areaServed: [
+        { "@type": "City", name: "Bhilai" },
+        { "@type": "City", name: "Durg" },
+        { "@type": "Place", name: "Supela, Bhilai" },
+        { "@type": "Place", name: "Nehru Nagar, Bhilai" },
+        { "@type": "Place", name: "Civic Centre, Bhilai" },
+        { "@type": "Place", name: "Power House, Bhilai" },
+        { "@type": "Place", name: "Risali, Bhilai" },
+        { "@type": "Place", name: "Durg Railway Junction" },
+        { "@type": "Place", name: "Padmanabhpur, Durg" },
+        { "@type": "City", name: "Raipur" },
+        { "@type": "Place", name: "Swami Vivekananda Airport, Mana, Raipur" },
+        { "@type": "City", name: "Rajnandgaon" },
+        { "@type": "Place", name: "Dongargarh" },
+        { "@type": "City", name: "Bilaspur" },
+        { "@type": "City", name: "Korba" },
+        { "@type": "City", name: "Nagpur" },
+        { "@type": "City", name: "Kawardha" },
+        { "@type": "Place", name: "Bhoramdeo" },
+      ],
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "00:00",
+        closes: "23:59",
+      },
+    },
+    {
+      "@type": "Service",
+      "@id": `${PAGE_URL}#service`,
+      name: "Durg Bhilai Taxi, Raipur Airport & Outstation Cab Service",
+      serviceType: "Taxi & Outstation Cab Service",
+      url: PAGE_URL,
+      provider: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      areaServed: [
+        { "@type": "City", name: "Durg" },
+        { "@type": "City", name: "Bhilai" },
+        { "@type": "State", name: "Chhattisgarh" },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${PAGE_URL}#faq`,
+      mainEntity: FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+
+/* =========================================================
+   PAGE COMPONENT
 ========================================================= */
 
 export default function DurgBhilaiCabPage() {
-  /* =======================================================
-     LOCAL BUSINESS SCHEMA
-  ======================================================= */
-
-  const businessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: "Khatu Rides Travels Co.",
-    url: `${SITE_URL}/cabs/durg-bhilai`,
-    telephone: `+91-${PHONE}`,
-    image: `${SITE_URL}/logo.png`,
-    priceRange: "₹₹",
-
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Durg",
-      addressRegion: "Chhattisgarh",
-      addressCountry: "IN",
-    },
-
-    areaServed: [
-      {
-        "@type": "City",
-        name: "Durg",
-      },
-      {
-        "@type": "City",
-        name: "Bhilai",
-      },
-      {
-        "@type": "AdministrativeArea",
-        name: "Chhattisgarh",
-      },
-    ],
-
-    serviceType: [
-      "Taxi Service",
-      "Cab Booking",
-      "One Way Taxi",
-      "Round Trip Cab",
-      "Corporate Cab",
-      "Airport Transfer",
-      "Outstation Cab",
-    ],
-  };
-
-  /* =======================================================
-     SERVICE SCHEMA
-  ======================================================= */
-
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Durg Bhilai Taxi Service",
-    serviceType: "Taxi and Cab Booking Service",
-    provider: {
-      "@type": "LocalBusiness",
-      name: "Khatu Rides Travels Co.",
-      telephone: `+91-${PHONE}`,
-      url: SITE_URL,
-    },
-    areaServed: [
-      {
-        "@type": "City",
-        name: "Durg",
-      },
-      {
-        "@type": "City",
-        name: "Bhilai",
-      },
-    ],
-    description:
-      "Taxi and cab booking service from Durg and Bhilai for local, intercity, airport, corporate and outstation travel.",
-  };
-
-  /* =======================================================
-     BREADCRUMB SCHEMA
-  ======================================================= */
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Durg Bhilai Taxi Service",
-        item: `${SITE_URL}/cabs/durg-bhilai`,
-      },
-    ],
-  };
+  const heroWhatsApp = waLink(DEFAULT_WHATSAPP_MESSAGE);
 
   return (
     <>
-      {/* =====================================================
-          STRUCTURED DATA
-      ===================================================== */}
+      {/* ORIGINAL NAVBAR */}
+      <Navbar />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(businessSchema),
-        }}
-      />
+      <main className="min-h-screen overflow-x-hidden bg-[#fffaf5] text-slate-900">
+        {/* UNIFIED JSON-LD (@graph) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(serviceSchema),
-        }}
-      />
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
-
-      {/* =====================================================
-          MAIN PAGE
-      ===================================================== */}
-
-      <main className="min-h-screen overflow-hidden bg-white text-slate-900">
-
-        {/* ===================================================
-            HEADER
-        =================================================== */}
-
-        <header className="relative z-50 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="flex min-h-[78px] items-center justify-between gap-4">
-
-              {/* LOGO */}
-
-              <Link
-                href="/"
-                className="flex shrink-0 items-center"
-                aria-label="Khatu Rides Travels Home"
-              >
-                <img
-                  src="/logo.png"
-                  alt="Khatu Rides Travels"
-                  className="h-14 w-auto object-contain sm:h-16"
-                />
-              </Link>
-
-              {/* DESKTOP NAV */}
-
-              <nav className="hidden items-center gap-1 lg:flex">
-
-                <Link
-                  href="/"
-                  className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#063B8F]"
-                >
-                  Home
-                </Link>
-
-                <Link
-                  href="/#popular-routes"
-                  className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#063B8F]"
-                >
-                  Popular Routes
-                </Link>
-
-                <Link
-                  href="/#tour-packages"
-                  className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#063B8F]"
-                >
-                  Tour Packages
-                </Link>
-
-                <Link
-                  href="/#fleet"
-                  className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#063B8F]"
-                >
-                  Fleet
-                </Link>
-
-                <Link
-                  href="/fare-calculator"
-                  className="ml-1 flex items-center gap-2 rounded-xl bg-[#FFC400] px-4 py-2.5 text-sm font-black text-[#071A3A] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#FFD23F]"
-                >
-                  <Navigation size={16} />
-                  Fare Calculator
-                </Link>
-              </nav>
-
-              {/* DESKTOP CALL */}
-
-              <TrackedCallButton
-                href={`tel:+91${PHONE}`}
-                className="hidden items-center gap-3 rounded-2xl bg-[#063B8F] px-5 py-3 text-white shadow-[0_10px_25px_rgba(6,59,143,.20)] transition hover:-translate-y-0.5 hover:bg-[#052F73] sm:flex"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
-                  <Phone size={18} fill="currentColor" />
-                </span>
-
-                <span className="text-left">
-                  <span className="block text-[9px] font-black uppercase tracking-[0.15em] text-blue-100">
-                    Call for Booking
-                  </span>
-
-                  <span className="block text-sm font-black">
-                    {PHONE_DISPLAY}
-                  </span>
-                </span>
-              </TrackedCallButton>
-            </div>
-
-            {/* MOBILE HINDI BOOKING LINE */}
-
-            <div className="border-t border-slate-100 py-3 sm:hidden">
-              <div className="flex items-center justify-center gap-2 text-center">
-
-                <Phone
-                  size={14}
-                  className="shrink-0 text-[#FF1726]"
-                  fill="currentColor"
-                />
-
-                <p className="text-[22px] font-black leading-9 text-[#071A3A]">
-                  दुर्ग-भिलाई से कहीं के लिए भी टैक्सी बुक करने के लिए
-                  
-                  संपर्क करें{" "}
-                  <a
-                    href={`tel:+91${PHONE}`}
-                    className="text-[#FF1726]"
-                  >
-                    9244137353
-                  </a>
-                </p>
-
-              </div>
-            </div>
+        {/* =====================================================
+            ANIMATED HERO + LIVE FARE CALCULATOR
+        ===================================================== */}
+        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#061735] via-[#0a2351] to-[#0f2f6b] text-white">
+          {/* Ambient Animated Glows */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute -left-28 top-6 h-80 w-80 animate-pulse rounded-full bg-amber-400/20 blur-[110px]" />
+            <div className="absolute -right-24 top-20 h-96 w-96 animate-pulse rounded-full bg-sky-500/20 blur-[130px]" />
           </div>
-        </header>
 
-        {/* ===================================================
-            HERO
-        =================================================== */}
-
-        <section className="relative overflow-hidden bg-[#071A3A]">
-
-          <div className="pointer-events-none absolute -right-40 -top-40 h-[420px] w-[420px] rounded-full bg-[#FFC400]/15 blur-3xl" />
-
-          <div className="pointer-events-none absolute -bottom-40 -left-40 h-[420px] w-[420px] rounded-full bg-[#063B8F]/50 blur-3xl" />
-
-          <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
-
-            {/* BREADCRUMB */}
-
-            <div className="mb-5 flex items-center gap-2 text-[10px] font-bold text-blue-200 sm:text-xs">
-
-              <Link
-                href="/"
-                className="hover:text-white"
-              >
+          <div className="relative z-10 mx-auto max-w-[1440px] px-3 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-8">
+            {/* Breadcrumb Pill */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold text-slate-300"
+            >
+              <Link href="/" className="hover:text-amber-300 transition-colors">
                 Home
               </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <Link
+                href="/taxi-service-in-bhilai"
+                className="hover:text-amber-300 transition-colors"
+              >
+                Bhilai Taxi
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-amber-300">
+                Durg-Bhilai Twin-City Cab Hub
+              </span>
+            </nav>
 
-              <ChevronRight size={12} />
-
-              <span>Durg-Bhilai Taxi Service</span>
-            </div>
-
-            <div className="grid items-center gap-8 lg:grid-cols-[1.02fr_.98fr] lg:gap-12">
-
-              {/* HERO COPY */}
-
-              <div>
-
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[9px] font-black uppercase tracking-[0.16em] text-[#FFC400] backdrop-blur">
-                  <span className="h-2 w-2 rounded-full bg-[#FFC400]" />
-                  Durg • Bhilai Cab Booking
-                </div>
-
-                <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                  Durg-Bhilai
-                  <span className="block text-[#FFC400]">
-                    Taxi Service
-                  </span>
-                </h1>
-
-                <p className="mt-5 max-w-2xl text-sm font-medium leading-6 text-slate-300 sm:text-base sm:leading-7">
-                  Durg aur Bhilai se Raipur, nearby destinations aur
-                  outstation travel ke liye one-way, round-trip,
-                  corporate aur airport cab booking.
-                </p>
-
-                {/* QUICK TRUST */}
-
-                <div className="mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-4">
-
-                  {[
-                    "One Way",
-                    "Round Trip",
-                    "Corporate",
-                    "Airport",
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-3"
-                    >
-                      <CheckCircle2
-                        size={15}
-                        className="shrink-0 text-[#FFC400]"
-                      />
-
-                      <span className="text-[9px] font-black text-white sm:text-[10px]">
-                        {item}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* CTA */}
-
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-
-                  <TrackedCallButton
-                    href={`tel:+91${PHONE}`}
-                    className="group flex min-h-[58px] items-center justify-center gap-3 rounded-2xl border-2 border-white bg-[#FF1726] px-6 text-white shadow-[0_15px_35px_rgba(255,23,38,.30)] transition hover:-translate-y-1 hover:bg-[#E90012]"
-                  >
-
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#FF1726]">
-                      <Phone
-                        size={20}
-                        fill="currentColor"
-                      />
-                    </span>
-
-                    <span className="text-left">
-                      <span className="block text-[9px] font-black uppercase tracking-wider text-red-100">
-                        Fast Booking
-                      </span>
-
-                      <span className="block text-base font-black">
-                        Call Now
-                      </span>
-                    </span>
-
-                    <ArrowRight
-                      size={17}
-                      className="transition group-hover:translate-x-1"
-                    />
-
-                  </TrackedCallButton>
-
-                  <TrackedWhatsAppButton
-                    href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                    className="group flex min-h-[58px] items-center justify-center gap-3 rounded-2xl border-2 border-white/20 bg-[#00E676] px-6 text-white shadow-[0_15px_35px_rgba(0,230,118,.25)] transition hover:-translate-y-1 hover:bg-[#00D467]"
-                  >
-
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20">
-                      <WhatsAppIcon size={23} />
-                    </span>
-
-                    <span className="text-left">
-                      <span className="block text-[9px] font-black uppercase tracking-wider text-green-50">
-                        Chat & Enquire
-                      </span>
-
-                      <span className="block text-base font-black">
-                        WhatsApp
-                      </span>
-                    </span>
-
-                    <ArrowRight
-                      size={17}
-                      className="transition group-hover:translate-x-1"
-                    />
-
-                  </TrackedWhatsAppButton>
-
-                </div>
-
-                <div className="mt-4 flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                  <ShieldCheck
-                    size={15}
-                    className="text-[#FFC400]"
-                  />
-                  Direct booking support • Route & vehicle enquiry
-                </div>
+            {/* Headline & Trust Pills */}
+            <div className="mx-auto max-w-4xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-white/10 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-amber-300 backdrop-blur-md">
+                <Sparkles
+                  className="h-3.5 w-3.5 animate-spin text-amber-300"
+                  style={{ animationDuration: "8s" }}
+                />
+                #1 Durg-Bhilai Taxi Service • Mana Airport, Bilaspur &amp; Nagpur
               </div>
 
-              {/* HERO IMAGE */}
+              <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
+                Durg-Bhilai Taxi Service &amp;{" "}
+                <span className="bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 bg-clip-text text-transparent">
+                  Instant Cab Fare Estimator
+                </span>
+              </h1>
 
-              <div className="relative">
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
+                Book 24/7 one-way cabs, Swami Vivekananda Airport (Mana)
+                transfers &amp; corporate BSP taxis from Durg and Bhilai to
+                Raipur, Bilaspur, Korba, Rajnandgaon &amp; Nagpur.
+              </p>
 
-                <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-white/5 p-2 shadow-2xl">
+              {/* Quick Action Bar */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <TrackedCallButton
+                  href={`tel:+91${DURG_BHILAI_DESK_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-orange-500 px-5 text-xs font-black text-white shadow-lg shadow-orange-500/30 transition duration-200 hover:-translate-y-0.5 hover:bg-orange-600"
+                >
+                  <Phone size={15} fill="currentColor" />
+                  Durg-Bhilai Desk: {DURG_BHILAI_DESK_DISPLAY}
+                </TrackedCallButton>
 
-                  <div className="relative overflow-hidden rounded-[24px]">
+                <TrackedCallButton
+                  href={`tel:+91${KORBA_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-xs font-black text-white backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
+                >
+                  <Phone size={15} className="text-amber-300" />
+                  North CG Desk: {KORBA_PHONE_DISPLAY}
+                </TrackedCallButton>
 
-                    <img
-                      src="/hero/01.png"
-                      alt="Khatu Rides Travels Durg Bhilai taxi service"
-                      className="h-[245px] w-full object-cover sm:h-[330px] lg:h-[400px]"
-                    />
+                <TrackedWhatsAppButton
+                  href={heroWhatsApp}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-xs font-black text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600"
+                >
+                  <WhatsAppIcon size={17} />
+                  WhatsApp Booking
+                </TrackedWhatsAppButton>
+              </div>
+            </div>
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#071A3A]/75 via-transparent to-transparent" />
+            {/* EMBEDDED LIVE FARE CALCULATOR */}
+            <div className="mx-auto mt-7 max-w-[1240px] rounded-2xl border border-white/60 bg-white p-3 text-slate-900 shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition-all duration-300 sm:rounded-[28px] sm:p-5 lg:p-6">
+              <FareCalculator />
+            </div>
 
-                    <div className="absolute bottom-4 left-4 right-4">
+            {/* LIVE METRICS STRIP */}
+            <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+              {[
+                ["4.9 ★", "Google Verified Rating"],
+                ["₹0", "Return Fare on One-Way"],
+                ["24×7", "Mana Airport & Station"],
+                ["50+", "CG & Interstate Hubs"],
+              ].map(([stat, label]) => (
+                <div
+                  key={label}
+                  className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/15"
+                >
+                  <p className="text-xl font-black text-amber-300 sm:text-2xl">
+                    {stat}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-200">
+                    {label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-                      <div className="rounded-2xl border border-white/15 bg-[#071A3A]/85 p-4 backdrop-blur-xl">
+        {/* =====================================================
+            QUICK INTENT & ROUTE CHIPS
+        ===================================================== */}
+        <section className="border-b border-orange-100 bg-white">
+          <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3.5 sm:px-6 lg:px-8">
+            {TRAVEL_INTENTS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-[11px] font-extrabold text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </section>
 
-                        <div className="flex items-center justify-between gap-4">
+        {/* =====================================================
+            MAJOR CHHATTISGARH & INTERSTATE HUBS FROM DURG-BHILAI
+        ===================================================== */}
+        <section className="bg-[#fffaf5] py-14 sm:py-20" id="major-hubs">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-orange-800">
+                <Route className="h-3.5 w-3.5" /> Durg-Bhilai Outstation Network
+              </span>
 
-                          <div>
-                            <p className="text-[9px] font-black uppercase tracking-[0.18em] text-[#FFC400]">
-                              Service Area
-                            </p>
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Durg &amp; Bhilai to{" "}
+                <span className="text-orange-600">
+                  Major Chhattisgarh Hubs &amp; Interstate Corridors
+                </span>
+              </h2>
 
-                            <p className="mt-1 text-lg font-black text-white">
-                              Durg • Bhilai
-                            </p>
+              <p className="mt-3 text-sm font-medium leading-7 text-slate-600 sm:text-base">
+                As Chhattisgarh&apos;s Steel &amp; Education Twin-City (Bhilai
+                Steel Plant, IIT Bhilai, Durg Junction), Durg-Bhilai connects
+                directly to Raipur Airport, Bilaspur, Korba, Rajnandgaon, and
+                Nagpur. Click any route or sub-hub below for instant cab
+                details.
+              </p>
+            </div>
 
-                            <p className="mt-0.5 text-[10px] font-bold text-slate-400">
-                              Chhattisgarh
-                            </p>
-                          </div>
+            <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {MAJOR_HUBS.map((hub, index) => (
+                <article
+                  key={hub.name}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-300 hover:shadow-[0_18px_45px_rgba(15,23,42,0.10)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-amber-400 transition-transform duration-300 group-hover:scale-105">
+                          <MapPin size={20} fill="currentColor" />
+                        </div>
 
-                          <div className="hidden h-10 w-10 items-center justify-center rounded-xl bg-[#FFC400] text-[#071A3A] sm:flex">
-                            <MapPin
-                              size={19}
-                              fill="currentColor"
-                            />
-                          </div>
-
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-wider text-orange-600">
+                            {String(index + 1).padStart(2, "0")} · {hub.region}
+                          </p>
+                          <Link
+                            href={hub.routeHref}
+                            className="mt-0.5 block text-xl font-black text-slate-950 transition-colors hover:text-orange-600"
+                          >
+                            Bhilai / Durg → {hub.name}
+                          </Link>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </div>
 
-                {/* FLOAT BADGE */}
-
-                <div className="absolute -bottom-4 -right-3 hidden rounded-2xl border border-white/20 bg-white p-4 shadow-2xl sm:block">
-
-                  <div className="flex items-center gap-3">
-
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFC400] text-[#071A3A]">
-                      <Car size={21} />
+                    {/* Distance & Highway Pill */}
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
+                        {hub.distance}
+                      </span>
+                      <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600">
+                        {hub.highway}
+                      </span>
                     </div>
 
-                    <div>
-                      <p className="text-[9px] font-black uppercase tracking-wider text-slate-400">
-                        Cab Booking
+                    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">
+                      {hub.description}
+                    </p>
+
+                    <div className="mt-4 border-t border-slate-100 pt-3.5">
+                      <p className="mb-2.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                        Connected Sub-Hubs &amp; Industrial Belts
                       </p>
 
-                      <p className="text-sm font-black text-[#071A3A]">
-                        Local & Outstation
-                      </p>
-                    </div>
-
-                  </div>
-                </div>
-
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================
-            HIGH INTENT ROUTES
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-
-              <div>
-
-                <div className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                  High Intent Cab Routes
-                </div>
-
-                <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                  Durg-Bhilai Se Popular Routes
-                </h2>
-
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                  Durg aur Bhilai region se frequently searched
-                  intercity cab routes ke liye direct booking enquiry.
-                </p>
-
-              </div>
-
-              <Link
-                href="/routes"
-                className="inline-flex items-center gap-2 text-sm font-black text-[#063B8F] hover:text-[#FF1726]"
-              >
-                View All Routes
-                <ArrowRight size={16} />
-              </Link>
-
-            </div>
-
-            <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-
-              {ROUTES.map((route, index) => (
-                <Link
-                  key={route.slug}
-                  href={`/routes/${route.slug}`}
-                  className="group relative overflow-hidden rounded-[26px] border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,.06)] transition duration-300 hover:-translate-y-1 hover:border-[#063B8F]/20 hover:shadow-[0_20px_45px_rgba(15,23,42,.10)]"
-                >
-
-                  <div className="flex items-center justify-between gap-3">
-
-                    <span className="rounded-full bg-[#FFF4C2] px-3 py-1.5 text-[8px] font-black uppercase tracking-wider text-[#8A6400]">
-                      {route.badge}
-                    </span>
-
-                    <span className="text-[10px] font-black text-slate-400">
-                      0{index + 1}
-                    </span>
-
-                  </div>
-
-                  <div className="mt-6 flex items-center gap-3">
-
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#071A3A] text-[#FFC400]">
-                      <MapPin
-                        size={21}
-                        fill="currentColor"
-                      />
-                    </div>
-
-                    <div className="min-w-0">
-
-                      <h3 className="text-lg font-black leading-tight text-[#071A3A]">
-                        {route.from}
-                        <span className="text-[#FF1726]">
-                          {" → "}
-                        </span>
-                        {route.to}
-                      </h3>
-
-                      <p className="mt-1 text-[10px] font-bold text-slate-400">
-                        {route.type}
-                      </p>
-
+                      <div className="flex flex-wrap gap-1.5">
+                        {hub.subHubs.map((sub) => (
+                          <Link
+                            key={sub.label}
+                            href={sub.href}
+                            className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-
-                    <div className="rounded-xl bg-slate-50 px-3 py-2">
-
-                      <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
-                        Distance
-                      </p>
-
-                      <p className="mt-1 text-[9px] font-black text-slate-700">
-                        {route.distance}
-                      </p>
-
-                    </div>
-
-                    <div className="rounded-xl bg-slate-50 px-3 py-2">
-
-                      <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
-                        Journey
-                      </p>
-
-                      <p className="mt-1 text-[9px] font-black text-slate-700">
-                        {route.duration}
-                      </p>
-
-                    </div>
-
+                  <div className="mt-5 grid grid-cols-2 gap-2 pt-2">
+                    <Link
+                      href={hub.routeHref}
+                      className="flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+                    >
+                      Route Details
+                    </Link>
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        `Namaste Khatu Rides, mujhe Durg-Bhilai se ${hub.name} ke liye cab book karni hai. Please available vehicles aur one-way/round-trip fare share karein.`
+                      )}
+                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
+                    >
+                      Book {hub.name.split(" ")[0]}
+                      <ArrowRight size={13} />
+                    </TrackedWhatsAppButton>
                   </div>
-
-                  <p className="mt-4 text-xs leading-5 text-slate-500">
-                    {route.description}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[#063B8F]">
-                      Check Route
-                    </span>
-
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#071A3A] text-white transition group-hover:bg-[#063B8F]">
-                      <ArrowRight size={15} />
-                    </span>
-
-                  </div>
-
-                </Link>
+                </article>
               ))}
             </div>
-
-            {/* SEARCH INTENT LINKS */}
-
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-
-                <span className="mr-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Popular searches:
-                </span>
-
-                <Link
-                  href="/routes/bhilai-to-raipur-taxi"
-                  className="rounded-full bg-slate-100 px-3 py-2 text-[10px] font-bold text-[#063B8F] hover:bg-[#FFF4C2]"
-                >
-                  Bhilai to Raipur Taxi
-                </Link>
-
-                <Link
-                  href="/routes/durg-to-raipur-taxi"
-                  className="rounded-full bg-slate-100 px-3 py-2 text-[10px] font-bold text-[#063B8F] hover:bg-[#FFF4C2]"
-                >
-                  Durg to Raipur Taxi
-                </Link>
-
-                <Link
-                  href="/routes/raipur-to-bhilai-taxi"
-                  className="rounded-full bg-slate-100 px-3 py-2 text-[10px] font-bold text-[#063B8F] hover:bg-[#FFF4C2]"
-                >
-                  Raipur to Bhilai Taxi
-                </Link>
-
-                <Link
-                  href="/routes/raipur-to-durg-taxi"
-                  className="rounded-full bg-slate-100 px-3 py-2 text-[10px] font-bold text-[#063B8F] hover:bg-[#FFF4C2]"
-                >
-                  Raipur to Durg Taxi
-                </Link>
-
-                <Link
-                  href="/fare-calculator"
-                  className="rounded-full bg-[#FFC400] px-3 py-2 text-[10px] font-black text-[#071A3A] hover:bg-[#FFD23F]"
-                >
-                  Calculate Fare
-                </Link>
-
-              </div>
-            </div>
-
           </div>
         </section>
 
-        {/* ===================================================
-            BUSINESS / CORPORATE TRAVEL
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-
+        {/* =====================================================
+            SUB-HUBS & DURG-BHILAI CORRIDOR COVERAGE
+        ===================================================== */}
+        <section className="border-y border-slate-200 bg-white py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-[.82fr_1.18fr]">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Hyper-Local Connectivity
+                </span>
 
-            <div className="grid gap-6 lg:grid-cols-[1.1fr_.9fr]">
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Beyond Twin-City Limits:{" "}
+                  <span className="text-orange-600">
+                    Durg-Bhilai Sub-Hub Coverage
+                  </span>
+                </h2>
 
-              {/* CORPORATE */}
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  Whether your ride starts at Supela, Nehru Nagar, Civic
+                  Centre, Risali, Bhilai Steel Plant (BSP), IIT Bhilai, Borai
+                  Industrial Area, or Durg Railway Junction, we provide 24/7
+                  doorstep pickup to any destination.
+                </p>
 
-              <div className="relative overflow-hidden rounded-[30px] bg-[#071A3A] p-6 text-white sm:p-8">
+                <div className="mt-6 rounded-2xl border border-orange-200 bg-orange-50/80 p-5">
+                  <p className="text-xs font-black text-slate-950">
+                    Need a pickup from a specific sector, plant gate, or hostel?
+                  </p>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-600">
+                    Send your exact pickup &amp; drop location on WhatsApp for
+                    an instant fare quote.
+                  </p>
+                  <TrackedWhatsAppButton
+                    href={heroWhatsApp}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-black text-white shadow-xs transition hover:bg-emerald-600"
+                  >
+                    <WhatsAppIcon size={16} />
+                    Send Route on WhatsApp
+                  </TrackedWhatsAppButton>
+                </div>
+              </div>
 
-                <div className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-[#FFC400]/15 blur-3xl" />
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {SUB_HUBS.map((item) => (
+                  <div
+                    key={item.name}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:bg-white hover:shadow-md"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                        <Route size={16} />
+                      </div>
+                      <h3 className="text-sm font-black text-slate-950">
+                        {item.name}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-xs font-medium leading-5 text-slate-600">
+                      {item.places}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            AIRPORT + RAILWAY TRANSFERS
+        ===================================================== */}
+        <section className="bg-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* AIRPORT */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-amber-400/15 blur-3xl" />
 
                 <div className="relative">
-
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFC400] text-[#071A3A]">
-                    <Building2 size={22} />
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-slate-950">
+                    <Plane size={22} />
                   </div>
 
-                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-[#FFC400]">
-                    Business & Corporate Travel
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">
+                    24/7 Airport Cab Service
                   </p>
 
-                  <h2 className="mt-2 max-w-2xl text-2xl font-black sm:text-3xl">
-                    Durg-Bhilai Corporate Cab Booking
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Durg &amp; Bhilai to Raipur Airport (Mana) Cab
                   </h2>
 
-                  <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
-                    Business meetings, office visits, staff movement,
-                    executive travel aur scheduled intercity journeys ke
-                    liye suitable cab requirements enquire karein.
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    24/7 punctual airport drops and arrival pickups between
+                    Swami Vivekananda Airport (Mana, Raipur) and Bhilai / Durg
+                    via NH-53 with zero late-night surge surprises.
                   </p>
 
-                  <div className="mt-6 grid grid-cols-2 gap-2 sm:grid-cols-4">
-
+                  <div className="mt-5 grid grid-cols-2 gap-2">
                     {[
-                      "Business Trips",
-                      "Staff Travel",
-                      "Executive Ride",
-                      "Intercity",
+                      "Bhilai → Raipur Airport",
+                      "Durg → Raipur Airport",
+                      "Mana Airport Pickup",
+                      "Early Morning Flight Drop",
                     ].map((item) => (
                       <div
                         key={item}
-                        className="rounded-xl border border-white/10 bg-white/[0.06] p-3 text-center text-[9px] font-black text-white"
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
                       >
                         {item}
                       </div>
                     ))}
-
                   </div>
 
-                  <TrackedWhatsAppButton
-                    href={whatsappUrl(
-                      "Namaste Khatu Rides Travels, mujhe Durg-Bhilai se corporate cab booking ke baare me enquiry karni hai. Please share vehicle and booking details."
-                    )}
-                    className="mt-6 inline-flex items-center gap-3 rounded-xl bg-[#00E676] px-5 py-3 text-xs font-black text-white shadow-[0_10px_25px_rgba(0,230,118,.20)] transition hover:bg-[#00D467]"
-                  >
-                    <WhatsAppIcon size={17} />
-                    Corporate Enquiry
-                    <ArrowRight size={14} />
-                  </TrackedWhatsAppButton>
-
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        "Namaste Khatu Rides, mujhe Durg-Bhilai se Raipur Airport (Mana) ke liye cab book karni hai. Please details share karein."
+                      )}
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-400 px-5 text-xs font-black text-slate-950 transition hover:bg-amber-300"
+                    >
+                      Book Airport Cab
+                      <ArrowRight size={14} />
+                    </TrackedWhatsAppButton>
+                    <Link
+                      href="/airport-taxi/bhilai-to-raipur-airport"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/20"
+                    >
+                      Airport Routes
+                    </Link>
+                  </div>
                 </div>
               </div>
 
-              {/* AIRPORT */}
+              {/* RAILWAY STATION */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-sky-500/20 blur-3xl" />
 
-              <div className="rounded-[30px] border border-slate-200 bg-[#F5F7FA] p-6 sm:p-8">
+                <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500 text-white">
+                    <TrainFront size={22} />
+                  </div>
 
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#063B8F] text-white">
-                  <Plane size={22} />
-                </div>
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-sky-300">
+                    24/7 Railway Station Transfer
+                  </p>
 
-                <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                  Airport Transfer
-                </p>
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Durg Junction &amp; Bhilai Power House Station Cab
+                  </h2>
 
-                <h2 className="mt-2 text-2xl font-black text-[#071A3A] sm:text-3xl">
-                  Durg-Bhilai to Raipur Airport
-                </h2>
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    Instant train-arrival pickups from Durg Railway Junction,
+                    Bhilai Power House, and Bhilai Nagar Station to any sector,
+                    IIT Bhilai, hotel, or outstation destination.
+                  </p>
 
-                <p className="mt-3 text-sm leading-6 text-slate-500">
-                  Raipur Airport transfer ke liye Durg-Bhilai region se
-                  pickup requirement advance me share karein. Travel date,
-                  pickup point aur flight timing ke basis par booking enquiry.
-                </p>
-
-                <div className="mt-6 space-y-2">
-
-                  {[
-                    "Advance Airport Booking",
-                    "Scheduled Pickup & Drop",
-                    "Family & Business Travel",
-                    "Multiple Vehicle Options",
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-center gap-3 rounded-xl bg-white px-4 py-3 shadow-sm"
-                    >
-                      <CheckCircle2
-                        size={16}
-                        className="text-[#063B8F]"
-                      />
-
-                      <span className="text-[10px] font-black text-slate-600">
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    {[
+                      "Durg Junction Pickup",
+                      "Power House Station Cab",
+                      "Bhilai Nagar Station",
+                      "Station → Outstation Drop",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
+                      >
                         {item}
-                      </span>
-                    </div>
-                  ))}
+                      </div>
+                    ))}
+                  </div>
 
+                  <TrackedWhatsAppButton
+                    href={waLink(
+                      "Namaste Khatu Rides, mujhe Durg Junction / Bhilai Power House Station se cab pickup chahiye. Please availability batayein."
+                    )}
+                    className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-black text-white transition hover:bg-emerald-600"
+                  >
+                    Book Station Transfer
+                    <ArrowRight size={14} />
+                  </TrackedWhatsAppButton>
                 </div>
-
-                <TrackedCallButton
-                  href={`tel:+91${PHONE}`}
-                  className="mt-6 flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#FF1726] px-5 text-xs font-black text-white transition hover:bg-[#E90012]"
-                >
-                  <Phone
-                    size={16}
-                    fill="currentColor"
-                  />
-                  Airport Booking Call
-                </TrackedCallButton>
-
               </div>
             </div>
           </div>
         </section>
 
-        {/* ===================================================
-            SERVICES
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] py-12 sm:py-16 lg:py-20">
-
+        {/* =====================================================
+            COMPLETE CAB SERVICES FROM DURG-BHILAI
+        ===================================================== */}
+        <section className="bg-white py-14 sm:py-18" id="services">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
             <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Complete Mobility Solutions
+              </span>
 
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                Cab Services in Durg & Bhilai
-              </div>
-
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Travel Needs, Covered
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Taxi &amp; Car Rental Services{" "}
+                <span className="text-orange-600">in Durg &amp; Bhilai</span>
               </h2>
 
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500">
-                Durg-Bhilai region se local, intercity, business,
-                airport aur outstation travel requirements ke liye
-                multiple cab options.
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-7 text-slate-600">
+                Select the service tailored to your itinerary, passenger count,
+                and corporate or family requirements.
               </p>
-
             </div>
 
             <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
               {SERVICES.map((service) => {
                 const Icon = service.icon;
 
                 return (
-                  <div
+                  <article
                     key={service.title}
-                    className="group rounded-[24px] border border-slate-200 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,.04)] transition hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,23,42,.08)]"
+                    className="group rounded-[24px] border border-slate-200 bg-slate-50/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:bg-white hover:shadow-xl"
                   >
-
-                    <div className="flex items-start gap-4">
-
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#071A3A] text-[#FFC400] transition group-hover:bg-[#063B8F]">
-                        <Icon size={21} />
-                      </div>
-
-                      <div>
-
-                        <h3 className="text-base font-black text-[#071A3A]">
-                          {service.title}
-                        </h3>
-
-                        <p className="mt-2 text-xs leading-5 text-slate-500">
-                          {service.text}
-                        </p>
-
-                      </div>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 transition-colors group-hover:bg-orange-500 group-hover:text-white">
+                      <Icon size={21} />
                     </div>
-                  </div>
+
+                    <h3 className="mt-5 text-lg font-black text-slate-950">
+                      {service.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
+                      {service.description}
+                    </p>
+
+                    <Link
+                      href={service.href}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-orange-600 hover:text-orange-700"
+                    >
+                      Explore Service
+                      <ChevronRight size={14} />
+                    </Link>
+                  </article>
                 );
               })}
             </div>
           </div>
         </section>
 
-        {/* ===================================================
-            LOCAL COVERAGE
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-
-            <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-[0_18px_55px_rgba(15,23,42,.07)] sm:p-9 lg:p-10">
-
-              <div className="grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:items-center">
-
-                <div>
-
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFC400] text-[#071A3A]">
-                    <MapPin
-                      size={22}
-                      fill="currentColor"
-                    />
-                  </div>
-
-                  <div className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                    Local Cab Coverage
-                  </div>
-
-                  <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A3A]">
-                    Durg-Bhilai Local Taxi
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-6 text-slate-500">
-                    Durg aur Bhilai urban region ke different residential,
-                    commercial aur major local areas se pickup requirements
-                    ke liye taxi booking enquiry.
-                  </p>
-
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-
-                  {LOCAL_AREAS.map((area) => (
-                    <div
-                      key={area}
-                      className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3"
-                    >
-
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFC400]" />
-
-                      <span className="text-[10px] font-bold leading-4 text-slate-600">
-                        {area}
-                      </span>
-
-                    </div>
-                  ))}
-
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================
-            FLEET
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] py-12 sm:py-16 lg:py-20">
-
-          <div
-            id="fleet"
-            className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
-          >
-
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-
-              <div>
-
-                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                  Our Fleet
-                </div>
-
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                  Select Your Vehicle
-                </h2>
-
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                  Passenger count, luggage aur journey type ke according
-                  suitable vehicle option enquire karein.
-                </p>
-
-              </div>
-            </div>
-
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-
-              {FLEET.map((vehicle) => (
-                <div
-                  key={vehicle.name}
-                  className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_12px_35px_rgba(15,23,42,.06)]"
-                >
-
-                  <div className="relative h-[205px] overflow-hidden bg-slate-100">
-
-                    <img
-                      src={vehicle.image}
-                      alt={`${vehicle.name} cab in Durg Bhilai`}
-                      className="h-full w-full object-contain p-4 transition duration-500 hover:scale-105"
-                    />
-
-                    <div className="absolute left-4 top-4 rounded-full bg-[#071A3A] px-3 py-1.5 text-[9px] font-black text-white">
-                      {vehicle.type}
-                    </div>
-
-                  </div>
-
-                  <div className="p-5">
-
-                    <h3 className="text-lg font-black text-[#071A3A]">
-                      {vehicle.name}
-                    </h3>
-
-                    <p className="mt-2 text-xs leading-5 text-slate-500">
-                      {vehicle.description}
-                    </p>
-
-                    <div className="mt-4 grid grid-cols-2 gap-2">
-
-                      <div className="rounded-xl bg-slate-50 px-3 py-2">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
-                          Capacity
-                        </p>
-
-                        <p className="mt-1 text-[10px] font-black text-slate-700">
-                          {vehicle.capacity}
-                        </p>
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 px-3 py-2">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
-                          Luggage
-                        </p>
-
-                        <p className="mt-1 text-[10px] font-black text-slate-700">
-                          {vehicle.luggage}
-                        </p>
-                      </div>
-
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-
-                      <span className="text-sm font-black text-[#063B8F]">
-                        {vehicle.price}
-                      </span>
-
-                      <TrackedWhatsAppButton
-                        href={whatsappUrl(
-                          `Namaste Khatu Rides Travels, mujhe Durg-Bhilai se cab book karni hai. Vehicle enquiry: ${vehicle.name}. Please share availability and fare.`
-                        )}
-                        className="flex items-center gap-2 rounded-xl bg-[#00E676] px-3 py-2 text-[9px] font-black text-white transition hover:bg-[#00D467]"
-                      >
-                        <WhatsAppIcon size={15} />
-                        Enquire
-                      </TrackedWhatsAppButton>
-
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================
-            WHY CHOOSE US
-        =================================================== */}
-
-        <section className="bg-[#071A3A] py-12 text-white sm:py-16 lg:py-20">
-
+        {/* =====================================================
+            LOCAL DURG-BHILAI PICKUP AREAS (18 COLONIES & HUBS)
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr]">
-
+            <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
               <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Doorstep Pickup Network
+                </span>
 
-                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FFC400]">
-                  Why Khatu Rides
-                </div>
-
-                <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
-                  Durg-Bhilai Se Travel,
-                  <span className="block text-[#FFC400]">
-                    Simple & Direct.
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Durg-Bhilai Local{" "}
+                  <span className="text-orange-600">
+                    Pickup Colonies &amp; Sectors
                   </span>
                 </h2>
 
-                <p className="mt-4 max-w-lg text-sm leading-6 text-slate-300">
-                  Local travel se lekar business trips aur outstation
-                  journeys tak, booking requirement directly phone ya
-                  WhatsApp par share karein.
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  We cover every residential sector, railway station, college
+                  campus, hospital, and industrial area across Durg and Bhilai
+                  24/7.
                 </p>
 
-                <TrackedCallButton
-                  href={`tel:+91${PHONE}`}
-                  className="mt-7 inline-flex items-center gap-3 rounded-2xl border-2 border-white bg-[#FF1726] px-5 py-3.5 text-sm font-black text-white shadow-[0_12px_30px_rgba(255,23,38,.25)] transition hover:-translate-y-1 hover:bg-[#E90012]"
-                >
-                  <Phone
-                    size={18}
-                    fill="currentColor"
-                  />
+                <div className="mt-6 flex items-center gap-3 rounded-2xl border border-orange-200 bg-white p-4 shadow-xs">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                    <MapPin size={18} fill="currentColor" />
+                  </div>
 
-                  Call {PHONE_DISPLAY}
-
-                  <ArrowRight size={16} />
-                </TrackedCallButton>
-
+                  <div>
+                    <p className="text-xs font-black text-slate-950">
+                      Zero Pickup Delay
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                      Share your Google Maps pin or sector landmark for quick
+                      dispatch.
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-
-                {WHY_US.map((item, index) => (
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {LOCAL_AREAS.map((area) => (
                   <div
-                    key={item.title}
-                    className="rounded-[22px] border border-white/10 bg-white/[0.06] p-5 backdrop-blur"
+                    key={area}
+                    className="flex min-h-[62px] items-center rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-2xs transition hover:border-orange-300"
                   >
-
-                    <div className="flex items-start gap-3">
-
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFC400] text-[#071A3A]">
-                        <span className="text-xs font-black">
-                          0{index + 1}
-                        </span>
-                      </div>
-
-                      <div>
-
-                        <h3 className="text-sm font-black text-white">
-                          {item.title}
-                        </h3>
-
-                        <p className="mt-2 text-[11px] leading-5 text-slate-400">
-                          {item.text}
-                        </p>
-
-                      </div>
+                    <div className="flex items-start gap-2">
+                      <MapPin
+                        size={14}
+                        className="mt-0.5 shrink-0 text-orange-500"
+                      />
+                      <span className="text-xs font-bold leading-5 text-slate-800">
+                        {area}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -1449,360 +1275,287 @@ export default function DurgBhilaiCabPage() {
           </div>
         </section>
 
-        {/* ===================================================
-            REVIEWS
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-
+        {/* =====================================================
+            COMFORTABLE AC FLEET
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-white py-14 sm:py-18"
+          id="fleet"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Sanitized &amp; Verified Fleet
+                </span>
 
-            <div className="mb-8 text-center">
-
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF4C2] px-3 py-2 text-[9px] font-black uppercase tracking-[0.18em] text-[#8A6400]">
-                <Star
-                  size={13}
-                  fill="currentColor"
-                />
-                Customer Experience
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Choose Your{" "}
+                  <span className="text-orange-600">Durg-Bhilai Cab</span>
+                </h2>
               </div>
 
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                What Our Customers Say
+              <TrackedWhatsAppButton
+                href={heroWhatsApp}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-xs font-black text-white transition hover:bg-slate-800"
+              >
+                Check Live Car Availability
+                <ArrowRight size={14} />
+              </TrackedWhatsAppButton>
+            </div>
+
+            <div className="mt-9 grid gap-5 md:grid-cols-3">
+              {VEHICLES.map((vehicle) => (
+                <article
+                  key={vehicle.name}
+                  className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <div className="relative h-[210px] overflow-hidden bg-slate-100">
+                    <img
+                      src={vehicle.image}
+                      alt={`${vehicle.name} taxi service in Durg Bhilai`}
+                      className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                      loading="lazy"
+                    />
+
+                    <div className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-950 shadow">
+                      {vehicle.type}
+                    </div>
+                  </div>
+
+                  <div className="p-5">
+                    <h3 className="text-xl font-black text-slate-950">
+                      {vehicle.name}
+                    </h3>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      {vehicle.details.map((detail) => (
+                        <div
+                          key={detail}
+                          className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700"
+                        >
+                          {detail}
+                        </div>
+                      ))}
+                    </div>
+
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        `Namaste Khatu Rides Travels, mujhe Durg-Bhilai se ${vehicle.name} book karni hai. Please availability aur fare share karein.`
+                      )}
+                      className="mt-5 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-xs font-black text-white transition hover:bg-emerald-600"
+                    >
+                      <WhatsAppIcon size={17} />
+                      Book{" "}
+                      {vehicle.name
+                        .replace("Maruti Suzuki ", "")
+                        .replace("Toyota ", "")}
+                    </TrackedWhatsAppButton>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            WHY CHOOSE KHATU RIDES
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Trusted Across Twin-City &amp; CG
+              </span>
+
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Why Travellers Choose{" "}
+                <span className="text-orange-600">
+                  Khatu Rides in Durg &amp; Bhilai
+                </span>
               </h2>
+            </div>
 
-              <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500">
-                Customer feedback and travel experiences from Khatu Rides.
-              </p>
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  icon: ShieldCheck,
+                  title: "Verified Chauffeurs",
+                  text: "Background-checked, polite highway drivers familiar with NH-53, Mana Airport & CG routes.",
+                },
+                {
+                  icon: WalletCards,
+                  title: "Zero Return Fare",
+                  text: "Pay strictly for one-way drops to Raipur Airport, Bilaspur, Korba, Rajnandgaon & Nagpur.",
+                },
+                {
+                  icon: Clock3,
+                  title: "24/7 Flight & Train Sync",
+                  text: "On-time pickups at Durg Junction, Power House Station & Swami Vivekananda Airport.",
+                },
+                {
+                  icon: Zap,
+                  title: "GST Corporate Billing",
+                  text: "Proper GST invoices for BSP contractors, Hathkhoj & Borai units, IIT Bhilai & corporates.",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
 
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-2xs"
+                  >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                      <Icon size={20} />
+                    </div>
+
+                    <h3 className="mt-4 text-base font-black text-slate-950">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-2 text-xs font-medium leading-5 text-slate-600">
+                      {item.text}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            GOOGLE REVIEWS
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-white py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  4.9★ Rated Cab Service
+                </span>
+                <h2 className="mt-2 text-3xl font-black text-slate-950">
+                  What Our Durg-Bhilai &amp; Chhattisgarh Passengers Say
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <div className="flex text-amber-400">
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                </div>
+                <span className="text-xs font-black text-slate-700">
+                  4.9 / 5 Google Reviews
+                </span>
+              </div>
             </div>
 
             <ReviewsCarousel />
           </div>
         </section>
 
-        {/* ===================================================
-            SEO CONTENT
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
-            <article className="rounded-[30px] border border-slate-200 bg-white p-6 shadow-[0_12px_35px_rgba(15,23,42,.05)] sm:p-9 lg:p-10">
-
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                Durg Bhilai Taxi Service
-              </div>
-
-              <h2 className="mt-3 text-2xl font-black tracking-tight text-[#071A3A] sm:text-3xl">
-                Durg & Bhilai Taxi Service | Cab Booking
-              </h2>
-
-              <div className="mt-6 space-y-5 text-sm leading-7 text-slate-600 sm:text-base">
-
-                <p>
-                  Khatu Rides Travels provides taxi and cab booking assistance
-                  from Durg and Bhilai for local, intercity, corporate,
-                  airport and outstation travel. Customers can contact the
-                  booking team directly by phone or WhatsApp and share their
-                  pickup location, destination, travel date and passenger
-                  requirements.
-                </p>
-
-                <p>
-                  Bhilai to Raipur taxi aur Durg to Raipur taxi important
-                  intercity travel requirements ke liye book ki ja sakti hain.
-                  Bhilai aur Durg se Raipur ke liye business travel, family
-                  travel, personal journeys aur scheduled city-to-city travel
-                  requirements ke liye suitable cab option enquire kiya ja
-                  sakta hai.
-                </p>
-
-                <p>
-                  Durg-Bhilai region Chhattisgarh ke major urban and industrial
-                  travel corridors me se ek hai. Isliye business meetings,
-                  office visits, staff movement, commercial travel aur
-                  executive journeys ke liye cab requirements ke according
-                  vehicle selection kiya ja sakta hai.
-                </p>
-
-                <p>
-                  Raipur Airport transfer ke liye Durg-Bhilai se pickup
-                  requirements advance me share ki ja sakti hain. Airport
-                  travel ke waqt pickup point, travel date aur flight timing
-                  jaise details booking enquiry ke waqt discuss karna useful
-                  hota hai.
-                </p>
-
-                <p>
-                  Durg-Bhilai taxi service ke liye local pickup requirements
-                  ke saath nearby destinations aur longer outstation journeys
-                  ke liye bhi one-way ya round-trip cab enquiry ki ja sakti
-                  hai. Passenger count aur luggage ke according sedan, MUV
-                  ya premium SUV options available categories me enquire kiye
-                  ja sakte hain.
-                </p>
-
-                <p>
-                  Durg-Bhilai se taxi book karne ke liye{" "}
-                  <a
-                    href={`tel:+91${PHONE}`}
-                    className="font-black text-[#063B8F] hover:text-[#FF1726]"
-                  >
-                    {PHONE_DISPLAY}
-                  </a>{" "}
-                  par call karein ya WhatsApp par journey details share karein.
-                </p>
-
-              </div>
-            </article>
-          </div>
-        </section>
-
-        {/* ===================================================
-            FAQ
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
+        {/* =====================================================
+            HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18"
+          id="faq"
+        >
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Answers for Travellers
+              </span>
 
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                Frequently Asked Questions
-              </div>
-
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Durg-Bhilai Cab Booking FAQs
+              <h2 className="mt-2.5 text-3xl font-black text-slate-950 sm:text-4xl">
+                Durg-Bhilai Taxi &amp; Outstation Cab FAQs
               </h2>
 
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500">
-                Durg-Bhilai taxi booking aur cab service se related common questions.
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-600">
+                Everything you need to know about booking one-way cabs, Mana
+                Airport pickups, hourly rentals, and outstation taxis from Durg
+                and Bhilai.
               </p>
-
             </div>
 
             <div className="mt-8 space-y-3">
-
-              {FAQS.map((faq) => (
+              {FAQS.map((faq, idx) => (
                 <details
                   key={faq.q}
-                  className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 open:bg-white open:shadow-[0_10px_30px_rgba(15,23,42,.05)]"
+                  open={idx === 0}
+                  className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-2xs transition open:border-orange-300 open:shadow-md"
                 >
-
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-sm font-black text-[#071A3A]">
-
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-slate-950 sm:text-base [&::-webkit-details-marker]:hidden">
                     <span>{faq.q}</span>
-
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#071A3A] text-white transition group-open:rotate-45">
-                      <span className="text-xl font-light leading-none">
-                        +
-                      </span>
-                    </span>
-
+                    <ChevronRight
+                      size={18}
+                      className="shrink-0 text-orange-600 transition-transform duration-200 group-open:rotate-90"
+                    />
                   </summary>
 
-                  <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-6 text-slate-500 sm:text-sm">
+                  <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-medium leading-6 text-slate-600 sm:text-sm">
                     {faq.a}
                   </p>
-
                 </details>
               ))}
-
             </div>
           </div>
         </section>
 
-        {/* ===================================================
-            FINAL CTA
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-
-          <div className="mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[#071A3A] px-6 py-9 shadow-2xl sm:px-10 sm:py-12 lg:px-14">
-
-            <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-
-              <div>
-
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-2 text-[9px] font-black uppercase tracking-[0.18em] text-[#FFC400]">
-                  <span className="h-2 w-2 rounded-full bg-[#FFC400]" />
-                  Durg-Bhilai Cab Booking
-                </div>
-
-                <h2 className="mt-4 max-w-3xl text-3xl font-black tracking-tight text-white sm:text-4xl">
-                  Durg-Bhilai Se Cab Book Karni Hai?
-                </h2>
-
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
-                  Pickup, destination, date aur passengers ki details share
-                  karein. Direct booking requirement ke liye call ya WhatsApp
-                  par enquiry karein.
-                </p>
-
-                <div className="mt-4 flex flex-wrap items-center gap-3 text-[10px] font-bold text-slate-400">
-
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#FFC400]"
-                    />
-                    One Way
-                  </span>
-
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#FFC400]"
-                    />
-                    Round Trip
-                  </span>
-
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#FFC400]"
-                    />
-                    Corporate
-                  </span>
-
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#FFC400]"
-                    />
-                    Airport
-                  </span>
-
-                </div>
+        {/* =====================================================
+            FINAL CTA BANNER
+        ===================================================== */}
+        <section className="bg-gradient-to-r from-[#061735] via-[#0a2554] to-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="overflow-hidden rounded-[32px] border border-white/15 bg-white/[0.06] p-7 text-center backdrop-blur sm:p-10">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400 text-slate-950 shadow-lg">
+                <Car size={26} />
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+              <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                Book Your Durg-Bhilai Taxi in Under 2 Minutes
+              </h2>
 
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-300">
+                Raipur Airport, Bilaspur, Korba, Rajnandgaon, Dongargarh,
+                Nagpur, Bhoramdeo, or Durg Junction — call or WhatsApp our 24/7
+                dispatch desk now.
+              </p>
+
+              <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                 <TrackedCallButton
-                  href={`tel:+91${PHONE}`}
-                  className="flex min-h-[56px] items-center justify-center gap-3 rounded-2xl border-2 border-white bg-[#FF1726] px-6 text-sm font-black text-white shadow-[0_12px_30px_rgba(255,23,38,.30)] transition hover:bg-[#E90012]"
+                  href={`tel:+91${DURG_BHILAI_DESK_PHONE}`}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-orange-500 px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-orange-600"
                 >
-                  <Phone
-                    size={18}
-                    fill="currentColor"
-                  />
-                  Call Now
-                  <ArrowRight size={16} />
+                  <Phone size={18} fill="currentColor" />
+                  Call {DURG_BHILAI_DESK_DISPLAY}
                 </TrackedCallButton>
 
                 <TrackedWhatsAppButton
-                  href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                  className="flex min-h-[56px] items-center justify-center gap-3 rounded-2xl border-2 border-white/20 bg-[#00E676] px-6 text-sm font-black text-white shadow-[0_12px_30px_rgba(0,230,118,.25)] transition hover:bg-[#00D467]"
+                  href={heroWhatsApp}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-emerald-600"
                 >
                   <WhatsAppIcon size={20} />
-                  WhatsApp
-                  <ArrowRight size={16} />
+                  WhatsApp Booking
                 </TrackedWhatsAppButton>
-
               </div>
             </div>
           </div>
         </section>
 
+        {/* =====================================================
+            FOOTER
+        ===================================================== */}
+        <Footer />
+
+        {/* =====================================================
+            MOBILE EXPANDABLE FLOATING CALL + WHATSAPP BUTTON
+        ===================================================== */}
+        <ExpandableFloatingActions />
       </main>
-
-      {/* =====================================================
-          FOOTER
-      ===================================================== */}
-
-      <Footer />
-
-      {/* =====================================================
-          MOBILE FLOATING ACTION
-      ===================================================== */}
-
-      <div className="fixed bottom-5 right-4 z-[80] sm:hidden">
-
-        <details className="group relative">
-
-          {/* =================================================
-              RED PHONE TOGGLE
-          ================================================= */}
-
-          <summary className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-[#FF1726] text-white shadow-[0_10px_30px_rgba(255,23,38,.45),0_0_35px_rgba(255,23,38,.25)] transition-all duration-300 hover:scale-105 hover:bg-[#E90012]">
-            <Phone
-              size={25}
-              strokeWidth={2.8}
-              fill="currentColor"
-            />
-          </summary>
-
-          {/* =================================================
-              EXPANDED ACTIONS
-          ================================================= */}
-
-          <div className="absolute bottom-[68px] right-0 flex flex-col gap-3">
-
-            {/* CALL */}
-
-            <TrackedCallButton
-              href={`tel:+91${PHONE}`}
-              className="flex min-h-[70px] min-w-[210px] items-center gap-4 rounded-2xl border-2 border-white/20 bg-[#FF1726] px-4 text-white shadow-[0_10px_35px_rgba(255,23,38,.40),0_0_35px_rgba(255,23,38,.20)]"
-            >
-
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#FF1726] shadow-lg">
-                <Phone
-                  size={23}
-                  fill="currentColor"
-                />
-              </span>
-
-              <span className="text-left">
-
-                <span className="block text-[9px] font-black uppercase tracking-[0.15em] text-red-100">
-                  Direct Booking
-                </span>
-
-                <span className="mt-0.5 block text-base font-black">
-                  Call Now
-                </span>
-
-                <span className="block text-[10px] font-bold text-red-100">
-                  {PHONE_DISPLAY}
-                </span>
-
-              </span>
-            </TrackedCallButton>
-
-            {/* WHATSAPP */}
-
-            <TrackedWhatsAppButton
-              href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-              className="flex min-h-[70px] min-w-[210px] items-center gap-4 rounded-2xl border-2 border-white/20 bg-[#00E676] px-4 text-white shadow-[0_10px_35px_rgba(0,230,118,.38),0_0_35px_rgba(0,230,118,.20)]"
-            >
-
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 shadow-lg">
-                <WhatsAppIcon size={25} />
-              </span>
-
-              <span className="text-left">
-
-                <span className="block text-[9px] font-black uppercase tracking-[0.15em] text-green-50">
-                  Quick Enquiry
-                </span>
-
-                <span className="mt-0.5 block text-base font-black">
-                  WhatsApp
-                </span>
-
-                <span className="block text-[10px] font-bold text-green-50">
-                  Chat for Booking
-                </span>
-
-              </span>
-            </TrackedWhatsAppButton>
-
-          </div>
-        </details>
-      </div>
     </>
   );
 }

@@ -1,281 +1,77 @@
+// app/cabs/korba/page.tsx
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  Building2,
   Car,
   CheckCircle2,
   ChevronRight,
   Clock3,
+  Factory,
   MapPin,
-  Navigation,
   Phone,
   Plane,
+  Plus,
+  Route,
   ShieldCheck,
+  Sparkles,
   Star,
   TrainFront,
-  Users,
+  WalletCards,
+  Zap,
 } from "lucide-react";
 
+import Navbar from "@/components/landing/Navbar";
+import FareCalculator from "@/components/FareCalculator";
 import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
 
 /* =========================================================
-   BRAND / CONTACT
+   SITE & KORBA HEAD OFFICE CONFIGURATION (SYNCED WITH app/layout.tsx)
 ========================================================= */
 
-const SITE_URL = "https://www.khaturidescg.in";
+const SITE_URL = "https://khaturidescg.in";
+const PAGE_URL = `${SITE_URL}/cabs/korba`;
+const BUSINESS_NAME = "Khatu Rides Travels Co.";
 
-const PHONE = "9244137353";
-const PHONE_DISPLAY = "+91 92441 37353";
-const WHATSAPP = "919244137353";
+// Korba Head Office (Bus Stand Road) Dedicated GBP Number
+const KORBA_DESK_PHONE = "9893694232";
+const KORBA_DESK_DISPLAY = "+91 98936 94232";
+const RAIPUR_PHONE = "9244137353";
+const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
+const WHATSAPP = "919893694232";
+const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
-const whatsappUrl = (message: string) =>
-  `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+function waLink(message: string) {
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+}
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, I want to book a taxi from Korba. Please share availability and booking details.";
-
-/* =========================================================
-   KORBA POPULAR ROUTES
-========================================================= */
-
-const ROUTES = [
-  {
-    from: "Korba",
-    to: "Raipur",
-    slug: "korba-to-raipur-taxi",
-    distance: "Approx. 210 KM",
-    type: "One Way Cab",
-    badge: "Most Booked",
-  },
-  {
-    from: "Korba",
-    to: "Bilaspur",
-    slug: "korba-to-bilaspur-taxi",
-    distance: "Approx. 95 KM",
-    type: "One Way Cab",
-    badge: "Popular",
-  },
-  {
-    from: "Korba",
-    to: "Raigarh",
-    slug: "korba-to-raigarh-taxi",
-    distance: "Approx. 160 KM",
-    type: "One Way Cab",
-    badge: "Popular",
-  },
-  {
-    from: "Korba",
-    to: "Ambikapur",
-    slug: "korba-to-ambikapur-taxi",
-    distance: "Approx. 135 KM",
-    type: "One Way Cab",
-    badge: "Popular",
-  },
-  {
-    from: "Korba",
-    to: "Champa",
-    slug: "korba-to-champa-taxi",
-    distance: "Approx. 55 KM",
-    type: "One Way Cab",
-    badge: "Quick Route",
-  },
-  {
-    from: "Korba",
-    to: "Janjgir",
-    slug: "korba-to-janjgir-taxi",
-    distance: "Approx. 65 KM",
-    type: "One Way Cab",
-    badge: "Regional",
-  },
-  {
-    from: "Korba",
-    to: "Katghora",
-    slug: "korba-to-katghora-taxi",
-    distance: "Local Route",
-    type: "Local Cab",
-    badge: "Local",
-  },
-];
-
-/* =========================================================
-   AIRPORT / RAILWAY TRANSFERS
-========================================================= */
-
-const TRANSFERS = [
-  {
-    icon: Plane,
-    title: "Korba to Raipur Airport",
-    description:
-      "Pre-book a comfortable cab from Korba to Swami Vivekananda Airport, Raipur.",
-    href: "/routes/korba-to-raipur-airport-cab",
-  },
-  {
-    icon: Plane,
-    title: "Korba to Bilaspur Airport",
-    description:
-      "Reliable airport transfer from Korba with convenient pickup and drop.",
-    href: "/routes/korba-to-bilaspur-airport-cab",
-  },
-  {
-    icon: TrainFront,
-    title: "Korba to Bilaspur Railway Station",
-    description:
-      "Book a direct cab for railway station pickup and drop from Korba.",
-    href: "/routes/korba-to-bilaspur-railway-station-cab",
-  },
-];
-
-/* =========================================================
-   SERVICES
-========================================================= */
-
-const SERVICES = [
-  {
-    icon: Navigation,
-    title: "One Way Taxi",
-    text: "Book a convenient one-way cab from Korba to major cities and nearby destinations.",
-  },
-  {
-    icon: Car,
-    title: "Round Trip Cab",
-    text: "Comfortable round-trip taxi service for same-day and multi-day travel requirements.",
-  },
-  {
-    icon: Plane,
-    title: "Airport Transfer",
-    text: "Pre-booked airport taxi service from Korba to Raipur Airport and Bilaspur Airport.",
-  },
-  {
-    icon: Users,
-    title: "Family & Group Travel",
-    text: "Spacious vehicles for family trips, group travel and journeys with luggage.",
-  },
-  {
-    icon: TrainFront,
-    title: "Railway Transfer",
-    text: "Convenient railway station pickup and drop cab service from Korba.",
-  },
-  {
-    icon: Clock3,
-    title: "Outstation Cab",
-    text: "Reliable outstation taxi options for business, personal and long-distance travel.",
-  },
-];
-
-/* =========================================================
-   FLEET
-========================================================= */
-
-const FLEET = [
-  {
-    name: "Maruti Suzuki Dzire",
-    type: "Premium Sedan",
-    image: "/dezire.png",
-    passengers: "4 Passengers",
-    luggage: "2 Bags",
-    bestFor: ["Couples", "Small Family", "Business"],
-    description:
-      "Clean, comfortable and economical sedan for one-way trips, airport transfers and daily outstation travel.",
-  },
-  {
-    name: "Maruti Suzuki Ertiga",
-    type: "Family MUV",
-    image: "/ertiga.png",
-    passengers: "6+1 Seater",
-    luggage: "4 Bags",
-    bestFor: ["Families", "Groups", "Long Trips"],
-    description:
-      "Spacious MUV for family journeys, group travel and longer routes from Korba.",
-  },
-  {
-    name: "Toyota Innova Crysta",
-    type: "Premium SUV",
-    image: "/crysta.png",
-    passengers: "7 Passengers",
-    luggage: "Large Luggage",
-    bestFor: ["Premium Travel", "Families", "Corporate"],
-    description:
-      "Executive-level comfort for premium family travel, corporate journeys and long-distance routes.",
-  },
-];
-
-/* =========================================================
-   KORBA LOCAL AREAS
-========================================================= */
-
-const LOCAL_AREAS = [
-  "Korba City",
-  "BALCO Nagar",
-  "NTPC Jamnipali",
-  "Gevra",
-  "Dipka",
-  "Kusmunda",
-  "Darri",
-  "Transport Nagar",
-  "CSEB Colony",
-  "Urga",
-];
-
-/* =========================================================
-   FAQ
-========================================================= */
-
-const FAQS = [
-  {
-    question: "How can I book a taxi from Korba?",
-    answer:
-      "You can directly contact Khatu Rides Travels through the Call Now or WhatsApp Booking buttons on this page. Share your pickup location, destination, travel date and vehicle requirement to discuss your booking.",
-  },
-  {
-    question: "Is a taxi available from Korba to Raipur?",
-    answer:
-      "Yes. One-way and round-trip cab booking is available for Korba to Raipur travel. Airport and railway transfer requirements can also be discussed while booking.",
-  },
-  {
-    question: "Can I book a Korba to Bilaspur taxi?",
-    answer:
-      "Yes. Korba to Bilaspur cab service is available for one-way journeys, return trips, business travel and other travel requirements.",
-  },
-  {
-    question: "Can I book an airport taxi from Korba?",
-    answer:
-      "Yes. Airport transfer cab bookings are available from Korba to Raipur Airport and Bilaspur Airport. Advance booking is recommended for scheduled flights.",
-  },
-  {
-    question: "Which cab is suitable for family travel?",
-    answer:
-      "The Dzire can be suitable for couples and smaller families, while the Ertiga and Innova Crysta offer more space for larger families, groups and luggage.",
-  },
-  {
-    question: "Does Khatu Rides provide outstation cab service?",
-    answer:
-      "Yes. Outstation taxi booking is available from Korba for travel across Chhattisgarh and nearby destinations, subject to route and vehicle availability.",
-  },
-];
+  "Namaste Khatu Rides Travels, mujhe Korba se taxi book karni hai. Please vehicle availability aur one-way/round-trip fare share karein.";
 
 /* =========================================================
    WHATSAPP ICON
 ========================================================= */
 
-function WhatsAppIcon({ size = 22 }: { size?: number }) {
+function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
     <svg
+      viewBox="0 0 32 32"
       width={size}
       height={size}
-      viewBox="0 0 32 32"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M27.2 4.7A15.1 15.1 0 0 0 16.1.1C7.8.1 1.1 6.8 1.1 15.1c0 2.6.7 5.1 1.9 7.3L.9 31.9l9.8-2.6a15 15 0 0 0 5.4 1c8.3 0 15-6.7 15-15 0-4-1.5-7.7-3.9-10.6Z"
+        d="M16 3.25C9.04 3.25 3.4 8.89 3.4 15.85c0 2.22.58 4.31 1.69 6.14L3.25 28.75l6.94-1.8a12.5 12.5 0 0 0 5.81 1.43h.01c6.95 0 12.59-5.64 12.59-12.6C28.6 8.89 22.96 3.25 16 3.25Z"
         fill="currentColor"
       />
-
       <path
-        d="M23.5 18.7c-.4-.2-2.4-1.2-2.8-1.3-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.3-.5.3-.9.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.5.6-.7.2-.2.3-.4.4-.7.1-.3 0-.5 0-.7-.1-.2-.9-2.2-1.2-3-.3-.7-.7-.6-.9-.6h-.8c-.3 0-.7.1-1 .5-.3.4-1.3 1.3-1.3 3.2s1.3 3.7 1.5 4c.2.3 2.5 3.8 6 5.3.8.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.4-1 2.7-2 .3-1 .3-1.8.2-2-.1-.2-.4-.3-.8-.5Z"
+        d="M11.05 9.85c.25-.28.53-.3.77-.3.2 0 .42 0 .61.01.2.01.46-.08.72.47.26.56.9 2.19.98 2.35.08.16.13.35.02.56-.1.2-.15.35-.3.54-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.07 1.3 2.37 1.45.3.15.48.13.66-.08.18-.2.76-.89.96-1.2.2-.31.4-.25.67-.15.28.1 1.75.83 2.05.98.3.15.5.23.57.36.08.13.08.77-.18 1.5-.25.72-1.47 1.38-2.03 1.46-.52.08-1.18.12-1.9-.12-.44-.15-1-.32-1.72-.64-3.03-1.3-5-4.33-5.15-4.53-.15-.2-1.23-1.64-1.23-3.13 0-1.48.77-2.2 1.05-2.5Z"
         fill="white"
       />
     </svg>
@@ -283,1342 +79,1486 @@ function WhatsAppIcon({ size = 22 }: { size?: number }) {
 }
 
 /* =========================================================
-   METADATA
+   MAJOR CHHATTISGARH & INTERSTATE HUBS CONNECTED FROM KORBA
+========================================================= */
+
+const MAJOR_HUBS = [
+  {
+    name: "Raipur & Mana Airport",
+    slug: "raipur",
+    distance: "200 - 210 km • ~4 - 4.5 hrs",
+    highway: "via Champa, Bilaspur & NH-130",
+    region: "Capital & Airport Corridor",
+    routeHref: "/cab-service/korba-to-raipur",
+    description:
+      "Most booked Korba to Raipur & Swami Vivekananda Airport (Mana) one-way cab with zero return fare for flights, AIIMS visits, Mantralaya & business trips.",
+    subHubs: [
+      { label: "Korba → Raipur Airport", href: "/airport-taxi/korba-to-raipur-airport" },
+      { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
+      { label: "Bhilai", href: "/taxi-service-in-bhilai" },
+      { label: "Durg", href: "/taxi-service-in-durg" },
+    ],
+  },
+  {
+    name: "Bilaspur & Uslapur",
+    slug: "bilaspur",
+    distance: "95 - 105 km • ~2 - 2.5 hrs",
+    highway: "via Pali–Katghora or Champa–Akaltara",
+    region: "High Court & SECR Railway Hub",
+    routeHref: "/cab-service/korba-to-bilaspur",
+    description:
+      "Fast 24/7 Korba to Bilaspur Junction, Uslapur Railway Station, Chakarbhata Airport, Chhattisgarh High Court (Bodri) & Apollo Hospital one-way cabs.",
+    subHubs: [
+      { label: "Uslapur Station", href: "/taxi-service-in-uslapur" },
+      { label: "Bilaspur Airport", href: "/airport-taxi/korba-to-bilaspur-airport" },
+      { label: "Akaltara", href: "/taxi-service-in-akaltara" },
+      { label: "Ratanpur", href: "/taxi-service-in-ratanpur" },
+    ],
+  },
+  {
+    name: "Mainpat Hill Station",
+    slug: "mainpat",
+    distance: "165 km • ~3.5 - 4 hrs",
+    highway: "via Katghora, Pasan & Udaipur",
+    region: "Shimla of Chhattisgarh • Weekend Tour",
+    routeHref: "/tour-packages/korba-to-mainpat-tour",
+    description:
+      "Same-day & weekend sightseeing tour cabs from Korba to Mainpat covering Ulta Pani, Tiger Point, Fish Point, Jaljali & Tibetan Monastery.",
+    subHubs: [
+      { label: "Mainpat Taxi", href: "/taxi-service-in-mainpat" },
+      { label: "Katghora", href: "/taxi-service-in-katghora" },
+      { label: "Lakhanpur", href: "/taxi-service-in-lakhanpur" },
+    ],
+  },
+  {
+    name: "Amarkantak Pilgrimage",
+    slug: "amarkantak",
+    distance: "145 km • ~3.5 hrs",
+    highway: "via Katghora, Pali & Pendra Road",
+    region: "Narmada Udgam Tour",
+    routeHref: "/tour-packages/korba-to-amarkantak-tour",
+    description:
+      "Same-day round-trip & one-way pilgrimage cabs from Korba to Amarkantak (Narmada Kund, Kapildhara, Sonmuda & Mai Ki Bagiya) with hill drivers.",
+    subHubs: [
+      { label: "Amarkantak Taxi", href: "/taxi-service-in-amarkantak" },
+      { label: "Pendra", href: "/taxi-service-in-pendra" },
+      { label: "Gaurela", href: "/taxi-service-in-gaurela" },
+    ],
+  },
+  {
+    name: "Raigarh & Jharsuguda Airport",
+    slug: "raigarh",
+    distance: "115 - 180 km • ~2.5 - 4 hrs",
+    highway: "via Champa, Sakti & Kharsia (NH-49)",
+    region: "Eastern Industrial & Odisha Airport",
+    routeHref: "/cab-service/korba-to-raigarh",
+    description:
+      "Direct Korba to Raigarh (JSPL Jindal Nagar) and Veer Surendra Sai Airport Jharsuguda (JRG) one-way cabs for flights & corporate visits.",
+    subHubs: [
+      { label: "Jharsuguda Airport", href: "/airport-taxi/korba-to-jharsuguda-airport" },
+      { label: "Champa", href: "/taxi-service-in-champa" },
+      { label: "Janjgir", href: "/taxi-service-in-janjgir" },
+      { label: "Sakti", href: "/taxi-service-in-sakti" },
+      { label: "Kharsia", href: "/taxi-service-in-kharsia" },
+    ],
+  },
+  {
+    name: "Ambikapur & Surguja",
+    slug: "ambikapur",
+    distance: "185 km • ~4 hrs",
+    highway: "via Katghora, Pasan & Udaipur (NH-130)",
+    region: "Northern Chhattisgarh Hub",
+    routeHref: "/cab-service/korba-to-ambikapur",
+    description:
+      "Punctual Korba to Ambikapur, Darima Airport, Surajpur & SECL Bishrampur one-way and round-trip AC cabs.",
+    subHubs: [
+      { label: "Ambikapur Taxi", href: "/taxi-service-in-ambikapur" },
+      { label: "Surajpur", href: "/taxi-service-in-surajpur" },
+      { label: "Bishrampur", href: "/taxi-service-in-bishrampur" },
+    ],
+  },
+  {
+    name: "Dipka, Gevra, Kusmunda & Katghora",
+    slug: "dipka",
+    distance: "25 - 45 km • ~40 - 60 mins",
+    highway: "via Darri & Korba Industrial Belt",
+    region: "SECL Coalfield & Local Belt",
+    routeHref: "/cab-service/korba-to-dipka",
+    description:
+      "24/7 rapid local & PSU shift cabs from Korba city & Railway Station to SECL Dipka, Gevra, Kusmunda, Katghora, Chhuri & Pali.",
+    subHubs: [
+      { label: "Dipka Taxi", href: "/taxi-service-in-dipka" },
+      { label: "Gevra Cab", href: "/taxi-service-in-gevra" },
+      { label: "Kusmunda", href: "/taxi-service-in-kusmunda" },
+      { label: "Katghora", href: "/taxi-service-in-katghora" },
+      { label: "BALCO", href: "/taxi-service-in-balco" },
+    ],
+  },
+  {
+    name: "Ranchi, Garhwa & Jharkhand",
+    slug: "ranchi",
+    distance: "310 - 430 km • ~7 - 9 hrs",
+    highway: "via Katghora, Ambikapur & Gumla / Ramanujganj",
+    region: "Jharkhand Interstate Corridor",
+    routeHref: "/outstation-cabs/korba-to-ranchi",
+    description:
+      "Interstate commercial-permit AC cabs from Korba to Birsa Munda Airport (Ranchi), Garhwa, Daltonganj & Deoghar.",
+    subHubs: [
+      { label: "Korba → Ranchi", href: "/outstation-cabs/korba-to-ranchi" },
+      { label: "Korba → Garhwa", href: "/outstation-cabs/korba-to-garhwa" },
+      { label: "Ramanujganj", href: "/taxi-service-in-ramanujganj" },
+    ],
+  },
+  {
+    name: "Varanasi, Prayagraj & Ayodhya",
+    slug: "varanasi",
+    distance: "500 - 680 km • Overnight / Multi-Day",
+    highway: "via Ambikapur, Renukoot & Robertsganj",
+    region: "UP Pilgrimage & Interstate",
+    routeHref: "/outstation-cabs/korba-to-varanasi",
+    description:
+      "Comfortable multi-day pilgrimage & outstation cabs from Korba to Kashi Vishwanath (Varanasi), Prayagraj Sangam & Ayodhya Ram Mandir.",
+    subHubs: [
+      { label: "Korba → Varanasi", href: "/outstation-cabs/korba-to-varanasi" },
+      { label: "Korba → Prayagraj", href: "/outstation-cabs/korba-to-prayagraj" },
+      { label: "Korba → Ayodhya", href: "/outstation-cabs/korba-to-ayodhya" },
+    ],
+  },
+];
+
+/* =========================================================
+   KORBA SUB-HUB & INDUSTRIAL PSU COVERAGE
+========================================================= */
+
+const SUB_HUBS = [
+  {
+    name: "Central Korba & Bus Stand Hub",
+    places:
+      "Bus Stand Road (Head Office) • Transport Nagar • Kosabadi • MP Nagar • Niharika Chowk • Ghantaghar • Power House Road • Rampur",
+  },
+  {
+    name: "BALCO & NTPC Power Belt",
+    places:
+      "Vedanta BALCO Plant & Sector 1-5 Township • Parsabhatha • Risdi • NTPC Jamnipali • Sada Colony • Darri • CSEB East & West",
+  },
+  {
+    name: "SECL Coalfield Corridor",
+    places:
+      "SECL Korba Area • Manikpur Colliery • Kusmunda • Gevra Project • Urja Nagar • Dipka Colony • Pragati Nagar • Banki Mongra",
+  },
+  {
+    name: "Railway Stations & Highway Exits",
+    places:
+      "Korba Railway Station • Gevra Road Station • Urga • Champa Junction • Katghora • Chhuri • Pali • Kartala • LANCO Pathadi",
+  },
+  {
+    name: "Korba Local Tourism & Waterfalls",
+    places:
+      "Sarvamangala Mandir • Satrenga Boat Club & Resort • Bukka Waterfall • Kendai Waterfall • Devpahari • Chaiturgarh Fort",
+  },
+  {
+    name: "Corporate & PSU Monthly Fleet",
+    places:
+      "NTPC Jamnipali • BALCO Township • SECL Gevra/Dipka/Kusmunda • CSEB • LANCO • CSPGCL Marwa-Madwa Champa",
+  },
+];
+
+/* =========================================================
+   SERVICES (LINKED TO DEDICATED SERVICE PAGES)
+========================================================= */
+
+const SERVICES = [
+  {
+    icon: Route,
+    title: "One-Way Taxi Service",
+    href: "/one-way-taxi/korba",
+    description:
+      "Pay strictly for one side from Korba to Raipur, Mana Airport, Bilaspur, Uslapur, Raigarh, Ambikapur & Jharsuguda with zero return fare.",
+  },
+  {
+    icon: Plane,
+    title: "Raipur & Jharsuguda Airport Cab",
+    href: "/airport-taxi/korba-to-raipur-airport",
+    description:
+      "24/7 punctual airport drops & flight-tracked pickups for Swami Vivekananda Airport (Raipur), Jharsuguda (JRG) & Chakarbhata.",
+  },
+  {
+    icon: Car,
+    title: "Local Hourly & Satrenga Cabs",
+    href: "/car-rental/korba",
+    description:
+      "Book 4hr/40km, 8hr/80km & 12hr/120km AC cabs in Korba for PSU plant visits, local errands, weddings & Satrenga–Kendai sightseeing.",
+  },
+  {
+    icon: Building2,
+    title: "NTPC, BALCO & SECL Corporate Fleet",
+    href: "/corporate-taxi/korba",
+    description:
+      "100% GST-compliant invoicing and monthly commercial car attachments for NTPC Jamnipali, BALCO, SECL, CSEB & LANCO contractors.",
+  },
+  {
+    icon: TrainFront,
+    title: "Korba, Champa & Uslapur Station Cab",
+    href: "/taxi-service-in-korba",
+    description:
+      "Instant doorstep pickups & drops for Korba Station, Champa Junction, Bilaspur Junction & Uslapur Railway Station 24/7.",
+  },
+  {
+    icon: Factory,
+    title: "Mainpat, Amarkantak & Interstate Tours",
+    href: "/tour-packages",
+    description:
+      "Family & pilgrimage cab packages from Korba to Mainpat, Amarkantak, Varanasi, Ayodhya, Prayagraj & Ranchi.",
+  },
+];
+
+/* =========================================================
+   TRAVEL INTENTS & LOCAL AREAS
+========================================================= */
+
+const TRAVEL_INTENTS = [
+  { label: "Korba Taxi Service", href: "/taxi-service-in-korba" },
+  { label: "Korba One-Way Cab", href: "/one-way-taxi/korba" },
+  { label: "Korba to Raipur Taxi", href: "/cab-service/korba-to-raipur" },
+  { label: "Korba to Raipur Airport", href: "/airport-taxi/korba-to-raipur-airport" },
+  { label: "Korba to Bilaspur Cab", href: "/cab-service/korba-to-bilaspur" },
+  { label: "Korba to Mainpat Tour", href: "/tour-packages/korba-to-mainpat-tour" },
+  { label: "Korba to Amarkantak Cab", href: "/tour-packages/korba-to-amarkantak-tour" },
+  { label: "Korba to Jharsuguda Airport", href: "/airport-taxi/korba-to-jharsuguda-airport" },
+  { label: "Local Hourly Rental", href: "/car-rental/korba" },
+  { label: "NTPC / BALCO Corporate Taxi", href: "/corporate-taxi/korba" },
+  { label: "Wedding Car Rental", href: "/wedding-taxi/korba" },
+];
+
+const LOCAL_AREAS = [
+  "Bus Stand Road Korba",
+  "Transport Nagar",
+  "Kosabadi Korba",
+  "MP Nagar",
+  "Niharika Chowk",
+  "Ghantaghar",
+  "Power House Road",
+  "Rampur",
+  "Korba Railway Station",
+  "BALCO Nagar & Township",
+  "NTPC Jamnipali",
+  "Darri & CSEB Colony",
+  "Dipka & Gevra",
+  "Kusmunda & Manikpur",
+  "Katghora & Chhuri",
+  "Urga & Sarvamangala",
+  "Champa & Janjgir",
+  "Satrenga & Kendai",
+];
+
+/* =========================================================
+   VEHICLES
+========================================================= */
+
+const VEHICLES = [
+  {
+    name: "Maruti Suzuki Dzire",
+    type: "AC Sedan • Best Value",
+    image: "/dezire.png",
+    details: [
+      "4+1 Seats",
+      "Chilled AC",
+      "2 Luggage Bags",
+      "One-Way & Airport",
+    ],
+  },
+  {
+    name: "Maruti Suzuki Ertiga",
+    type: "7-Seater MUV • Most Popular",
+    image: "/ertiga.png",
+    details: [
+      "6+1 Seats",
+      "Dual AC Vents",
+      "4 Luggage Bags",
+      "Family & Mainpat",
+    ],
+  },
+  {
+    name: "Toyota Innova Crysta",
+    type: "Premium SUV • VIP Comfort",
+    image: "/crysta.png",
+    details: [
+      "6+1 / 7+1 Seats",
+      "Captain Seats",
+      "Large Boot Space",
+      "NTPC / BALCO VIP",
+    ],
+  },
+];
+
+/* =========================================================
+   HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
+========================================================= */
+
+const FAQS = [
+  {
+    q: "How much is the one-way taxi fare from Korba to Raipur, Mana Airport, and Bilaspur?",
+    a: "At Khatu Rides Travels Co. (Bus Stand Road, Korba), you pay strictly for a single-side drop with zero return fare. Korba to Bilaspur / Uslapur (95–105 km) and Korba to Raipur / Swami Vivekananda Airport (200–210 km) operate 24/7 in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 98936 94232.",
+  },
+  {
+    q: "What is the distance and taxi fare from Korba to Mainpat (कोरबा से मैनपाट की दूरी कितनी है)?",
+    a: "The road distance from Korba to Mainpat is approx. 165 km via Katghora–Pasan–Udaipur (~3.5 to 4 hours drive). We offer one-way drops as well as same-day and 2-day weekend Mainpat sightseeing packages in clean AC sedans and SUVs.",
+  },
+  {
+    q: "Do you provide 24/7 pickup across BALCO, NTPC Jamnipali, Dipka, Gevra, and Kusmunda?",
+    a: "Yes! Our Korba head office provides 24/7 doorstep pickup across Bus Stand Road, Transport Nagar, Kosabadi, MP Nagar, Niharika, Ghantaghar, Power House Road, Rampur, Korba Railway Station, BALCO Township, NTPC Jamnipali, Darri, Dipka, Gevra, Kusmunda, Katghora, and Chhuri.",
+  },
+  {
+    q: "Can I book a taxi from Korba to Jharsuguda Airport (JRG) or Raigarh?",
+    a: "Yes! Korba to Raigarh is approx. 115–125 km (~2.5 hours) and Korba to Veer Surendra Sai Airport Jharsuguda (JRG) is approx. 180 km (~4 hours) via Kharsia & Raigarh with valid Odisha–Chhattisgarh commercial permits.",
+  },
+  {
+    q: "Do you offer same-day round-trip cabs from Korba to Amarkantak or Satrenga?",
+    a: "Yes! Korba to Amarkantak is approx. 145 km (~3.5 hours) via Katghora–Pendra. We also offer local full-day sightseeing cabs for Satrenga, Bukka Waterfall, Kendai Waterfall, and Devpahari.",
+  },
+  {
+    q: "Do you offer corporate & monthly car rentals with GST billing for NTPC, BALCO, SECL, and CSEB?",
+    a: "Yes. Khatu Rides Travels Co. is a registered commercial cab provider supplying verified Dzire, Ertiga, and Innova Crysta vehicles on daily and monthly contracts with 100% GST invoices for NTPC Jamnipali, BALCO, SECL, CSEB, and LANCO.",
+  },
+  {
+    q: "Can I book an interstate cab from Korba to Ranchi, Garhwa, Varanasi, Prayagraj, or Ayodhya?",
+    a: "Yes! We run direct interstate cabs from Korba via Katghora & Ambikapur to Ranchi (430 km), Garhwa (310 km), Varanasi (500 km), Prayagraj (590 km), and Ayodhya (680 km).",
+  },
+  {
+    q: "How can I book a 24/7 taxi in Korba immediately?",
+    a: "Call our Korba Head Office desk at +91 98936 94232 or tap the WhatsApp button on this page with your pickup colony, destination, and travel time for instant driver & vehicle confirmation.",
+  },
+];
+
+/* =========================================================
+   MOBILE EXPANDABLE FLOATING ACTIONS (WHATSAPP + CALL)
+========================================================= */
+
+function ExpandableFloatingActions() {
+  const message = waLink(DEFAULT_WHATSAPP_MESSAGE);
+
+  return (
+    <details className="group fixed bottom-5 right-4 z-50 md:hidden">
+      <summary
+        aria-label="Quick Call and WhatsApp Options"
+        className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-[0_12px_30px_rgba(234,88,12,0.45)] transition-transform duration-300 active:scale-95 [&::-webkit-details-marker]:hidden"
+      >
+        <div className="relative flex items-center justify-center">
+          <Phone
+            size={22}
+            strokeWidth={2.6}
+            className="transition-all duration-300 group-open:scale-0 group-open:opacity-0"
+          />
+          <Plus
+            size={26}
+            strokeWidth={2.8}
+            className="absolute scale-0 opacity-0 transition-all duration-300 group-open:rotate-45 group-open:scale-100 group-open:opacity-100"
+          />
+        </div>
+      </summary>
+
+      <div className="absolute bottom-16 right-0 flex w-52 flex-col gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-2xl backdrop-blur-xl">
+        <TrackedCallButton
+          href={`tel:+91${KORBA_DESK_PHONE}`}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-orange-500 px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <Phone size={15} fill="currentColor" />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-orange-100">
+              Korba Head Office
+            </span>
+            <span>{KORBA_DESK_PHONE}</span>
+          </div>
+        </TrackedCallButton>
+
+        <TrackedWhatsAppButton
+          href={message}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-[#25D366] px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <WhatsAppIcon size={17} />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-emerald-100">
+              Instant Quote
+            </span>
+            <span>WhatsApp</span>
+          </div>
+        </TrackedWhatsAppButton>
+      </div>
+    </details>
+  );
+}
+
+/* =========================================================
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
 ========================================================= */
 
 export const metadata: Metadata = {
   title:
-    "Korba Taxi Service | Korba to Raipur, Bilaspur & Airport Cab | Khatu Rides Travels",
-
+    "Korba Taxi Service | #1 Cab Booking, Raipur Airport, Bilaspur & Mainpat Cabs",
   description:
-    "Book a taxi from Korba to Raipur, Bilaspur, Raigarh, Ambikapur and other destinations. One-way, round-trip, airport transfer and outstation cab service by Khatu Rides Travels.",
-
+    "Book 24/7 Korba Taxi Service from Bus Stand Road, BALCO, NTPC Jamnipali & Korba Station with Khatu Rides Travels Co. Lowest one-way & round-trip fares from Korba to Raipur Airport, Bilaspur, Mainpat, Amarkantak, Raigarh, Ambikapur & Jharsuguda in Dzire, Ertiga & Innova Crysta. Call +91 98936 94232.",
   keywords: [
     "Korba taxi service",
+    "best taxi service in Korba",
     "Korba cab service",
-    "taxi booking Korba",
-    "cab booking Korba",
+    "Korba taxi contact number",
     "Korba to Raipur taxi",
+    "Korba to Raipur Airport cab",
     "Korba to Bilaspur taxi",
-    "Korba to Raigarh taxi",
+    "Korba to Mainpat cab",
+    "Korba to Amarkantak taxi",
+    "Korba to Raigarh cab",
+    "Korba to Jharsuguda Airport taxi",
     "Korba to Ambikapur taxi",
-    "Korba airport taxi",
-    "Korba outstation cab",
+    "BALCO NTPC Jamnipali Korba taxi",
+    "Dipka Gevra Kusmunda cab service",
+    "Korba railway station taxi",
     "Korba one way taxi",
-    "Korba round trip cab",
+    BUSINESS_NAME,
   ],
-
   alternates: {
-    canonical: `${SITE_URL}/cabs/korba`,
+    canonical: PAGE_URL,
+    languages: {
+      "en-IN": PAGE_URL,
+    },
   },
-
   openGraph: {
-    title: "Korba Taxi Service | Khatu Rides Travels",
-
+    title:
+      "Korba Taxi Service | Raipur Airport, Bilaspur & Mainpat Cabs - Khatu Rides",
     description:
-      "Book one-way, round-trip, airport and outstation cabs from Korba.",
-
-    url: `${SITE_URL}/cabs/korba`,
-
-    siteName: "Khatu Rides Travels",
-
+      "24/7 one-way, round-trip, Raipur & Jharsuguda Airport, NTPC/BALCO corporate & Mainpat tour cabs from Korba with zero hidden charges.",
+    url: PAGE_URL,
+    siteName: BUSINESS_NAME,
+    locale: "en_IN",
     type: "website",
-
     images: [
       {
-        url: `${SITE_URL}/logo.png`,
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Khatu Rides Travels Korba Taxi Service",
+        alt: "Khatu Rides Travels Co. Korba Head Office Taxi Service",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
-
-    title: "Korba Taxi Service | Khatu Rides Travels",
-
+    title: "Korba Taxi Service | Raipur Airport, Bilaspur & Mainpat Cabs - Khatu Rides",
     description:
-      "Book a reliable cab from Korba to Raipur, Bilaspur, Raigarh, Ambikapur and more.",
-
-    images: [`${SITE_URL}/logo.png`],
+      "Book 24/7 AC cabs from Korba to Raipur Airport, Bilaspur, Mainpat, Amarkantak & Raigarh.",
+    images: [OG_IMAGE],
   },
-
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
 /* =========================================================
-   PAGE
+   UNIFIED SEO + AEO + GEO STRUCTURED DATA (@graph)
+========================================================= */
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Korba Taxi Service | #1 Cab Booking, Raipur Airport, Bilaspur & Mainpat Cabs",
+      description:
+        "24/7 Korba taxi service from Bus Stand Road, BALCO, NTPC Jamnipali, Dipka & Korba Station for Raipur Airport, Bilaspur, Mainpat & Amarkantak.",
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@id": `${SITE_URL}/#website`,
+      },
+      about: {
+        "@id": `${PAGE_URL}#service`,
+      },
+      breadcrumb: {
+        "@id": `${PAGE_URL}#breadcrumb`,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Taxi Service in Korba",
+          item: `${SITE_URL}/taxi-service-in-korba`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Korba Cabs & Head Office Hub",
+          item: PAGE_URL,
+        },
+      ],
+    },
+    {
+      "@type": ["LocalBusiness", "TravelAgency"],
+      "@id": `${PAGE_URL}#business`,
+      name: "Khatu Rides Travels Co. - Korba Head Office Taxi Hub",
+      url: PAGE_URL,
+      telephone: `+91-${KORBA_DESK_PHONE}`,
+      email: "khaturides@gmail.com",
+      image: OG_IMAGE,
+      logo: `${SITE_URL}/logo.png`,
+      priceRange: "₹₹",
+      parentOrganization: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.9",
+        reviewCount: "72",
+        bestRating: "5",
+        worstRating: "1",
+      },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Bus Stand Road",
+        addressLocality: "Korba",
+        addressRegion: "Chhattisgarh",
+        postalCode: "495684",
+        addressCountry: "IN",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 22.3595,
+        longitude: 82.7501,
+      },
+      areaServed: [
+        { "@type": "City", name: "Korba" },
+        { "@type": "Place", name: "Bus Stand Road, Korba" },
+        { "@type": "Place", name: "Transport Nagar, Korba" },
+        { "@type": "Place", name: "Kosabadi, Korba" },
+        { "@type": "Place", name: "MP Nagar, Korba" },
+        { "@type": "Place", name: "BALCO Nagar, Korba" },
+        { "@type": "Place", name: "NTPC Jamnipali, Korba" },
+        { "@type": "Place", name: "Dipka, Korba" },
+        { "@type": "Place", name: "Gevra, Korba" },
+        { "@type": "Place", name: "Kusmunda, Korba" },
+        { "@type": "Place", name: "Katghora, Korba" },
+        { "@type": "City", name: "Champa" },
+        { "@type": "City", name: "Bilaspur" },
+        { "@type": "City", name: "Raipur" },
+        { "@type": "Place", name: "Swami Vivekananda Airport, Mana, Raipur" },
+        { "@type": "Place", name: "Mainpat, Surguja" },
+        { "@type": "Place", name: "Amarkantak" },
+        { "@type": "City", name: "Raigarh" },
+        { "@type": "City", name: "Ambikapur" },
+        { "@type": "City", name: "Jharsuguda" },
+        { "@type": "City", name: "Ranchi" },
+      ],
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "00:00",
+        closes: "23:59",
+      },
+    },
+    {
+      "@type": "Service",
+      "@id": `${PAGE_URL}#service`,
+      name: "Korba Taxi, Airport Transfer & Outstation Cab Service",
+      serviceType: "Taxi & Outstation Cab Service",
+      url: PAGE_URL,
+      provider: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      areaServed: [
+        { "@type": "City", name: "Korba" },
+        { "@type": "State", name: "Chhattisgarh" },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${PAGE_URL}#faq`,
+      mainEntity: FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+
+/* =========================================================
+   PAGE COMPONENT
 ========================================================= */
 
 export default function KorbaCabPage() {
-  /* =======================================================
-     LOCAL BUSINESS SCHEMA
-  ======================================================= */
-
-  const businessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-
-    name: "Khatu Rides Travels Co.",
-
-    url: `${SITE_URL}/cabs/korba`,
-
-    telephone: `+91-${PHONE}`,
-
-    image: `${SITE_URL}/logo.png`,
-
-    priceRange: "₹₹",
-
-    areaServed: [
-      {
-        "@type": "City",
-        name: "Korba",
-      },
-      {
-        "@type": "AdministrativeArea",
-        name: "Chhattisgarh",
-      },
-    ],
-
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Korba",
-      addressRegion: "Chhattisgarh",
-      addressCountry: "IN",
-    },
-
-    geo: {
-      "@type": "GeoCoordinates",
-      latitude: 22.3623189,
-      longitude: 82.6976777,
-    },
-  };
-
-  /* =======================================================
-     SERVICE SCHEMA
-  ======================================================= */
-
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-
-    name: "Korba Taxi and Cab Service",
-
-    serviceType: "Taxi Service",
-
-    provider: {
-      "@type": "LocalBusiness",
-      name: "Khatu Rides Travels Co.",
-      telephone: `+91-${PHONE}`,
-      url: SITE_URL,
-    },
-
-    areaServed: {
-      "@type": "City",
-      name: "Korba",
-    },
-  };
-
-  /* =======================================================
-     BREADCRUMB SCHEMA
-  ======================================================= */
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Korba Cab Service",
-        item: `${SITE_URL}/cabs/korba`,
-      },
-    ],
-  };
+  const heroWhatsApp = waLink(DEFAULT_WHATSAPP_MESSAGE);
 
   return (
     <>
-      {/* =====================================================
-          STRUCTURED DATA
-      ===================================================== */}
+      {/* ORIGINAL NAVBAR */}
+      <Navbar />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(businessSchema),
-        }}
-      />
+      <main className="min-h-screen overflow-x-hidden bg-[#fffaf5] text-slate-900">
+        {/* UNIFIED JSON-LD (@graph) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(serviceSchema),
-        }}
-      />
+        {/* =====================================================
+            ANIMATED HERO + LIVE FARE CALCULATOR
+        ===================================================== */}
+        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#061735] via-[#0a2351] to-[#0f2f6b] text-white">
+          {/* Ambient Animated Glows */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute -left-28 top-6 h-80 w-80 animate-pulse rounded-full bg-amber-400/20 blur-[110px]" />
+            <div className="absolute -right-24 top-20 h-96 w-96 animate-pulse rounded-full bg-sky-500/20 blur-[130px]" />
+          </div>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
-
-      {/* =====================================================
-          PAGE
-      ===================================================== */}
-
-      <main className="min-h-screen overflow-x-hidden bg-[#F8FAFC] text-[#071A3A]">
-
-        {/* ===================================================
-            HEADER
-        =================================================== */}
-
-        <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="flex min-h-[82px] items-center justify-between gap-4">
-
-              {/* LOGO */}
-
-              <Link
-                href="/"
-                className="shrink-0"
-                aria-label="Khatu Rides Travels Home"
-              >
-                <img
-                  src="/logo.png"
-                  alt="Khatu Rides Travels"
-                  className="h-[58px] w-auto object-contain sm:h-[68px]"
-                />
+          <div className="relative z-10 mx-auto max-w-[1440px] px-3 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-8">
+            {/* Breadcrumb Pill */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold text-slate-300"
+            >
+              <Link href="/" className="hover:text-amber-300 transition-colors">
+                Home
               </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <Link
+                href="/taxi-service-in-korba"
+                className="hover:text-amber-300 transition-colors"
+              >
+                Korba Taxi
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-amber-300">
+                Korba Head Office &amp; Outstation Hub
+              </span>
+            </nav>
 
-              {/* DESKTOP NAV */}
-
-              <nav className="hidden items-center gap-7 lg:flex">
-
-                <Link
-                  href="/"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Home
-                </Link>
-
-                <Link
-                  href="/#popular-routes"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Popular Routes
-                </Link>
-
-                <Link
-                  href="/#tour-packages"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Tour Packages
-                </Link>
-
-                <Link
-                  href="/#fleet"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Fleet
-                </Link>
-
-                <Link
-                  href="/#services"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Services
-                </Link>
-
-              </nav>
-
-              {/* DESKTOP CTAs */}
-
-              <div className="flex items-center gap-2">
-
-                <a
-                  href={`tel:+91${PHONE}`}
-                  className="hidden min-h-11 items-center gap-2 rounded-xl bg-[#063B8F] px-5 text-sm font-black text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#052E70] sm:flex"
-                >
-                  <Phone size={17} fill="currentColor" />
-                  Call Now
-                </a>
-
-                <a
-                  href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                  className="hidden min-h-11 items-center gap-2 rounded-xl bg-[#00E676] px-5 text-sm font-black text-white shadow-[0_0_22px_rgba(0,230,118,.22)] transition hover:-translate-y-0.5 hover:bg-[#00D968] sm:flex"
-                >
-                  <WhatsAppIcon size={20} />
-                  WhatsApp
-                </a>
-
-                <Link
-                  href="/fare-calculator"
-                  className="hidden min-h-11 items-center gap-2 rounded-xl bg-[#F5B800] px-5 text-sm font-black text-[#071A3A] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#FFD02A] md:flex"
-                >
-                  Fare Calculator
-                </Link>
-
+            {/* Headline & Trust Pills */}
+            <div className="mx-auto max-w-4xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-white/10 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-amber-300 backdrop-blur-md">
+                <Sparkles
+                  className="h-3.5 w-3.5 animate-spin text-amber-300"
+                  style={{ animationDuration: "8s" }}
+                />
+                #1 Korba Taxi Service • Bus Stand Road, BALCO, NTPC &amp; Airport Cabs
               </div>
 
-            </div>
+              <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
+                Korba Taxi Service &amp;{" "}
+                <span className="bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 bg-clip-text text-transparent">
+                  Instant Cab Fare Estimator
+                </span>
+              </h1>
 
-            {/* =================================================
-                MOBILE HINDI BOOKING LINE
-            ================================================= */}
-
-            <div className="border-t border-slate-100 py-3 text-center lg:hidden">
-
-              <p
-                className="text-[22px] font-black leading-7 text-[#071A3A] sm:text-base"
-                style={{
-                  fontFamily:
-                    '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif',
-                }}
-              >
-                कोरबा से कहीं के लिए भी टैक्सी बुक करने के लिए संपर्क करें{" "}
-                <a
-                  href={`tel:+91${PHONE}`}
-                  className="font-black text-[#E11D2E] underline decoration-2 underline-offset-2"
-                >
-                  9244137353
-                </a>
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
+                Book 24/7 one-way cabs, round trips &amp; airport transfers from
+                Korba (Bus Stand Road, BALCO, NTPC Jamnipali, Dipka) to Raipur
+                Airport, Bilaspur, Mainpat, Amarkantak, Raigarh &amp; Jharsuguda.
               </p>
 
-            </div>
-
-          </div>
-        </header>
-
-        {/* ===================================================
-            HERO
-        =================================================== */}
-
-        <section className="relative overflow-hidden bg-[#071A3A]">
-
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(245,184,0,0.18),transparent_30%),radial-gradient(circle_at_85%_80%,rgba(6,59,143,0.38),transparent_35%)]" />
-
-          <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-11 lg:px-8 lg:py-14">
-
-            <div className="grid items-center gap-9 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
-
-              {/* HERO COPY */}
-
-              <div>
-
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-2 text-[11px] font-black uppercase tracking-[0.16em] text-[#FFD75A]">
-                  <MapPin size={14} fill="currentColor" />
-                  Korba Local Cab Service
-                </div>
-
-                <h1 className="max-w-3xl text-[42px] font-black leading-[0.98] tracking-[-0.04em] text-white sm:text-5xl lg:text-[66px]">
-
-                  Korba Taxi
-
-                  <span className="block text-[#F5B800]">
-                    Booking Service
-                  </span>
-
-                  <span className="block">
-                    For Every Journey
-                  </span>
-
-                </h1>
-
-                <p className="mt-5 max-w-xl text-base font-medium leading-7 text-slate-300 sm:text-lg">
-                  Book one-way taxis, round-trip cabs, airport transfers and
-                  outstation vehicles from Korba with direct phone and
-                  WhatsApp assistance.
-                </p>
-
-                {/* HERO CTAs */}
-
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-
-                  {/* CALL */}
-
-                  <TrackedCallButton
-                    href={`tel:+91${PHONE}`}
-                    className="group relative flex min-h-[68px] items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-white/20 bg-[#FF1726] px-7 text-white shadow-[0_0_0_1px_rgba(255,23,38,.35),0_12px_30px_rgba(255,23,38,.35),0_0_45px_rgba(255,23,38,.22)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:bg-[#FF0717] hover:shadow-[0_0_0_2px_rgba(255,255,255,.2),0_18px_45px_rgba(255,23,38,.45),0_0_65px_rgba(255,23,38,.3)]"
-                  >
-
-                    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                    <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#FF1726] shadow-lg">
-                      <Phone size={23} fill="currentColor" />
-                    </span>
-
-                    <span className="relative text-left">
-
-                      <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-white/80">
-                        Instant Booking
-                      </span>
-
-                      <span className="block text-[18px] font-black uppercase leading-6">
-                        CALL NOW
-                      </span>
-
-                      <span className="block text-[12px] font-bold text-white">
-                        {PHONE_DISPLAY}
-                      </span>
-
-                    </span>
-
-                  </TrackedCallButton>
-
-                  {/* WHATSAPP */}
-
-                  <TrackedWhatsAppButton
-                    href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                    className="group relative flex min-h-[68px] items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-white/20 bg-[#00E676] px-7 text-white shadow-[0_0_0_1px_rgba(0,230,118,.35),0_12px_30px_rgba(0,230,118,.30),0_0_45px_rgba(0,230,118,.20)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:bg-[#00D968] hover:shadow-[0_0_0_2px_rgba(255,255,255,.2),0_18px_45px_rgba(0,230,118,.42),0_0_65px_rgba(0,230,118,.28)]"
-                  >
-
-                    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                    <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#00B95C] shadow-lg">
-                      <WhatsAppIcon size={24} />
-                    </span>
-
-                    <span className="relative text-left">
-
-                      <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-white/80">
-                        Quick Enquiry
-                      </span>
-
-                      <span className="block text-[18px] font-black uppercase leading-6">
-                        WHATSAPP
-                      </span>
-
-                      <span className="block text-[12px] font-bold text-white">
-                        Get Booking Details
-                      </span>
-
-                    </span>
-
-                  </TrackedWhatsAppButton>
-
-                </div>
-
-                {/* TRUST POINTS */}
-
-                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-[11px] font-bold text-slate-300">
-
-                  <span className="inline-flex items-center gap-2">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#F5B800]"
-                    />
-                    Direct Booking
-                  </span>
-
-                  <span className="inline-flex items-center gap-2">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#F5B800]"
-                    />
-                    AC Cabs
-                  </span>
-
-                  <span className="inline-flex items-center gap-2">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#F5B800]"
-                    />
-                    Outstation Travel
-                  </span>
-
-                </div>
-
-              </div>
-
-              {/* HERO VISUAL */}
-
-              <div className="relative mx-auto w-full max-w-[560px]">
-
-                <div className="absolute -inset-8 rounded-full bg-[#F5B800]/10 blur-3xl" />
-
-                <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-white/5 p-3 shadow-2xl backdrop-blur-sm">
-
-                  <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-slate-200 to-slate-300">
-
-                
-
-                    <img
-                      src="/hero/01.png"
-                      alt="Khatu Rides Travels cab service in Korba"
-                      className="h-[320px] w-full object-cover sm:h-[300px]"
-                    />
-
-                    
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* ===================================================
-            POPULAR ROUTES
-        =================================================== */}
-
-        <section
-          id="popular-routes"
-          className="bg-white py-12 sm:py-16 lg:py-20"
-        >
-
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-
-              <div>
-
-                <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                  <span className="h-2 w-2 rounded-full bg-[#F5B800]" />
-                  High Intent Routes
-                </div>
-
-                <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                  Korba Se Starts — Popular Routes
-                </h2>
-
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-                  Popular destinations from Korba with direct route pages for
-                  cab booking information and enquiry.
-                </p>
-
-              </div>
-
-              <a
-                href={`tel:+91${PHONE}`}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#FF1726] px-5 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_25px_rgba(255,23,38,.22)] transition hover:-translate-y-0.5 hover:bg-[#E90012]"
-              >
-                <Phone size={15} fill="currentColor" />
-                Book by Call
-              </a>
-
-            </div>
-
-            {/* ROUTE GRID */}
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-
-              {ROUTES.map((route, index) => (
-
-                <article
-                  key={route.slug}
-                  className="group overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(15,23,42,.11)]"
+              {/* Quick Action Bar */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <TrackedCallButton
+                  href={`tel:+91${KORBA_DESK_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-orange-500 px-5 text-xs font-black text-white shadow-lg shadow-orange-500/30 transition duration-200 hover:-translate-y-0.5 hover:bg-orange-600"
                 >
+                  <Phone size={15} fill="currentColor" />
+                  Korba Head Office: {KORBA_DESK_DISPLAY}
+                </TrackedCallButton>
 
-                  <div className="relative h-3 bg-[#071A3A]">
+                <TrackedCallButton
+                  href={`tel:+91${RAIPUR_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-xs font-black text-white backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
+                >
+                  <Phone size={15} className="text-amber-300" />
+                  Raipur Airport Desk: {RAIPUR_PHONE_DISPLAY}
+                </TrackedCallButton>
 
-                    <div className="absolute inset-y-0 left-0 w-[42%] bg-[#F5B800]" />
-
-                  </div>
-
-                  <div className="p-5">
-
-                    <div className="flex items-center justify-between gap-3">
-
-                      <span className="rounded-full bg-[#FFF4C7] px-3 py-1 text-[9px] font-black uppercase tracking-wider text-[#8A6200]">
-                        {route.badge}
-                      </span>
-
-                      <span className="text-[10px] font-black text-slate-400">
-                        #{String(index + 1).padStart(2, "0")}
-                      </span>
-
-                    </div>
-
-                    <div className="mt-6 flex items-center gap-2">
-
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#063B8F]">
-                        <MapPin size={17} fill="currentColor" />
-                      </div>
-
-                      <div className="min-w-0">
-
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          From Korba
-                        </p>
-
-                        <h3 className="truncate text-xl font-black text-[#071A3A]">
-                          {route.to}
-                        </h3>
-
-                      </div>
-
-                    </div>
-
-                    <div className="mt-5 grid grid-cols-2 gap-2">
-
-                      <div className="rounded-xl bg-slate-50 p-3">
-
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Distance
-                        </p>
-
-                        <p className="mt-1 text-xs font-black text-slate-700">
-                          {route.distance}
-                        </p>
-
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 p-3">
-
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Service
-                        </p>
-
-                        <p className="mt-1 text-xs font-black text-slate-700">
-                          {route.type}
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                    <Link
-                      href={`/routes/${route.slug}`}
-                      className="mt-4 flex min-h-11 items-center justify-between rounded-xl bg-[#071A3A] px-4 text-[11px] font-black uppercase tracking-wider text-white transition group-hover:bg-[#063B8F]"
-                    >
-                      View Route & Book
-                      <ArrowRight size={15} />
-                    </Link>
-
-                  </div>
-
-                </article>
-
-              ))}
-
+                <TrackedWhatsAppButton
+                  href={heroWhatsApp}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-xs font-black text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600"
+                >
+                  <WhatsAppIcon size={17} />
+                  WhatsApp Booking
+                </TrackedWhatsAppButton>
+              </div>
             </div>
 
-          </div>
+            {/* EMBEDDED LIVE FARE CALCULATOR */}
+            <div className="mx-auto mt-7 max-w-[1240px] rounded-2xl border border-white/60 bg-white p-3 text-slate-900 shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition-all duration-300 sm:rounded-[28px] sm:p-5 lg:p-6">
+              <FareCalculator />
+            </div>
 
+            {/* LIVE METRICS STRIP */}
+            <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+              {[
+                ["4.9 ★", "72+ Google Reviews"],
+                ["₹0", "Return Fare on One-Way"],
+                ["24×7", "Korba & Airport Dispatch"],
+                ["50+", "CG & Interstate Hubs"],
+              ].map(([stat, label]) => (
+                <div
+                  key={label}
+                  className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/15"
+                >
+                  <p className="text-xl font-black text-amber-300 sm:text-2xl">
+                    {stat}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-200">
+                    {label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
-        {/* ===================================================
-            AIRPORT / RAILWAY
-        =================================================== */}
+        {/* =====================================================
+            QUICK INTENT & ROUTE CHIPS
+        ===================================================== */}
+        <section className="border-b border-orange-100 bg-white">
+          <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3.5 sm:px-6 lg:px-8">
+            {TRAVEL_INTENTS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-[11px] font-extrabold text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </section>
 
-        <section className="bg-[#F3F6FA] py-12 sm:py-16 lg:py-20">
-
+        {/* =====================================================
+            MAJOR CHHATTISGARH & INTERSTATE HUBS FROM KORBA
+        ===================================================== */}
+        <section className="bg-[#fffaf5] py-14 sm:py-20" id="major-hubs">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-orange-800">
+                <Route className="h-3.5 w-3.5" /> Korba Outstation Network
+              </span>
 
-            <div className="max-w-2xl">
-
-              <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                <Plane size={14} />
-                Airport & Railway Transfer
-              </div>
-
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Korba Airport & Railway Cab Service
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Korba to{" "}
+                <span className="text-orange-600">
+                  Major Chhattisgarh Hubs, Hill Stations &amp; Airports
+                </span>
               </h2>
 
-              <p className="mt-3 text-sm leading-6 text-slate-500 sm:text-base">
-                Pre-book your pickup or drop cab from Korba for scheduled
-                flights, railway journeys and important travel plans.
+              <p className="mt-3 text-sm font-medium leading-7 text-slate-600 sm:text-base">
+                Headquartered at Bus Stand Road, Korba, Khatu Rides Travels Co.
+                connects Chhattisgarh&apos;s Power &amp; Coal Capital with
+                Raipur Airport, Bilaspur, Mainpat, Amarkantak, Raigarh,
+                Ambikapur, Jharsuguda &amp; interstate hubs.
               </p>
-
             </div>
 
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {MAJOR_HUBS.map((hub, index) => (
+                <article
+                  key={hub.name}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-300 hover:shadow-[0_18px_45px_rgba(15,23,42,0.10)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-amber-400 transition-transform duration-300 group-hover:scale-105">
+                          <MapPin size={20} fill="currentColor" />
+                        </div>
 
-              {TRANSFERS.map((item) => {
-
-                const Icon = item.icon;
-
-                return (
-                  <Link
-                    key={item.href}
-                    href={item.href}
-                    className="group rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-                  >
-
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF4C7] text-[#063B8F]">
-                      <Icon size={22} />
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-wider text-orange-600">
+                            {String(index + 1).padStart(2, "0")} · {hub.region}
+                          </p>
+                          <Link
+                            href={hub.routeHref}
+                            className="mt-0.5 block text-xl font-black text-slate-950 transition-colors hover:text-orange-600"
+                          >
+                            Korba → {hub.name}
+                          </Link>
+                        </div>
+                      </div>
                     </div>
 
-                    <h3 className="mt-5 text-lg font-black text-[#071A3A]">
-                      {item.title}
-                    </h3>
+                    {/* Distance & Highway Pill */}
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
+                        {hub.distance}
+                      </span>
+                      <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600">
+                        {hub.highway}
+                      </span>
+                    </div>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      {item.description}
+                    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">
+                      {hub.description}
                     </p>
 
-                    <div className="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#063B8F]">
-                      Book Transfer
-                      <ChevronRight size={15} />
+                    <div className="mt-4 border-t border-slate-100 pt-3.5">
+                      <p className="mb-2.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                        Connected Sub-Hubs &amp; Industrial Belts
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {hub.subHubs.map((sub) => (
+                          <Link
+                            key={sub.label}
+                            href={sub.href}
+                            className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
+                  </div>
 
-                  </Link>
-                );
-
-              })}
-
+                  <div className="mt-5 grid grid-cols-2 gap-2 pt-2">
+                    <Link
+                      href={hub.routeHref}
+                      className="flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+                    >
+                      Route Details
+                    </Link>
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        `Namaste Khatu Rides, mujhe Korba se ${hub.name} ke liye cab book karni hai. Please available vehicles aur one-way/round-trip fare share karein.`
+                      )}
+                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
+                    >
+                      Book {hub.name.split(" ")[0]}
+                      <ArrowRight size={13} />
+                    </TrackedWhatsAppButton>
+                  </div>
+                </article>
+              ))}
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            SERVICES
-        =================================================== */}
-
-        <section
-          id="services"
-          className="bg-white py-12 sm:py-16 lg:py-20"
-        >
-
+        {/* =====================================================
+            SUB-HUBS & KORBA INDUSTRIAL CORRIDOR COVERAGE
+        ===================================================== */}
+        <section className="border-y border-slate-200 bg-white py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-[.82fr_1.18fr]">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Hyper-Local Connectivity
+                </span>
 
-            <div className="text-center">
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Beyond City Limits:{" "}
+                  <span className="text-orange-600">
+                    Korba &amp; PSU Belt Coverage
+                  </span>
+                </h2>
 
-              <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                <span className="h-2 w-2 rounded-full bg-[#F5B800]" />
-                Our Cab Services
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  Whether your trip starts at Bus Stand Road, Transport Nagar,
+                  Kosabadi, BALCO Township, NTPC Jamnipali, SECL Dipka–Gevra–Kusmunda,
+                  or Korba Railway Station, we arrange instant doorstep pickup
+                  to any city or airport.
+                </p>
+
+                <div className="mt-6 rounded-2xl border border-orange-200 bg-orange-50/80 p-5">
+                  <p className="text-xs font-black text-slate-950">
+                    Need a pickup from a specific colony, guest house, or plant gate?
+                  </p>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-600">
+                    Send your exact pickup &amp; drop location on WhatsApp for
+                    an instant fare quote.
+                  </p>
+                  <TrackedWhatsAppButton
+                    href={heroWhatsApp}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-black text-white shadow-xs transition hover:bg-emerald-600"
+                  >
+                    <WhatsAppIcon size={16} />
+                    Send Route on WhatsApp
+                  </TrackedWhatsAppButton>
+                </div>
               </div>
 
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Taxi Service For Every Journey
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {SUB_HUBS.map((item) => (
+                  <div
+                    key={item.name}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:bg-white hover:shadow-md"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                        <Route size={16} />
+                      </div>
+                      <h3 className="text-sm font-black text-slate-950">
+                        {item.name}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-xs font-medium leading-5 text-slate-600">
+                      {item.places}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            AIRPORT + RAILWAY TRANSFERS
+        ===================================================== */}
+        <section className="bg-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* AIRPORT */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-amber-400/15 blur-3xl" />
+
+                <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-slate-950">
+                    <Plane size={22} />
+                  </div>
+
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">
+                    24/7 Airport Cab Service
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Korba to Raipur, Jharsuguda &amp; Bilaspur Airport Cabs
+                  </h2>
+
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    24/7 punctual airport drops and flight-tracked arrival
+                    pickups between Korba (BALCO, NTPC, Dipka, City) and Swami
+                    Vivekananda Airport (Raipur), Jharsuguda (JRG), and
+                    Chakarbhata Airport (Bilaspur).
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    {[
+                      "Korba → Raipur Airport (215 km)",
+                      "Korba → Jharsuguda Airport (180 km)",
+                      "Korba → Chakarbhata Airport",
+                      "Early Morning Flight Drops",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
+                      >
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        "Namaste Khatu Rides, mujhe Korba se Airport transfer cab book karni hai. Please flight pickup/drop details share karein."
+                      )}
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-400 px-5 text-xs font-black text-slate-950 transition hover:bg-amber-300"
+                    >
+                      Book Airport Cab
+                      <ArrowRight size={14} />
+                    </TrackedWhatsAppButton>
+                    <Link
+                      href="/airport-taxi/korba-to-raipur-airport"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/20"
+                    >
+                      Airport Routes
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* RAILWAY STATION */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-sky-500/20 blur-3xl" />
+
+                <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500 text-white">
+                    <TrainFront size={22} />
+                  </div>
+
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-sky-300">
+                    24/7 Railway Station Transfer
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Korba Station, Champa, Bilaspur &amp; Uslapur Transfers
+                  </h2>
+
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    Doorstep pickup &amp; drop for Korba Railway Station, Gevra
+                    Road Station, Champa Junction (42 km), Bilaspur Junction (95
+                    km), and Uslapur Station (102 km) 24/7.
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    {[
+                      "Korba Station Pickup/Drop",
+                      "Korba → Champa Junction",
+                      "Korba → Bilaspur Junction",
+                      "Korba → Uslapur Station",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
+                      >
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+
+                  <TrackedWhatsAppButton
+                    href={waLink(
+                      "Namaste Khatu Rides, mujhe Korba se railway station transfer cab book karni hai. Please availability batayein."
+                    )}
+                    className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-black text-white transition hover:bg-emerald-600"
+                  >
+                    Book Station Transfer
+                    <ArrowRight size={14} />
+                  </TrackedWhatsAppButton>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            COMPLETE CAB SERVICES FROM KORBA
+        ===================================================== */}
+        <section className="bg-white py-14 sm:py-18" id="services">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Complete Mobility Solutions
+              </span>
+
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Taxi &amp; Car Rental Services{" "}
+                <span className="text-orange-600">in Korba, Chhattisgarh</span>
               </h2>
 
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-                From local transfers to long-distance outstation journeys,
-                choose a cab service according to your travel requirement.
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-7 text-slate-600">
+                Select the service tailored to your itinerary, passenger count,
+                and corporate or family requirements.
               </p>
-
             </div>
 
             <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
               {SERVICES.map((service) => {
-
                 const Icon = service.icon;
 
                 return (
-                  <div
+                  <article
                     key={service.title}
-                    className="group rounded-[24px] border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-blue-100 hover:shadow-[0_15px_45px_rgba(15,23,42,.08)]"
+                    className="group rounded-[24px] border border-slate-200 bg-slate-50/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:bg-white hover:shadow-xl"
                   >
-
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#071A3A] text-[#F5B800] transition group-hover:bg-[#063B8F]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 transition-colors group-hover:bg-orange-500 group-hover:text-white">
                       <Icon size={21} />
                     </div>
 
-                    <h3 className="mt-5 text-lg font-black text-[#071A3A]">
+                    <h3 className="mt-5 text-lg font-black text-slate-950">
                       {service.title}
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      {service.text}
+                    <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
+                      {service.description}
                     </p>
 
-                  </div>
+                    <Link
+                      href={service.href}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-orange-600 hover:text-orange-700"
+                    >
+                      Explore Service
+                      <ChevronRight size={14} />
+                    </Link>
+                  </article>
                 );
-
               })}
-
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            FLEET
-        =================================================== */}
-
-        <section
-          id="fleet"
-          className="bg-[#F3F6FA] py-12 sm:py-16 lg:py-20"
-        >
-
+        {/* =====================================================
+            LOCAL KORBA PICKUP AREAS (18 COLONIES & HUBS)
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-
+            <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
               <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Doorstep Pickup Network
+                </span>
 
-                <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                  Choose Your Cab
-                </div>
-
-                <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                  Comfortable Fleet For Korba Trips
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Korba Local{" "}
+                  <span className="text-orange-600">
+                    Pickup Colonies &amp; Industrial Areas
+                  </span>
                 </h2>
 
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-                  Choose a sedan, MUV or premium SUV according to passenger
-                  count, luggage and journey requirements.
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  We cover every residential colony, market chowk, railway
+                  station, PSU township, and tourist point across Korba
+                  district 24/7.
                 </p>
 
-              </div>
-
-              <a
-                href={`tel:+91${PHONE}`}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#063B8F] px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg transition hover:bg-[#052E70]"
-              >
-                <Phone size={15} fill="currentColor" />
-                Ask For Cab
-              </a>
-
-            </div>
-
-            <div className="mt-9 grid gap-6 lg:grid-cols-3">
-
-              {FLEET.map((vehicle) => (
-
-                <article
-                  key={vehicle.name}
-                  className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_12px_40px_rgba(15,23,42,.07)]"
-                >
-
-                  <div className="relative h-[230px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200">
-
-                    <img
-                      src={vehicle.image}
-                      alt={`${vehicle.name} cab available in Korba`}
-                      className="h-full w-full object-contain p-4 transition duration-500 hover:scale-105"
-                    />
-
-                    <div className="absolute left-4 top-4 rounded-full bg-[#071A3A] px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-white">
-                      {vehicle.type}
-                    </div>
-
+                <div className="mt-6 flex items-center gap-3 rounded-2xl border border-orange-200 bg-white p-4 shadow-xs">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                    <MapPin size={18} fill="currentColor" />
                   </div>
 
-                  <div className="p-6">
+                  <div>
+                    <p className="text-xs font-black text-slate-950">
+                      Zero Pickup Delay
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                      Share your Google Maps pin or colony gate for quick
+                      dispatch.
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-                    <h3 className="text-xl font-black text-[#071A3A]">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {LOCAL_AREAS.map((area) => (
+                  <div
+                    key={area}
+                    className="flex min-h-[62px] items-center rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-2xs transition hover:border-orange-300"
+                  >
+                    <div className="flex items-start gap-2">
+                      <MapPin
+                        size={14}
+                        className="mt-0.5 shrink-0 text-orange-500"
+                      />
+                      <span className="text-xs font-bold leading-5 text-slate-800">
+                        {area}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            COMFORTABLE AC FLEET
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-white py-14 sm:py-18"
+          id="fleet"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Sanitized &amp; Verified Fleet
+                </span>
+
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Choose Your{" "}
+                  <span className="text-orange-600">Korba Cab</span>
+                </h2>
+              </div>
+
+              <TrackedWhatsAppButton
+                href={heroWhatsApp}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-xs font-black text-white transition hover:bg-slate-800"
+              >
+                Check Live Car Availability
+                <ArrowRight size={14} />
+              </TrackedWhatsAppButton>
+            </div>
+
+            <div className="mt-9 grid gap-5 md:grid-cols-3">
+              {VEHICLES.map((vehicle) => (
+                <article
+                  key={vehicle.name}
+                  className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <div className="relative h-[210px] overflow-hidden bg-slate-100">
+                    <img
+                      src={vehicle.image}
+                      alt={`${vehicle.name} taxi service in Korba`}
+                      className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                      loading="lazy"
+                    />
+
+                    <div className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-950 shadow">
+                      {vehicle.type}
+                    </div>
+                  </div>
+
+                  <div className="p-5">
+                    <h3 className="text-xl font-black text-slate-950">
                       {vehicle.name}
                     </h3>
 
                     <div className="mt-4 grid grid-cols-2 gap-2">
-
-                      <div className="rounded-xl bg-slate-50 p-3">
-
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Seating
-                        </p>
-
-                        <p className="mt-1 text-xs font-black text-slate-700">
-                          {vehicle.passengers}
-                        </p>
-
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 p-3">
-
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Luggage
-                        </p>
-
-                        <p className="mt-1 text-xs font-black text-slate-700">
-                          {vehicle.luggage}
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                    <p className="mt-4 text-sm leading-6 text-slate-500">
-                      {vehicle.description}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-
-                      {vehicle.bestFor.map((tag) => (
-
-                        <span
-                          key={tag}
-                          className="rounded-full bg-amber-50 px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-amber-700"
+                      {vehicle.details.map((detail) => (
+                        <div
+                          key={detail}
+                          className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700"
                         >
-                          {tag}
-                        </span>
-
+                          {detail}
+                        </div>
                       ))}
-
                     </div>
 
                     <TrackedWhatsAppButton
-                      href={whatsappUrl(
-                        `Namaste Khatu Rides Travels, I want to enquire about booking a ${vehicle.name} from Korba. Please share availability and booking details.`
+                      href={waLink(
+                        `Namaste Khatu Rides Travels, mujhe Korba se ${vehicle.name} book karni hai. Please availability aur fare share karein.`
                       )}
-                      className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00E676] px-5 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_20px_rgba(0,230,118,.18)] transition hover:bg-[#00D968]"
+                      className="mt-5 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-xs font-black text-white transition hover:bg-emerald-600"
                     >
-                      <WhatsAppIcon size={19} />
-                      Enquire For This Cab
+                      <WhatsAppIcon size={17} />
+                      Book{" "}
+                      {vehicle.name
+                        .replace("Maruti Suzuki ", "")
+                        .replace("Toyota ", "")}
                     </TrackedWhatsAppButton>
-
                   </div>
-
                 </article>
-
               ))}
-
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            LOCAL COVERAGE
-        =================================================== */}
-
-        <section className="bg-[#071A3A] py-12 text-white sm:py-16 lg:py-20">
-
+        {/* =====================================================
+            WHY CHOOSE KHATU RIDES
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Trusted Across Korba &amp; CG
+              </span>
 
-            <div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
-
-              <div>
-
-                <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#F5B800]">
-                  Local Pickup Coverage
-                </div>
-
-                <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
-                  Cab Pickup Across Korba
-                </h2>
-
-                <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
-                  Cab booking enquiries are accepted from Korba city and
-                  surrounding residential, industrial and township areas.
-                </p>
-
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-
-                  <TrackedCallButton
-                    href={`tel:+91${PHONE}`}
-                    className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#FF1726] px-6 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_30px_rgba(255,23,38,.28)] transition hover:bg-[#E90012]"
-                  >
-                    <Phone size={16} fill="currentColor" />
-                    Call {PHONE_DISPLAY}
-                  </TrackedCallButton>
-
-                  <TrackedWhatsAppButton
-                    href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                    className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#00E676] px-6 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_30px_rgba(0,230,118,.25)] transition hover:bg-[#00D968]"
-                  >
-                    <WhatsAppIcon size={19} />
-                    WhatsApp Us
-                  </TrackedWhatsAppButton>
-
-                </div>
-
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-
-                {LOCAL_AREAS.map((area) => (
-
-                  <div
-                    key={area}
-                    className="flex min-h-[74px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3"
-                  >
-
-                    <MapPin
-                      size={17}
-                      className="shrink-0 text-[#F5B800]"
-                      fill="currentColor"
-                    />
-
-                    <span className="text-xs font-bold leading-5 text-slate-200">
-                      {area}
-                    </span>
-
-                  </div>
-
-                ))}
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* ===================================================
-            WHY KHATU RIDES
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="text-center">
-
-              <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                Why Book With Us
-              </div>
-
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Simple Booking. Comfortable Journey.
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Why Travellers Choose{" "}
+                <span className="text-orange-600">
+                  Khatu Rides in Korba
+                </span>
               </h2>
-
             </div>
 
-            <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   icon: ShieldCheck,
-                  title: "Reliable Service",
-                  text: "Practical cab options according to your travel requirement.",
+                  title: "Korba Head Office",
+                  text: "Local dispatch at Bus Stand Road, Korba with verified, polite highway & ghat chauffeurs.",
                 },
                 {
-                  icon: Phone,
-                  title: "Direct Support",
-                  text: "Contact the booking team directly by phone or WhatsApp.",
+                  icon: WalletCards,
+                  title: "Zero Return Fare",
+                  text: "Pay strictly for one-way drops to Raipur Airport, Bilaspur, Raigarh & Ambikapur.",
                 },
                 {
-                  icon: Navigation,
-                  title: "Route Expertise",
-                  text: "Coverage across major routes and destinations from Korba.",
+                  icon: Clock3,
+                  title: "24/7 Flight & Train Sync",
+                  text: "On-time pickups for early-morning Raipur/Jharsuguda flights & Champa/Uslapur trains.",
                 },
                 {
-                  icon: Star,
-                  title: "Customer Focus",
-                  text: "Focused on communication, convenience and comfortable travel.",
+                  icon: Zap,
+                  title: "GST Corporate Billing",
+                  text: "Proper GST invoices for NTPC Jamnipali, BALCO, SECL, CSEB & LANCO contractors.",
                 },
               ].map((item) => {
-
                 const Icon = item.icon;
 
                 return (
                   <div
                     key={item.title}
-                    className="rounded-[24px] border border-slate-200 bg-white p-6 text-center shadow-sm"
+                    className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-2xs"
                   >
-
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF4C7] text-[#063B8F]">
-                      <Icon size={21} />
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                      <Icon size={20} />
                     </div>
 
-                    <h3 className="mt-4 text-base font-black text-[#071A3A]">
+                    <h3 className="mt-4 text-base font-black text-slate-950">
                       {item.title}
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
+                    <p className="mt-2 text-xs font-medium leading-5 text-slate-600">
                       {item.text}
                     </p>
-
                   </div>
                 );
-
               })}
-
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            REVIEWS
-        =================================================== */}
-
-        <section className="bg-[#F3F6FA] py-12 sm:py-16">
-
+        {/* =====================================================
+            GOOGLE REVIEWS
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-white py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="mb-8 text-center">
-
-              <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                Customer Experience
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  4.9★ Rated Cab Service
+                </span>
+                <h2 className="mt-2 text-3xl font-black text-slate-950">
+                  What Our Korba &amp; Chhattisgarh Passengers Say
+                </h2>
               </div>
 
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                What Our Customers Say
-              </h2>
-
+              <div className="flex items-center gap-1.5">
+                <div className="flex text-amber-400">
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                </div>
+                <span className="text-xs font-black text-slate-700">
+                  4.9 / 5 (72+ Google Reviews)
+                </span>
+              </div>
             </div>
 
             <ReviewsCarousel />
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            SEO CONTENT
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
-            <div className="rounded-[30px] border border-slate-200 bg-slate-50 p-6 sm:p-9 lg:p-10">
-
-              <div className="mb-4 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                Korba Taxi Service
-              </div>
-
-              <h2 className="text-2xl font-black tracking-tight text-[#071A3A] sm:text-3xl">
-                Korba Taxi Service & Outstation Cab Booking
-              </h2>
-
-              <div className="mt-6 space-y-5 text-sm leading-7 text-slate-600 sm:text-base">
-
-                <p>
-                  Khatu Rides Travels provides cab booking assistance from
-                  Korba for local travel, one-way journeys, round trips,
-                  airport transfers, railway station transfers and outstation
-                  travel. Customers can contact the booking team directly by
-                  phone or WhatsApp and share their pickup, destination and
-                  travel requirements.
-                </p>
-
-                <p>
-                  Popular routes from Korba include Raipur, Bilaspur, Raigarh,
-                  Ambikapur, Champa, Janjgir and Katghora. For longer journeys,
-                  customers can choose a suitable sedan, MUV or premium SUV
-                  depending on passenger count, luggage and travel requirements.
-                </p>
-
-                <p>
-                  Korba to Raipur taxi booking can be used for city travel,
-                  business trips, airport transfers and railway connections.
-                  Korba to Bilaspur taxi service is suitable for railway,
-                  business and regional travel requirements. Customers
-                  travelling towards Raigarh, Ambikapur and other destinations
-                  can enquire about one-way or round-trip cab options.
-                </p>
-
-                <p>
-                  Airport and railway journeys are often time-sensitive.
-                  Advance booking allows the pickup location and expected
-                  travel schedule to be discussed before the journey.
-                </p>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* ===================================================
-            FAQ
-        =================================================== */}
-
-        <section className="bg-[#F3F6FA] py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
+        {/* =====================================================
+            HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18"
+          id="faq"
+        >
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Answers for Travellers
+              </span>
 
-              <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                Frequently Asked Questions
-              </div>
-
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Korba Cab Booking FAQs
+              <h2 className="mt-2.5 text-3xl font-black text-slate-950 sm:text-4xl">
+                Korba Taxi &amp; Outstation Cab FAQs
               </h2>
 
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-600">
+                Everything you need to know about booking one-way cabs, Raipur
+                Airport drops, Mainpat &amp; Amarkantak tour cabs, and PSU
+                corporate rentals from Korba.
+              </p>
             </div>
 
             <div className="mt-8 space-y-3">
-
-              {FAQS.map((faq, index) => (
-
+              {FAQS.map((faq, idx) => (
                 <details
-                  key={faq.question}
-                  open={index === 0}
-                  className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
+                  key={faq.q}
+                  open={idx === 0}
+                  className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-2xs transition open:border-orange-300 open:shadow-md"
                 >
-
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-[#071A3A]">
-
-                    {faq.question}
-
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#063B8F] transition group-open:rotate-90">
-                      <ChevronRight size={16} />
-                    </span>
-
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-slate-950 sm:text-base [&::-webkit-details-marker]:hidden">
+                    <span>{faq.q}</span>
+                    <ChevronRight
+                      size={18}
+                      className="shrink-0 text-orange-600 transition-transform duration-200 group-open:rotate-90"
+                    />
                   </summary>
 
-                  <p className="pt-4 text-sm leading-7 text-slate-500">
-                    {faq.answer}
+                  <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-medium leading-6 text-slate-600 sm:text-sm">
+                    {faq.a}
                   </p>
-
                 </details>
-
               ))}
-
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            FINAL CTA
-        =================================================== */}
+        {/* =====================================================
+            FINAL CTA BANNER
+        ===================================================== */}
+        <section className="bg-gradient-to-r from-[#061735] via-[#0a2554] to-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="overflow-hidden rounded-[32px] border border-white/15 bg-white/[0.06] p-7 text-center backdrop-blur sm:p-10">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400 text-slate-950 shadow-lg">
+                <Car size={26} />
+              </div>
 
-        <section className="relative overflow-hidden bg-[#071A3A] py-14 sm:py-16">
+              <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                Book Your Korba Taxi in Under 2 Minutes
+              </h2>
 
-          <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#F5B800]/10 blur-3xl" />
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-300">
+                Raipur Airport, Bilaspur, Uslapur, Mainpat, Amarkantak,
+                Raigarh, Ambikapur, Jharsuguda, or Ranchi — call or WhatsApp our
+                Korba Head Office desk now.
+              </p>
 
-          <div className="absolute -bottom-20 -right-20 h-72 w-72 rounded-full bg-[#063B8F]/40 blur-3xl" />
+              <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+                <TrackedCallButton
+                  href={`tel:+91${KORBA_DESK_PHONE}`}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-orange-500 px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-orange-600"
+                >
+                  <Phone size={18} fill="currentColor" />
+                  Call {KORBA_DESK_DISPLAY}
+                </TrackedCallButton>
 
-          <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
-
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5B800] text-[#071A3A] shadow-xl">
-              <Car size={25} />
+                <TrackedWhatsAppButton
+                  href={heroWhatsApp}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-emerald-600"
+                >
+                  <WhatsAppIcon size={20} />
+                  WhatsApp Booking
+                </TrackedWhatsAppButton>
+              </div>
             </div>
-
-            <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-5xl">
-              Need a Taxi From Korba?
-            </h2>
-
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
-              Share your pickup location, destination and travel date.
-              Contact Khatu Rides Travels directly for booking assistance.
-            </p>
-
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-
-              {/* FINAL CALL */}
-
-              <TrackedCallButton
-                href={`tel:+91${PHONE}`}
-                className="group relative flex min-h-[64px] items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-white/15 bg-[#FF1726] px-8 text-base font-black text-white shadow-[0_0_35px_rgba(255,23,38,.30)] transition-all hover:-translate-y-1 hover:bg-[#FF0717] hover:shadow-[0_0_55px_rgba(255,23,38,.42)]"
-              >
-
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                <Phone
-                  size={21}
-                  fill="currentColor"
-                  className="relative"
-                />
-
-                <span className="relative">
-                  CALL NOW — {PHONE_DISPLAY}
-                </span>
-
-              </TrackedCallButton>
-
-              {/* FINAL WHATSAPP */}
-
-              <TrackedWhatsAppButton
-                href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                className="group relative flex min-h-[64px] items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-white/15 bg-[#00E676] px-8 text-base font-black text-white shadow-[0_0_35px_rgba(0,230,118,.28)] transition-all hover:-translate-y-1 hover:bg-[#00D968] hover:shadow-[0_0_55px_rgba(0,230,118,.40)]"
-              >
-
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                <WhatsAppIcon
-                  size={22}
-                />
-
-                <span className="relative">
-                  WHATSAPP ENQUIRY
-                </span>
-
-              </TrackedWhatsAppButton>
-
-            </div>
-
           </div>
-
         </section>
 
+        {/* =====================================================
+            FOOTER
+        ===================================================== */}
+        <Footer />
+
+        {/* =====================================================
+            MOBILE EXPANDABLE FLOATING CALL + WHATSAPP BUTTON
+        ===================================================== */}
+        <ExpandableFloatingActions />
       </main>
-
-      {/* =====================================================
-          FOOTER
-      ===================================================== */}
-
-      <Footer />
-
-      {/* =====================================================
-          MOBILE FLOATING ACTION
-      ===================================================== */}
-
-      <div className="fixed bottom-5 right-4 z-[80] sm:hidden">
-
-        <details className="group relative">
-
-          {/* FLOATING TOGGLE */}
-
-         <summary className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-[#FF1726] text-white shadow-[0_10px_30px_rgba(255,23,38,.45),0_0_35px_rgba(255,23,38,.25)] transition-all duration-300 hover:scale-105 hover:bg-[#E90012] group-open:rotate-45">
-  <Phone
-    size={25}
-    strokeWidth={2.8}
-    fill="currentColor"
-  />
-</summary>
-
-          {/* ACTIONS */}
-
-          <div className="absolute bottom-[68px] right-0 flex  flex-col gap-3">
-
-            {/* FLOAT CALL */}
-
-            <TrackedCallButton
-              href={`tel:+91${PHONE}`}
-              className="flex min-h-[70px] items-center gap-4 rounded-2xl border-2 border-white/20 bg-[#FF1726] px-5 text-white shadow-[0_10px_35px_rgba(255,23,38,.40),0_0_35px_rgba(255,23,38,.20)]"
-            >
-
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#FF1726] shadow-lg">
-                <Phone
-                  size={23}
-                  fill="currentColor"
-                />
-              </span>
-
-              
-
-            </TrackedCallButton>
-
-            {/* FLOAT WHATSAPP */}
-
-            <TrackedWhatsAppButton
-              href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-              className="flex min-h-[70px] items-center gap-4 rounded-2xl border-2 border-white/20 bg-[#00E676] px-5 text-white shadow-[0_10px_35px_rgba(0,230,118,.38),0_0_35px_rgba(0,230,118,.20)]"
-            >
-
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#00B95C] shadow-lg">
-                <WhatsAppIcon size={24} />
-              </span>
-
-              
-
-            </TrackedWhatsAppButton>
-
-          </div>
-
-        </details>
-
-      </div>
     </>
   );
 }

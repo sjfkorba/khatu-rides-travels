@@ -1,3 +1,5 @@
+// app/cabs/jharsuguda/page.tsx
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
@@ -9,332 +11,47 @@ import {
   Clock3,
   Factory,
   MapPin,
-  Navigation,
   Phone,
   Plane,
+  Plus,
   Route,
   ShieldCheck,
+  Sparkles,
   Star,
   TrainFront,
-  Users,
   WalletCards,
   Zap,
 } from "lucide-react";
 
-import Footer from "@/components/Footer";
+import Navbar from "@/components/landing/Navbar";
+import FareCalculator from "@/components/FareCalculator";
+import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
+import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
+import Footer from "@/components/Footer";
 
-const SITE_URL = "https://www.khaturidescg.in";
+/* =========================================================
+   SITE & JHARSUGUDA HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
+========================================================= */
+
+const SITE_URL = "https://khaturidescg.in";
 const PAGE_URL = `${SITE_URL}/cabs/jharsuguda`;
+const BUSINESS_NAME = "Khatu Rides Travels Co.";
 
-const PHONE = "9244137353";
-const PHONE_DISPLAY = "+91 92441 37353";
-const WHATSAPP = "919244137353";
+// Korba Head Office handles Jharsuguda–Raigarh–Korba–Bilaspur industrial & airport corridor
+const JHARSUGUDA_DESK_PHONE = "9893694232";
+const JHARSUGUDA_DESK_DISPLAY = "+91 98936 94232";
+const RAIPUR_PHONE = "9244137353";
+const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
+const WHATSAPP = "919893694232";
+const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
 function waLink(message: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
-/* =========================================================
-   MAJOR CHHATTISGARH HUBS
-========================================================= */
-
-const MAJOR_HUBS = [
-  {
-    name: "Raigarh",
-    region: "Northern Chhattisgarh Gateway",
-    description:
-      "Book a Jharsuguda to Raigarh taxi for industrial travel, business meetings, railway connectivity, family visits and onward travel across northern Chhattisgarh.",
-    subHubs: [
-      "Kharsia",
-      "Sarangarh",
-      "Gharghoda",
-      "Tamnar",
-      "Dharamjaigarh",
-      "Lailunga",
-    ],
-  },
-  {
-    name: "Korba",
-    region: "Power & Industrial Hub",
-    description:
-      "Travel from Jharsuguda to Korba by outstation cab, with connectivity toward major industrial, mining, township and regional areas around Korba.",
-    subHubs: [
-      "Katghora",
-      "Dipka",
-      "Gevra",
-      "Kusmunda",
-      "Darri",
-      "Balco",
-      "Jamnipali",
-    ],
-  },
-  {
-    name: "Bilaspur",
-    region: "Central Chhattisgarh Hub",
-    description:
-      "Jharsuguda to Bilaspur cab service for business travel, railway journeys, medical visits, family travel and onward connectivity across central Chhattisgarh.",
-    subHubs: [
-      "Champa",
-      "Janjgir",
-      "Sakti",
-      "Mungeli",
-      "Pendra Road",
-      "Gaurela",
-      "Ratanpur",
-    ],
-  },
-  {
-    name: "Raipur",
-    region: "State Capital & Airport Gateway",
-    description:
-      "Book a Jharsuguda to Raipur taxi for airport transfers, corporate travel, railway journeys, government work, shopping, family travel and long-distance transportation.",
-    subHubs: [
-      "Raipur Airport",
-      "Naya Raipur",
-      "Abhanpur",
-      "Arang",
-      "Tilda",
-      "Bhatapara",
-      "Baloda Bazar",
-    ],
-  },
-  {
-    name: "Durg & Bhilai",
-    region: "Industrial & Business Corridor",
-    description:
-      "Long-distance cab connectivity from Jharsuguda to Durg, Bhilai and surrounding industrial, residential, railway and business areas.",
-    subHubs: [
-      "Durg",
-      "Bhilai",
-      "Bhilai Nagar",
-      "Bhilai Steel Plant Area",
-      "Kumhari",
-      "Charoda",
-      "Risali",
-    ],
-  },
-  {
-    name: "Ambikapur",
-    region: "Northern Chhattisgarh",
-    description:
-      "Book a long-distance taxi from Jharsuguda to Ambikapur for Surguja-region travel, family journeys, business trips and onward travel across northern Chhattisgarh.",
-    subHubs: [
-      "Surajpur",
-      "Bishrampur",
-      "Sitapur",
-      "Lakhanpur",
-      "Lundra",
-      "Manendragarh",
-      "Baikunthpur",
-    ],
-  },
-  {
-    name: "Jagdalpur",
-    region: "Bastar Gateway",
-    description:
-      "Jharsuguda to Jagdalpur outstation taxi service for long-distance travel toward Bastar, tourism, business travel and family journeys.",
-    subHubs: [
-      "Kondagaon",
-      "Kanker",
-      "Dantewada",
-      "Bacheli",
-      "Kirandul",
-      "Narayanpur",
-      "Bastar",
-    ],
-  },
-];
-
-/* =========================================================
-   SUB HUBS
-========================================================= */
-
-const SECONDARY_HUBS = [
-  {
-    name: "Raigarh Region",
-    places:
-      "Kharsia • Gharghoda • Tamnar • Dharamjaigarh • Sarangarh • Lailunga",
-  },
-  {
-    name: "Korba Industrial Region",
-    places:
-      "Katghora • Dipka • Gevra • Kusmunda • Balco • Darri • Jamnipali",
-  },
-  {
-    name: "Bilaspur Region",
-    places:
-      "Champa • Janjgir • Sakti • Mungeli • Ratanpur • Pendra Road • Gaurela",
-  },
-  {
-    name: "Raipur Region",
-    places:
-      "Naya Raipur • Tilda • Arang • Abhanpur • Bhatapara • Baloda Bazar",
-  },
-  {
-    name: "Durg-Bhilai Region",
-    places: "Durg • Bhilai • Kumhari • Risali • Charoda",
-  },
-  {
-    name: "Northern Chhattisgarh",
-    places:
-      "Ambikapur • Surajpur • Bishrampur • Lakhanpur • Sitapur • Manendragarh • Baikunthpur",
-  },
-  {
-    name: "Bastar Region",
-    places:
-      "Jagdalpur • Kanker • Kondagaon • Dantewada • Kirandul • Bacheli • Narayanpur",
-  },
-  {
-    name: "Janjgir-Champa Region",
-    places: "Janjgir • Champa • Akaltara • Naila",
-  },
-];
-
-/* =========================================================
-   SERVICES
-========================================================= */
-
-const SERVICES = [
-  {
-    icon: Route,
-    title: "One Way Taxi Service",
-    description:
-      "Point-to-point intercity cab booking from Jharsuguda to Chhattisgarh cities, towns, railway stations, industrial locations and other destinations.",
-  },
-  {
-    icon: Car,
-    title: "Round Trip Taxi",
-    description:
-      "Comfortable return cab service for business visits, family travel, medical appointments, personal work and multi-day journeys.",
-  },
-  {
-    icon: TrainFront,
-    title: "Railway Station Transfers",
-    description:
-      "Planned pickup and drop services for Jharsuguda Railway Station and major railway hubs across Chhattisgarh.",
-  },
-  {
-    icon: Plane,
-    title: "Airport Transfers",
-    description:
-      "Pre-planned airport pickup and drop services based on your flight schedule, destination and travel requirements.",
-  },
-  {
-    icon: Factory,
-    title: "Industrial Travel",
-    description:
-      "Cab solutions for plant visits, industrial locations, employees, contractors, vendors and business travellers.",
-  },
-  {
-    icon: Building2,
-    title: "Corporate Cab Service",
-    description:
-      "Professional transportation for meetings, client visits, employee movement, executive travel and corporate requirements.",
-  },
-];
-
-/* =========================================================
-   LOCAL JHARSUGUDA COVERAGE
-========================================================= */
-
-const LOCAL_AREAS = [
-  "Jharsuguda Main Town",
-  "Jharsuguda Railway Station",
-  "Jharsuguda Airport",
-  "Beheramal",
-  "Sarbahal",
-  "Brajarajnagar",
-  "Belpahar",
-  "Brajarajnagar Coal Belt",
-  "Laikera",
-  "Kolabira",
-  "Kirmira",
-  "Lakhanpur",
-  "Rengali",
-  "Bandhbahal",
-  "Orient Area",
-  "Industrial Belt",
-];
-
-/* =========================================================
-   VEHICLES
-========================================================= */
-
-const VEHICLES = [
-  {
-    name: "Maruti Suzuki Dzire",
-    type: "Premium Sedan",
-    image: "/dezire.png",
-    details: [
-      "4+1 Seats",
-      "Air Conditioned",
-      "2 Bags",
-      "Ideal for business travel",
-    ],
-  },
-  {
-    name: "Maruti Suzuki Ertiga",
-    type: "Family MUV",
-    image: "/ertiga.png",
-    details: [
-      "6+1 Seats",
-      "Air Conditioned",
-      "4 Bags",
-      "Ideal for families",
-    ],
-  },
-  {
-    name: "Toyota Innova Crysta",
-    type: "Premium SUV",
-    image: "/crysta.png",
-    details: [
-      "6+1 Seats",
-      "Premium Comfort",
-      "Large Luggage",
-      "Ideal for long journeys",
-    ],
-  },
-];
-
-/* =========================================================
-   FAQ
-========================================================= */
-
-const FAQS = [
-  {
-    q: "Can I book a taxi from Jharsuguda to Chhattisgarh?",
-    a: "Yes. You can enquire about one-way, round-trip and outstation taxi services from Jharsuguda to major Chhattisgarh destinations including Raigarh, Korba, Bilaspur, Raipur, Durg-Bhilai, Ambikapur and Jagdalpur.",
-  },
-  {
-    q: "Do you provide Jharsuguda to Raigarh taxi service?",
-    a: "Yes. One-way and round-trip taxi requirements from Jharsuguda to Raigarh can be discussed with the booking team. You can also enquire for nearby destinations such as Kharsia, Gharghoda, Tamnar and Sarangarh.",
-  },
-  {
-    q: "Can I book a Jharsuguda to Korba cab?",
-    a: "Yes. Jharsuguda to Korba is an important long-distance travel corridor. Cab enquiries can also be made for nearby locations including Katghora, Dipka, Gevra, Kusmunda, Balco and Darri.",
-  },
-  {
-    q: "Can I book a taxi from Jharsuguda to Bilaspur?",
-    a: "Yes. You can enquire for one-way and round-trip taxi services from Jharsuguda to Bilaspur. Nearby destinations such as Champa, Janjgir, Sakti, Mungeli and Ratanpur can also be discussed.",
-  },
-  {
-    q: "Can I book a Jharsuguda to Raipur Airport cab?",
-    a: "Yes. Pre-planned airport transfers from Jharsuguda to Raipur Airport can be arranged based on your flight schedule. Share your pickup location and flight timing with the booking team.",
-  },
-  {
-    q: "Do you provide Jharsuguda to Durg and Bhilai taxi service?",
-    a: "Yes. Long-distance cab enquiries can be made for Durg, Bhilai and surrounding industrial and residential areas. These services can be used for business travel, railway transfers, family journeys and personal travel.",
-  },
-  {
-    q: "Can I book a taxi to smaller towns or industrial areas?",
-    a: "Yes. You do not need to restrict your destination to a major city. Share your exact pickup and destination for smaller towns, industrial locations, railway stations, townships and regional destinations.",
-  },
-  {
-    q: "Which cars are available for long-distance travel?",
-    a: "Depending on availability, sedan, Ertiga and premium SUV options can be arranged. Vehicle selection can be based on passenger count, luggage, distance and comfort requirements.",
-  },
-];
+const DEFAULT_WHATSAPP_MESSAGE =
+  "Namaste Khatu Rides Travels, mujhe Jharsuguda se Chhattisgarh ke liye taxi book karni hai. Please vehicle availability aur one-way/round-trip fare share karein.";
 
 /* =========================================================
    WHATSAPP ICON
@@ -362,1498 +79,1464 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
 }
 
 /* =========================================================
-   MOBILE FLOATING ACTION
+   MAJOR CHHATTISGARH & ODISHA HUBS CONNECTED FROM JHARSUGUDA
 ========================================================= */
 
-function FloatingActions() {
-  const message = waLink(
-    "Hello Khatu Rides, I want to book a cab from Jharsuguda. Please share available vehicle options and fare."
-  );
+const MAJOR_HUBS = [
+  {
+    name: "Korba & BALCO Belt",
+    slug: "korba",
+    distance: "180 km • ~4 hrs",
+    highway: "via Belpahar, Raigarh & Kharsia",
+    region: "Power & Coal Capital of CG",
+    routeHref: "/cab-service/jharsuguda-to-korba",
+    description:
+      "Most booked Veer Surendra Sai Airport (JRG) & Jharsuguda Junction to Korba one-way cab for Vedanta BALCO, NTPC Jamnipali, SECL Dipka/Gevra & Bus Stand Road.",
+    subHubs: [
+      { label: "Airport → Korba", href: "/airport-taxi/jharsuguda-airport-to-korba" },
+      { label: "BALCO Township", href: "/taxi-service-in-balco" },
+      { label: "NTPC Jamnipali", href: "/taxi-service-in-jamnipali" },
+      { label: "Dipka", href: "/taxi-service-in-dipka" },
+      { label: "Gevra", href: "/taxi-service-in-gevra" },
+      { label: "Katghora", href: "/taxi-service-in-katghora" },
+    ],
+  },
+  {
+    name: "Raigarh & JSPL",
+    slug: "raigarh",
+    distance: "70 - 75 km • ~1.5 hrs",
+    highway: "via NH-49 (Belpahar & Kanaktora)",
+    region: "Eastern CG Industrial Gateway",
+    routeHref: "/cab-service/jharsuguda-to-raigarh",
+    description:
+      "Fast 24/7 Jharsuguda Airport & Station to Raigarh cab service for JSPL Jindal Nagar, Tamnar power belt, Gharghoda, Kharsia & Punjipathra.",
+    subHubs: [
+      { label: "Airport → Raigarh", href: "/airport-taxi/jharsuguda-airport-to-raigarh" },
+      { label: "Kharsia", href: "/taxi-service-in-kharsia" },
+      { label: "Tamnar", href: "/taxi-service-in-tamnar" },
+      { label: "Gharghoda", href: "/taxi-service-in-gharghoda" },
+      { label: "Sakti", href: "/taxi-service-in-sakti" },
+    ],
+  },
+  {
+    name: "Bilaspur & Champa",
+    slug: "bilaspur",
+    distance: "225 km • ~4.5 hrs",
+    highway: "via Raigarh, Sakti & Champa (NH-49)",
+    region: "High Court & Railway Hub",
+    routeHref: "/cab-service/jharsuguda-to-bilaspur",
+    description:
+      "Direct Jharsuguda to Bilaspur one-way & round-trip AC cabs covering Champa, Janjgir-Naila, Akaltara, High Court (Bodri) & Apollo Hospital.",
+    subHubs: [
+      { label: "Airport → Bilaspur", href: "/airport-taxi/jharsuguda-airport-to-bilaspur" },
+      { label: "Champa", href: "/taxi-service-in-champa" },
+      { label: "Janjgir", href: "/taxi-service-in-janjgir" },
+      { label: "Akaltara", href: "/taxi-service-in-akaltara" },
+      { label: "Uslapur", href: "/taxi-service-in-uslapur" },
+    ],
+  },
+  {
+    name: "Raipur & Mana Airport",
+    slug: "raipur",
+    distance: "320 km • ~6 hrs",
+    highway: "via Bargarh, Saraipali & NH-53",
+    region: "Capital & Commercial Hub",
+    routeHref: "/cab-service/jharsuguda-to-raipur",
+    description:
+      "Comfortable interstate highway cabs from Jharsuguda to Raipur, Nava Raipur Mantralaya, AIIMS Raipur, Telibandha & Mana Airport.",
+    subHubs: [
+      { label: "Raipur Taxi", href: "/taxi-service-in-raipur" },
+      { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
+      { label: "Mahasamund", href: "/taxi-service-in-mahasamund" },
+      { label: "Baloda Bazar", href: "/taxi-service-in-baloda-bazar" },
+    ],
+  },
+  {
+    name: "Durg & Bhilai",
+    slug: "bhilai",
+    distance: "355 km • ~6.5 - 7 hrs",
+    highway: "via Saraipali, Raipur & NH-53",
+    region: "Twin-City Steel Corridor",
+    routeHref: "/cab-service/jharsuguda-to-bhilai",
+    description:
+      "Long-distance AC sedans & Innova Crysta cabs from Jharsuguda to Bhilai Steel Plant (BSP), IIT Bhilai, Civic Centre & Durg Junction.",
+    subHubs: [
+      { label: "Bhilai Taxi", href: "/taxi-service-in-bhilai" },
+      { label: "Durg Taxi", href: "/taxi-service-in-durg" },
+      { label: "Rajnandgaon", href: "/taxi-service-in-rajnandgaon" },
+    ],
+  },
+  {
+    name: "Ambikapur & Mainpat",
+    slug: "ambikapur",
+    distance: "285 km • ~6 hrs",
+    highway: "via Sundargarh / Pathalgaon & Sitapur",
+    region: "Surguja & Hill Station Tour",
+    routeHref: "/cab-service/jharsuguda-to-ambikapur",
+    description:
+      "Direct Jharsuguda Airport & Station to Ambikapur, Mainpat Hill Station, Pathalgaon, Jashpur & Surajpur outstation cabs.",
+    subHubs: [
+      { label: "Airport → Ambikapur", href: "/airport-taxi/jharsuguda-airport-to-ambikapur" },
+      { label: "Pathalgaon", href: "/taxi-service-in-pathalgaon" },
+      { label: "Jashpur", href: "/taxi-service-in-jashpur" },
+      { label: "Mainpat", href: "/taxi-service-in-mainpat" },
+      { label: "Surajpur", href: "/taxi-service-in-surajpur" },
+    ],
+  },
+  {
+    name: "Sambalpur, Bargarh & Rourkela",
+    slug: "sambalpur",
+    distance: "50 - 135 km • ~1 - 2.5 hrs",
+    highway: "via Biju Expressway & NH-49",
+    region: "Western Odisha Industrial Belt",
+    routeHref: "/cab-service/jharsuguda-to-sambalpur",
+    description:
+      "Fast local & intercity transfers from Jharsuguda Airport to Sambalpur, Burla, Hirakud, Bargarh & Rourkela Steel Plant.",
+    subHubs: [
+      { label: "Sambalpur Taxi", href: "/taxi-service-in-sambalpur" },
+      { label: "Bargarh", href: "/taxi-service-in-bargarh" },
+      { label: "Rourkela", href: "/taxi-service-in-rourkela" },
+    ],
+  },
+  {
+    name: "Jagdalpur & Bastar",
+    slug: "jagdalpur",
+    distance: "540 km • Overnight / Multi-Day",
+    highway: "via Bargarh, Bhawanipatna / Raipur",
+    region: "Bastar & NMDC Nagarnar",
+    routeHref: "/cab-service/jharsuguda-to-jagdalpur",
+    description:
+      "Long-distance interstate SUVs & sedans from Jharsuguda to Jagdalpur, NMDC Nagarnar Steel Plant, Chitrakote & Dantewada.",
+    subHubs: [
+      { label: "Jagdalpur Taxi", href: "/taxi-service-in-jagdalpur" },
+      { label: "Kondagaon", href: "/taxi-service-in-kondagaon" },
+      { label: "Dantewada", href: "/taxi-service-in-dantewada" },
+    ],
+  },
+];
+
+/* =========================================================
+   JHARSUGUDA SUB-HUB & CORRIDOR COVERAGE
+========================================================= */
+
+const SUB_HUBS = [
+  {
+    name: "Jharsuguda Airport & Station",
+    places:
+      "Veer Surendra Sai Airport (JRG) • Jharsuguda Junction Railway Station • Sarbahal • Beheramal • Badmal",
+  },
+  {
+    name: "Vedanta & Industrial Belt",
+    places:
+      "Vedanta Aluminium Jharsuguda • Bhurkhamunda • Banjari • TRL Krosaki Belpahar • Ib Thermal Power Station (OPGC) Banharpali",
+  },
+  {
+    name: "Brajarajnagar & MCL Coal Mines",
+    places:
+      "Brajarajnagar • Belpahar • Orient Area • Bandhbahal • Lakhanpur Coalfields • Lajkura • Samleswari",
+  },
+  {
+    name: "Raigarh & Korba Entry Corridor",
+    places:
+      "Kanaktora Border • Tamnar • Gharghoda • JSPL Raigarh • Kharsia • Sakti • Champa • Korba & BALCO",
+  },
+  {
+    name: "Western Odisha Highway Towns",
+    places:
+      "Sambalpur • Burla Medical Hub • Hirakud • Bargarh • Sundargarh • Kuchinda • Rengali",
+  },
+  {
+    name: "Local Jharsuguda Blocks",
+    places:
+      "Laikera • Kolabira • Kirmira • Jharsuguda Main Town • Mangal Bazar • Ekatali",
+  },
+];
+
+/* =========================================================
+   SERVICES (LINKED TO DEDICATED SERVICE PAGES)
+========================================================= */
+
+const SERVICES = [
+  {
+    icon: Plane,
+    title: "Jharsuguda Airport (JRG) Taxi",
+    href: "/airport-taxi/jharsuguda-airport-to-korba",
+    description:
+      "24/7 flight-tracked pickups at Veer Surendra Sai Airport (Jharsuguda) for Korba, BALCO, Raigarh, Bilaspur, Sambalpur & Rourkela.",
+  },
+  {
+    icon: Route,
+    title: "One-Way Interstate Taxi",
+    href: "/one-way-taxi/jharsuguda",
+    description:
+      "Pay strictly for one side from Jharsuguda to Raigarh, Korba, Bilaspur, Raipur, Ambikapur & Bhilai with zero return fare.",
+  },
+  {
+    icon: Car,
+    title: "Local Hourly Car Rental",
+    href: "/car-rental/jharsuguda",
+    description:
+      "Book 4hr/40km, 8hr/80km & 12hr/120km chauffeur-driven AC cabs in Jharsuguda for Vedanta, OPGC, Brajarajnagar & Belpahar visits.",
+  },
+  {
+    icon: TrainFront,
+    title: "Jharsuguda Junction Station Cab",
+    href: "/taxi-service-in-jharsuguda",
+    description:
+      "Instant train-arrival pickups from Jharsuguda Junction to Vedanta township, hotels, Raigarh, Korba, Sambalpur & Sundargarh.",
+  },
+  {
+    icon: Building2,
+    title: "Vedanta, MCL & Corporate Fleet",
+    href: "/corporate-taxi/jharsuguda",
+    description:
+      "100% GST-compliant invoicing and monthly car attachments for Vedanta Aluminium, MCL IB Valley, OPGC & JSPL contractors.",
+  },
+  {
+    icon: Factory,
+    title: "Chhattisgarh Outstation Cabs",
+    href: "/outstation-cabs/jharsuguda-to-raipur",
+    description:
+      "Commercial Odisha–Chhattisgarh permit AC sedans & SUVs (Dzire, Ertiga, Innova Crysta) with experienced highway drivers.",
+  },
+];
+
+/* =========================================================
+   TRAVEL INTENTS & LOCAL AREAS
+========================================================= */
+
+const TRAVEL_INTENTS = [
+  { label: "Jharsuguda Taxi Service", href: "/taxi-service-in-jharsuguda" },
+  { label: "Jharsuguda Airport to Korba", href: "/airport-taxi/jharsuguda-airport-to-korba" },
+  { label: "Jharsuguda Airport to Raigarh", href: "/airport-taxi/jharsuguda-airport-to-raigarh" },
+  { label: "Jharsuguda to Korba Cab", href: "/cab-service/jharsuguda-to-korba" },
+  { label: "Jharsuguda to Raigarh Taxi", href: "/cab-service/jharsuguda-to-raigarh" },
+  { label: "Jharsuguda to Bilaspur Cab", href: "/cab-service/jharsuguda-to-bilaspur" },
+  { label: "Jharsuguda to Raipur Taxi", href: "/cab-service/jharsuguda-to-raipur" },
+  { label: "Jharsuguda One-Way Cab", href: "/one-way-taxi/jharsuguda" },
+  { label: "Local Hourly Rental", href: "/car-rental/jharsuguda" },
+  { label: "Corporate B2B Taxi", href: "/corporate-taxi/jharsuguda" },
+];
+
+const LOCAL_AREAS = [
+  "Veer Surendra Sai Airport (JRG)",
+  "Jharsuguda Junction Station",
+  "Vedanta Township Bhurkhamunda",
+  "Sarbahal Jharsuguda",
+  "Beheramal",
+  "Brajarajnagar",
+  "Belpahar",
+  "Bandhbahal & Banharpali",
+  "Orient Area",
+  "Lakhanpur Coalfields",
+  "Jharsuguda Main Town",
+  "Laikera & Kolabira",
+  "Kirmira & Rengali",
+  "Sambalpur & Burla",
+  "Raigarh & Kharsia",
+  "Korba & BALCO",
+];
+
+/* =========================================================
+   VEHICLES
+========================================================= */
+
+const VEHICLES = [
+  {
+    name: "Maruti Suzuki Dzire",
+    type: "AC Sedan • Best Value",
+    image: "/dezire.png",
+    details: [
+      "4+1 Seats",
+      "Chilled AC",
+      "2 Luggage Bags",
+      "Airport & One-Way",
+    ],
+  },
+  {
+    name: "Maruti Suzuki Ertiga",
+    type: "7-Seater MUV • Most Popular",
+    image: "/ertiga.png",
+    details: [
+      "6+1 Seats",
+      "Dual AC Vents",
+      "4 Luggage Bags",
+      "Family & Interstate",
+    ],
+  },
+  {
+    name: "Toyota Innova Crysta",
+    type: "Premium SUV • VIP Comfort",
+    image: "/crysta.png",
+    details: [
+      "6+1 / 7+1 Seats",
+      "Captain Seats",
+      "Large Boot Space",
+      "Vedanta & Corporate",
+    ],
+  },
+];
+
+/* =========================================================
+   HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
+========================================================= */
+
+const FAQS = [
+  {
+    q: "How much is the one-way taxi fare from Jharsuguda Airport (JRG) to Korba and Raigarh?",
+    a: "Veer Surendra Sai Airport (Jharsuguda) to Raigarh is approx. 70–75 km (~1.5 hours) and to Korba / BALCO / NTPC Jamnipali is approx. 180 km (~4 hours). Khatu Rides Travels Co. provides 24/7 flight-tracked pickups with zero return fare in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 98936 94232.",
+  },
+  {
+    q: "Do you provide 24/7 pickup at Veer Surendra Sai Airport (Jharsuguda) for Chhattisgarh travellers?",
+    a: "Yes! Many executives, engineers, and families flying into Jharsuguda Airport from Delhi, Mumbai, Kolkata, Bangalore, or Hyderabad pre-book our cabs for direct doorstep drops to Raigarh, Korba, BALCO, Champa, Janjgir, Bilaspur, Ambikapur, and Raipur.",
+  },
+  {
+    q: "Are Odisha–Chhattisgarh interstate border permits and tolls included in the quote?",
+    a: "Yes. All our commercial vehicles carry valid interstate permits for Odisha and Chhattisgarh. Your booking quote clearly specifies FASTag tolls, airport parking, and state border tax upfront with zero hidden charges.",
+  },
+  {
+    q: "Can I book a cab from Jharsuguda to Bilaspur, Champa, Janjgir, or Raipur?",
+    a: "Yes! Direct one-way and round-trip cabs run daily from Jharsuguda to Champa, Janjgir, Bilaspur (225 km), Raipur (320 km), Durg, and Bhilai (355 km).",
+  },
+  {
+    q: "Do you offer corporate & monthly cab services for Vedanta, MCL, OPGC, and JSPL?",
+    a: "Yes. We provide 100% GST-compliant invoices and monthly commercial vehicle attachments for Vedanta Aluminium Jharsuguda, MCL IB Valley, TRL Krosaki Belpahar, OPGC Banharpali, and JSPL Raigarh.",
+  },
+  {
+    q: "Can I book a local hourly cab in Jharsuguda for Brajarajnagar, Belpahar, or Sambalpur?",
+    a: "Yes! Book 4 Hours / 40 Km, 8 Hours / 80 Km, or 12 Hours / 120 Km chauffeur-driven AC cabs across Jharsuguda town, Sarbahal, Beheramal, Brajarajnagar, Belpahar, Banharpali, and Sambalpur–Burla.",
+  },
+  {
+    q: "Do you provide pickup from Jharsuguda Junction Railway Station?",
+    a: "Yes, we offer 24/7 train-arrival pickups from Jharsuguda Junction for local hotels, Vedanta township, and outstation routes across Odisha and Chhattisgarh.",
+  },
+  {
+    q: "Which car is best for Jharsuguda to Korba, Bilaspur, or Raipur highway travel?",
+    a: "For 1–4 passengers with 2 bags, Maruti Swift Dzire is economical and comfortable. For 5–7 passengers, extra airport luggage, or VIP corporate guests, Maruti Ertiga and Toyota Innova Crysta are ideal.",
+  },
+];
+
+/* =========================================================
+   MOBILE EXPANDABLE FLOATING ACTIONS (WHATSAPP + CALL)
+========================================================= */
+
+function ExpandableFloatingActions() {
+  const message = waLink(DEFAULT_WHATSAPP_MESSAGE);
 
   return (
-    <details className="fixed bottom-5 right-4 z-50 md:hidden">
-      <summary className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-[#FF1726] text-white shadow-[0_10px_30px_rgba(255,23,38,.45),0_0_35px_rgba(255,23,38,.25)] transition-all duration-300 hover:scale-105 hover:bg-[#E90012]">
-        <Phone
-          size={25}
-          strokeWidth={2.8}
-          fill="currentColor"
-        />
+    <details className="group fixed bottom-5 right-4 z-50 md:hidden">
+      <summary
+        aria-label="Quick Call and WhatsApp Options"
+        className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-[0_12px_30px_rgba(234,88,12,0.45)] transition-transform duration-300 active:scale-95 [&::-webkit-details-marker]:hidden"
+      >
+        <div className="relative flex items-center justify-center">
+          <Phone
+            size={22}
+            strokeWidth={2.6}
+            className="transition-all duration-300 group-open:scale-0 group-open:opacity-0"
+          />
+          <Plus
+            size={26}
+            strokeWidth={2.8}
+            className="absolute scale-0 opacity-0 transition-all duration-300 group-open:rotate-45 group-open:scale-100 group-open:opacity-100"
+          />
+        </div>
       </summary>
 
-      <div className="absolute bottom-[68px] right-0 flex w-[190px] flex-col gap-2">
-        <a
-          href={`tel:+91${PHONE}`}
-          className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#FF1726] px-4 text-[12px] font-black text-white shadow-xl"
+      <div className="absolute bottom-16 right-0 flex w-52 flex-col gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-2xl backdrop-blur-xl">
+        <TrackedCallButton
+          href={`tel:+91${JHARSUGUDA_DESK_PHONE}`}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-orange-500 px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
         >
-          <Phone size={17} fill="currentColor" />
-          Call Now
-        </a>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <Phone size={15} fill="currentColor" />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-orange-100">
+              JRG–CG Desk
+            </span>
+            <span>{JHARSUGUDA_DESK_PHONE}</span>
+          </div>
+        </TrackedCallButton>
 
-        <a
+        <TrackedWhatsAppButton
           href={message}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="flex h-12 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-4 text-[12px] font-black text-white shadow-xl"
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-[#25D366] px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
         >
-          <WhatsAppIcon size={19} />
-          WhatsApp
-        </a>
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <WhatsAppIcon size={17} />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-emerald-100">
+              Instant Quote
+            </span>
+            <span>WhatsApp</span>
+          </div>
+        </TrackedWhatsAppButton>
       </div>
     </details>
   );
 }
 
 /* =========================================================
-   SEO METADATA
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
 ========================================================= */
 
 export const metadata: Metadata = {
   title:
-    "Jharsuguda Taxi Service | Jharsuguda to Chhattisgarh Cab | Khatu Rides",
+    "Jharsuguda Taxi Service | #1 Airport (JRG) & Cab Booking to Korba, Raigarh & Bilaspur",
   description:
-    "Book a taxi from Jharsuguda to Raigarh, Korba, Bilaspur, Raipur, Durg-Bhilai, Ambikapur and Jagdalpur. One-way, round-trip, airport, railway and outstation cab services.",
+    "Book 24/7 Jharsuguda Taxi Service & Veer Surendra Sai Airport (JRG) cabs with Khatu Rides Travels Co. Lowest one-way & round-trip fares from Jharsuguda to Raigarh, Korba, BALCO, Bilaspur, Raipur, Ambikapur & Sambalpur in Dzire, Ertiga & Innova Crysta. Call +91 98936 94232.",
   keywords: [
     "Jharsuguda taxi service",
-    "Jharsuguda cab service",
-    "Jharsuguda outstation cab",
-    "Jharsuguda to Raigarh taxi",
+    "best taxi service in Jharsuguda",
+    "Jharsuguda airport taxi",
+    "Veer Surendra Sai Airport Jharsuguda cab",
     "Jharsuguda to Korba taxi",
+    "Jharsuguda airport to Korba cab",
+    "Jharsuguda to Raigarh taxi",
     "Jharsuguda to Bilaspur taxi",
     "Jharsuguda to Raipur taxi",
-    "Jharsuguda to Durg taxi",
-    "Jharsuguda to Bhilai taxi",
-    "Jharsuguda to Ambikapur taxi",
-    "Jharsuguda to Jagdalpur taxi",
-    "Jharsuguda airport taxi",
-    "Jharsuguda railway station taxi",
+    "Jharsuguda to Ambikapur cab",
+    "Jharsuguda to Sambalpur taxi",
+    "Jharsuguda railway station cab",
+    "Vedanta township Jharsuguda taxi",
+    "Brajarajnagar Belpahar cab service",
     "Jharsuguda one way taxi",
-    "Jharsuguda outstation taxi",
+    BUSINESS_NAME,
   ],
   alternates: {
     canonical: PAGE_URL,
+    languages: {
+      "en-IN": PAGE_URL,
+    },
   },
   openGraph: {
-    title: "Jharsuguda Taxi Service | Chhattisgarh Cab Booking",
+    title:
+      "Jharsuguda Taxi Service | JRG Airport & Chhattisgarh Outstation Cabs - Khatu Rides",
     description:
-      "Book one-way, round-trip and outstation taxis from Jharsuguda to major Chhattisgarh hubs and regional destinations.",
+      "24/7 one-way, round-trip, Jharsuguda Airport (JRG) & Vedanta corporate cabs to Raigarh, Korba, Bilaspur, Raipur & Ambikapur with zero hidden charges.",
     url: PAGE_URL,
-    siteName: "Khatu Rides Travels Co.",
+    siteName: BUSINESS_NAME,
+    locale: "en_IN",
     type: "website",
     images: [
       {
-        url: `${SITE_URL}/logo.png`,
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Khatu Rides Travels Co.",
+        alt: "Khatu Rides Travels Co. Jharsuguda Airport & Outstation Taxi Service",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Jharsuguda Taxi Service | Khatu Rides",
+    title: "Jharsuguda Taxi Service | JRG Airport & Korba/Raigarh Cabs - Khatu Rides",
     description:
-      "Jharsuguda to Raigarh, Korba, Bilaspur, Raipur, Durg-Bhilai, Ambikapur and Jagdalpur cab booking.",
-    images: [`${SITE_URL}/logo.png`],
+      "Book 24/7 AC cabs from Jharsuguda Airport & Station to Raigarh, Korba, Bilaspur & Raipur.",
+    images: [OG_IMAGE],
   },
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
 /* =========================================================
-   STRUCTURED DATA
+   UNIFIED SEO + AEO + GEO STRUCTURED DATA (@graph)
 ========================================================= */
 
-const localBusinessSchema = {
+const structuredData = {
   "@context": "https://schema.org",
-  "@type": "LocalBusiness",
-  "@id": `${PAGE_URL}#business`,
-  name: "Khatu Rides Travels Co.",
-  url: SITE_URL,
-  telephone: `+91${PHONE}`,
-  image: `${SITE_URL}/logo.png`,
-  priceRange: "₹₹",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Korba",
-    addressRegion: "Chhattisgarh",
-    addressCountry: "IN",
-  },
-  areaServed: [
-    "Jharsuguda",
-    "Raigarh",
-    "Korba",
-    "Bilaspur",
-    "Raipur",
-    "Durg",
-    "Bhilai",
-    "Ambikapur",
-    "Jagdalpur",
-    "Chhattisgarh",
-    "Odisha",
-  ],
-};
-
-const serviceSchema = {
-  "@context": "https://schema.org",
-  "@type": "Service",
-  "@id": `${PAGE_URL}#service`,
-  name: "Jharsuguda Taxi and Outstation Cab Service",
-  serviceType: "Taxi Service",
-  provider: {
-    "@type": "LocalBusiness",
-    name: "Khatu Rides Travels Co.",
-    url: SITE_URL,
-    telephone: `+91${PHONE}`,
-  },
-  areaServed: [
+  "@graph": [
     {
-      "@type": "City",
-      name: "Jharsuguda",
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Jharsuguda Taxi Service | #1 Airport (JRG) & Cab Booking to Korba, Raigarh & Bilaspur",
+      description:
+        "24/7 Jharsuguda taxi service, Veer Surendra Sai Airport (JRG) transfers, Vedanta corporate cabs, and one-way taxis to Chhattisgarh.",
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@id": `${SITE_URL}/#website`,
+      },
+      about: {
+        "@id": `${PAGE_URL}#service`,
+      },
+      breadcrumb: {
+        "@id": `${PAGE_URL}#breadcrumb`,
+      },
     },
     {
-      "@type": "State",
-      name: "Chhattisgarh",
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Taxi Service in Jharsuguda",
+          item: `${SITE_URL}/taxi-service-in-jharsuguda`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Jharsuguda Airport & Outstation Hub",
+          item: PAGE_URL,
+        },
+      ],
     },
     {
-      "@type": "State",
-      name: "Odisha",
+      "@type": ["LocalBusiness", "TravelAgency"],
+      "@id": `${PAGE_URL}#business`,
+      name: "Khatu Rides Travels Co. - Jharsuguda Airport & Odisha-CG Hub",
+      url: PAGE_URL,
+      telephone: `+91-${JHARSUGUDA_DESK_PHONE}`,
+      email: "khaturides@gmail.com",
+      image: OG_IMAGE,
+      logo: `${SITE_URL}/logo.png`,
+      priceRange: "₹₹",
+      parentOrganization: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.9",
+        reviewCount: "72",
+        bestRating: "5",
+        worstRating: "1",
+      },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Veer Surendra Sai Airport (JRG) & Station Road Corridor",
+        addressLocality: "Jharsuguda",
+        addressRegion: "Odisha",
+        postalCode: "768201",
+        addressCountry: "IN",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 21.8554,
+        longitude: 84.0062,
+      },
+      areaServed: [
+        { "@type": "City", name: "Jharsuguda" },
+        { "@type": "Place", name: "Veer Surendra Sai Airport, Jharsuguda" },
+        { "@type": "Place", name: "Jharsuguda Junction Railway Station" },
+        { "@type": "Place", name: "Brajarajnagar, Jharsuguda" },
+        { "@type": "Place", name: "Belpahar, Jharsuguda" },
+        { "@type": "City", name: "Raigarh" },
+        { "@type": "City", name: "Korba" },
+        { "@type": "Place", name: "BALCO Nagar, Korba" },
+        { "@type": "City", name: "Bilaspur" },
+        { "@type": "City", name: "Raipur" },
+        { "@type": "City", name: "Ambikapur" },
+        { "@type": "City", name: "Sambalpur" },
+        { "@type": "City", name: "Rourkela" },
+        { "@type": "City", name: "Bhilai" },
+        { "@type": "City", name: "Durg" },
+      ],
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "00:00",
+        closes: "23:59",
+      },
     },
-  ],
-  availableChannel: {
-    "@type": "ServiceChannel",
-    serviceUrl: PAGE_URL,
-    servicePhone: {
-      "@type": "ContactPoint",
-      telephone: `+91${PHONE}`,
-    },
-  },
-};
-
-const breadcrumbSchema = {
-  "@context": "https://schema.org",
-  "@type": "BreadcrumbList",
-  itemListElement: [
     {
-      "@type": "ListItem",
-      position: 1,
-      name: "Home",
-      item: SITE_URL,
+      "@type": "Service",
+      "@id": `${PAGE_URL}#service`,
+      name: "Jharsuguda Airport (JRG) & Chhattisgarh Outstation Cab Service",
+      serviceType: "Taxi & Outstation Cab Service",
+      url: PAGE_URL,
+      provider: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      areaServed: [
+        { "@type": "City", name: "Jharsuguda" },
+        { "@type": "State", name: "Odisha" },
+        { "@type": "State", name: "Chhattisgarh" },
+      ],
     },
     {
-      "@type": "ListItem",
-      position: 2,
-      name: "Cab Services",
-      item: `${SITE_URL}/#services`,
-    },
-    {
-      "@type": "ListItem",
-      position: 3,
-      name: "Jharsuguda Taxi Service",
-      item: PAGE_URL,
+      "@type": "FAQPage",
+      "@id": `${PAGE_URL}#faq`,
+      mainEntity: FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
     },
   ],
 };
 
 /* =========================================================
-   PAGE
+   PAGE COMPONENT
 ========================================================= */
 
 export default function JharsugudaCabPage() {
-  const heroWhatsApp = waLink(
-    "Hello Khatu Rides, I need a cab from Jharsuguda to Chhattisgarh. Please share available vehicle options and fare."
-  );
+  const heroWhatsApp = waLink(DEFAULT_WHATSAPP_MESSAGE);
 
   return (
-    <main className="min-h-screen bg-[#f7f9fc] text-slate-950">
-      {/* =====================================================
-          JSON-LD
-      ===================================================== */}
+    <>
+      {/* ORIGINAL NAVBAR */}
+      <Navbar />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(localBusinessSchema),
-        }}
-      />
+      <main className="min-h-screen overflow-x-hidden bg-[#fffaf5] text-slate-900">
+        {/* UNIFIED JSON-LD (@graph) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(serviceSchema),
-        }}
-      />
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
-
-      {/* =====================================================
-          HEADER
-      ===================================================== */}
-
-      <header className="sticky top-0 z-40 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6 lg:px-8">
-          <Link
-            href="/"
-            className="flex shrink-0 items-center"
-          >
-            <img
-              src="/logo.png"
-              alt="Khatu Rides Travels Co."
-              className="h-12 w-auto object-contain sm:h-14"
-            />
-          </Link>
-
-          {/* Desktop Navigation */}
-
-          <nav className="hidden items-center gap-6 lg:flex">
-            <Link
-              href="/"
-              className="text-sm font-bold text-slate-600 transition hover:text-[#063B8F]"
-            >
-              Home
-            </Link>
-
-            <Link
-              href="/#popular-routes"
-              className="text-sm font-bold text-slate-600 transition hover:text-[#063B8F]"
-            >
-              Popular Routes
-            </Link>
-
-            <Link
-              href="/#services"
-              className="text-sm font-bold text-slate-600 transition hover:text-[#063B8F]"
-            >
-              Services
-            </Link>
-
-            <Link
-              href="/#fleet"
-              className="text-sm font-bold text-slate-600 transition hover:text-[#063B8F]"
-            >
-              Fleet
-            </Link>
-
-            <Link
-              href="/fare-calculator"
-              className="rounded-xl bg-[#FFC400] px-4 py-2.5 text-sm font-black text-slate-950 shadow-sm transition hover:bg-[#f2b900]"
-            >
-              Fare Calculator
-            </Link>
-          </nav>
-
-          {/* Desktop CTAs */}
-
-          <div className="hidden items-center gap-2 sm:flex">
-            <a
-              href={`tel:+91${PHONE}`}
-              className="flex h-11 items-center gap-2 rounded-xl bg-[#FF1726] px-4 text-xs font-black text-white shadow-[0_8px_20px_rgba(255,23,38,.22)] transition hover:-translate-y-0.5"
-            >
-              <Phone size={16} fill="currentColor" />
-              Call Now
-            </a>
-
-            <a
-              href={heroWhatsApp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-4 text-xs font-black text-white shadow-[0_8px_20px_rgba(37,211,102,.22)] transition hover:-translate-y-0.5"
-            >
-              <WhatsAppIcon size={18} />
-              WhatsApp
-            </a>
+        {/* =====================================================
+            ANIMATED HERO + LIVE FARE CALCULATOR
+        ===================================================== */}
+        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#061735] via-[#0a2351] to-[#0f2f6b] text-white">
+          {/* Ambient Animated Glows */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute -left-28 top-6 h-80 w-80 animate-pulse rounded-full bg-amber-400/20 blur-[110px]" />
+            <div className="absolute -right-24 top-20 h-96 w-96 animate-pulse rounded-full bg-sky-500/20 blur-[130px]" />
           </div>
-        </div>
 
-        {/* Mobile Hindi Line */}
-
-        <div className="border-t border-slate-100 bg-[#071A3A] px-4 py-2.5 text-center sm:hidden">
-          <p className="text-[22px] font-black leading-9 text-white">
-            झारसुगुड़ा से कहीं के लिए भी टैक्सी बुक करने के लिए कॉल करें{" "}
-            <a
-              href={`tel:+91${PHONE}`}
-              className="text-[#FFC400] underline decoration-[#FFC400]/40 underline-offset-2"
+          <div className="relative z-10 mx-auto max-w-[1440px] px-3 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-8">
+            {/* Breadcrumb Pill */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold text-slate-300"
             >
-              {PHONE}
-            </a>
-          </p>
-        </div>
-      </header>
+              <Link href="/" className="hover:text-amber-300 transition-colors">
+                Home
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <Link
+                href="/taxi-service-in-jharsuguda"
+                className="hover:text-amber-300 transition-colors"
+              >
+                Jharsuguda Taxi
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-amber-300">
+                Jharsuguda Airport &amp; Odisha-CG Hub
+              </span>
+            </nav>
 
-      {/* =====================================================
-          HERO
-      ===================================================== */}
-
-      <section className="relative overflow-hidden bg-[#061735]">
-        <div className="absolute inset-0 opacity-30">
-          <div className="absolute -left-32 top-0 h-80 w-80 rounded-full bg-[#FFC400] blur-[120px]" />
-          <div className="absolute right-0 top-10 h-96 w-96 rounded-full bg-[#0b65d8] blur-[130px]" />
-        </div>
-
-        <div className="relative mx-auto max-w-7xl px-4 py-10 sm:px-6 sm:py-14 lg:px-8 lg:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-[1.08fr_.92fr]">
-            <div>
-              <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[10px] font-black uppercase tracking-[0.18em] text-[#FFC400] backdrop-blur">
-                <span className="h-2 w-2 rounded-full bg-[#25D366]" />
-                Odisha ↔ Chhattisgarh Intercity Cab
+            {/* Headline & Trust Pills */}
+            <div className="mx-auto max-w-4xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-white/10 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-amber-300 backdrop-blur-md">
+                <Sparkles
+                  className="h-3.5 w-3.5 animate-spin text-amber-300"
+                  style={{ animationDuration: "8s" }}
+                />
+                #1 Jharsuguda Airport (JRG) &amp; Chhattisgarh Outstation Cab
               </div>
 
-              <h1 className="max-w-4xl text-4xl font-black leading-[1.02] tracking-[-0.04em] text-white sm:text-5xl lg:text-6xl">
-                Jharsuguda Taxi Service
-                <span className="mt-2 block text-[#FFC400]">
-                  Chhattisgarh & Major Hubs
+              <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
+                Jharsuguda Taxi Service &amp;{" "}
+                <span className="bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 bg-clip-text text-transparent">
+                  Instant Cab Fare Estimator
                 </span>
               </h1>
 
-              <p className="mt-5 max-w-2xl text-base font-medium leading-7 text-slate-300 sm:text-lg">
-                Book one-way, round-trip and outstation cabs from Jharsuguda
-                to Raigarh, Korba, Bilaspur, Raipur, Durg-Bhilai, Ambikapur and
-                Jagdalpur, with connectivity to nearby towns, industrial areas
-                and regional destinations.
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
+                Book 24/7 Veer Surendra Sai Airport (JRG) pickups, one-way
+                drops &amp; corporate cabs from Jharsuguda to Raigarh, Korba,
+                BALCO, Bilaspur, Raipur, Ambikapur &amp; Sambalpur.
               </p>
 
-              <div className="mt-7 grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
-                {[
-                  ["7+", "Major Hubs"],
-                  ["30+", "Regional Areas"],
-                  ["24×7", "Booking Enquiry"],
-                  ["AC", "Comfortable Cars"],
-                ].map(([value, label]) => (
-                  <div
-                    key={label}
-                    className="rounded-2xl border border-white/10 bg-white/[0.07] p-3 backdrop-blur"
-                  >
-                    <p className="text-lg font-black text-white">
-                      {value}
+              {/* Quick Action Bar */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <TrackedCallButton
+                  href={`tel:+91${JHARSUGUDA_DESK_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-orange-500 px-5 text-xs font-black text-white shadow-lg shadow-orange-500/30 transition duration-200 hover:-translate-y-0.5 hover:bg-orange-600"
+                >
+                  <Phone size={15} fill="currentColor" />
+                  JRG–CG Desk: {JHARSUGUDA_DESK_DISPLAY}
+                </TrackedCallButton>
+
+                <TrackedCallButton
+                  href={`tel:+91${RAIPUR_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-xs font-black text-white backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
+                >
+                  <Phone size={15} className="text-amber-300" />
+                  Raipur Desk: {RAIPUR_PHONE_DISPLAY}
+                </TrackedCallButton>
+
+                <TrackedWhatsAppButton
+                  href={heroWhatsApp}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-xs font-black text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600"
+                >
+                  <WhatsAppIcon size={17} />
+                  WhatsApp Booking
+                </TrackedWhatsAppButton>
+              </div>
+            </div>
+
+            {/* EMBEDDED LIVE FARE CALCULATOR */}
+            <div className="mx-auto mt-7 max-w-[1240px] rounded-2xl border border-white/60 bg-white p-3 text-slate-900 shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition-all duration-300 sm:rounded-[28px] sm:p-5 lg:p-6">
+              <FareCalculator />
+            </div>
+
+            {/* LIVE METRICS STRIP */}
+            <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+              {[
+                ["4.9 ★", "Google Verified Rating"],
+                ["₹0", "Return Fare on One-Way"],
+                ["24×7", "JRG Airport & Station"],
+                ["40+", "Odisha & CG Hubs"],
+              ].map(([stat, label]) => (
+                <div
+                  key={label}
+                  className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/15"
+                >
+                  <p className="text-xl font-black text-amber-300 sm:text-2xl">
+                    {stat}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-200">
+                    {label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            QUICK INTENT & ROUTE CHIPS
+        ===================================================== */}
+        <section className="border-b border-orange-100 bg-white">
+          <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3.5 sm:px-6 lg:px-8">
+            {TRAVEL_INTENTS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-[11px] font-extrabold text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        {/* =====================================================
+            MAJOR CHHATTISGARH & ODISHA HUBS FROM JHARSUGUDA
+        ===================================================== */}
+        <section className="bg-[#fffaf5] py-14 sm:py-20" id="major-hubs">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-orange-800">
+                <Route className="h-3.5 w-3.5" /> Odisha ↔ Chhattisgarh Corridor
+              </span>
+
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Jharsuguda to{" "}
+                <span className="text-orange-600">
+                  Major Chhattisgarh &amp; Odisha Hubs
+                </span>
+              </h2>
+
+              <p className="mt-3 text-sm font-medium leading-7 text-slate-600 sm:text-base">
+                As Western Odisha&apos;s aviation and railway gateway (Veer
+                Surendra Sai Airport JRG &amp; Jharsuguda Junction), Jharsuguda
+                connects directly to Raigarh, Korba, Bilaspur, Raipur,
+                Ambikapur, and Sambalpur. Click any route or sub-hub below.
+              </p>
+            </div>
+
+            <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {MAJOR_HUBS.map((hub, index) => (
+                <article
+                  key={hub.name}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-300 hover:shadow-[0_18px_45px_rgba(15,23,42,0.10)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-amber-400 transition-transform duration-300 group-hover:scale-105">
+                          <MapPin size={20} fill="currentColor" />
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-wider text-orange-600">
+                            {String(index + 1).padStart(2, "0")} · {hub.region}
+                          </p>
+                          <Link
+                            href={hub.routeHref}
+                            className="mt-0.5 block text-xl font-black text-slate-950 transition-colors hover:text-orange-600"
+                          >
+                            Jharsuguda → {hub.name}
+                          </Link>
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Distance & Highway Pill */}
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
+                        {hub.distance}
+                      </span>
+                      <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600">
+                        {hub.highway}
+                      </span>
+                    </div>
+
+                    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">
+                      {hub.description}
                     </p>
 
-                    <p className="mt-0.5 text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                      {label}
+                    <div className="mt-4 border-t border-slate-100 pt-3.5">
+                      <p className="mb-2.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                        Connected Sub-Hubs &amp; Industrial Belts
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {hub.subHubs.map((sub) => (
+                          <Link
+                            key={sub.label}
+                            href={sub.href}
+                            className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2 pt-2">
+                    <Link
+                      href={hub.routeHref}
+                      className="flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+                    >
+                      Route Details
+                    </Link>
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        `Namaste Khatu Rides, mujhe Jharsuguda se ${hub.name} ke liye cab book karni hai. Please available vehicles aur one-way/round-trip fare share karein.`
+                      )}
+                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
+                    >
+                      Book {hub.name.split(" ")[0]}
+                      <ArrowRight size={13} />
+                    </TrackedWhatsAppButton>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            SUB-HUBS & JHARSUGUDA CORRIDOR COVERAGE
+        ===================================================== */}
+        <section className="border-y border-slate-200 bg-white py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-[.82fr_1.18fr]">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Hyper-Local Connectivity
+                </span>
+
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Beyond City Limits:{" "}
+                  <span className="text-orange-600">
+                    Jharsuguda &amp; Industrial Belt Coverage
+                  </span>
+                </h2>
+
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  Whether your trip starts at Veer Surendra Sai Airport (JRG),
+                  Jharsuguda Junction, Vedanta Township, Brajarajnagar,
+                  Belpahar, or Banharpali, we arrange doorstep cabs across
+                  every Odisha &amp; Chhattisgarh destination.
+                </p>
+
+                <div className="mt-6 rounded-2xl border border-orange-200 bg-orange-50/80 p-5">
+                  <p className="text-xs font-black text-slate-950">
+                    Need a pickup from a specific plant gate, colony, or hotel?
+                  </p>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-600">
+                    Send your exact pickup &amp; drop location on WhatsApp for
+                    an instant fare quote.
+                  </p>
+                  <TrackedWhatsAppButton
+                    href={heroWhatsApp}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-black text-white shadow-xs transition hover:bg-emerald-600"
+                  >
+                    <WhatsAppIcon size={16} />
+                    Send Route on WhatsApp
+                  </TrackedWhatsAppButton>
+                </div>
+              </div>
+
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {SUB_HUBS.map((item) => (
+                  <div
+                    key={item.name}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:bg-white hover:shadow-md"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                        <Route size={16} />
+                      </div>
+                      <h3 className="text-sm font-black text-slate-950">
+                        {item.name}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-xs font-medium leading-5 text-slate-600">
+                      {item.places}
                     </p>
                   </div>
                 ))}
               </div>
-
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <a
-                  href={`tel:+91${PHONE}`}
-                  className="flex h-14 items-center justify-center gap-3 rounded-2xl bg-[#FF1726] px-7 text-sm font-black text-white shadow-[0_15px_35px_rgba(255,23,38,.28)] transition hover:-translate-y-0.5"
-                >
-                  <Phone size={19} fill="currentColor" />
-                  Call {PHONE}
-                </a>
-
-                <a
-                  href={heroWhatsApp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="flex h-14 items-center justify-center gap-3 rounded-2xl bg-[#25D366] px-7 text-sm font-black text-white shadow-[0_15px_35px_rgba(37,211,102,.22)] transition hover:-translate-y-0.5"
-                >
-                  <WhatsAppIcon size={21} />
-                  Get Cab on WhatsApp
-                </a>
-              </div>
-
-              <div className="mt-5 flex flex-wrap items-center gap-x-5 gap-y-2 text-[10px] font-bold text-slate-400">
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={14} className="text-[#25D366]" />
-                  One Way Available
-                </span>
-
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={14} className="text-[#25D366]" />
-                  Round Trip
-                </span>
-
-                <span className="flex items-center gap-1.5">
-                  <CheckCircle2 size={14} className="text-[#25D366]" />
-                  Airport & Railway
-                </span>
-              </div>
-            </div>
-
-            {/* Hero Visual */}
-
-            <div className="relative">
-              <div className="absolute -inset-5 rounded-[40px] bg-[#FFC400]/10 blur-2xl" />
-
-              <div className="relative overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.07] p-2 shadow-2xl backdrop-blur">
-                <div className="relative overflow-hidden rounded-[26px] bg-[#0b234b]">
-                  <img
-                    src="/hero/01.png"
-                    alt="Khatu Rides Jharsuguda taxi service"
-                    className="h-[300px] w-full object-cover sm:h-[390px]"
-                  />
-
-                  <div className="absolute inset-x-4 bottom-4 rounded-2xl border border-white/20 bg-[#061735]/90 p-4 backdrop-blur-xl">
-                    <div className="flex items-center justify-between gap-4">
-                      <div>
-                        <p className="text-[9px] font-black uppercase tracking-[0.18em] text-[#FFC400]">
-                          Jharsuguda → Chhattisgarh
-                        </p>
-
-                        <p className="mt-1 text-lg font-black text-white">
-                          Tell us your destination
-                        </p>
-                      </div>
-
-                      <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#FFC400] text-slate-950">
-                        <Navigation size={19} fill="currentColor" />
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              <div className="absolute -bottom-5 -left-3 hidden rounded-2xl border border-slate-200 bg-white p-4 shadow-2xl sm:block">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                    <Star size={20} fill="currentColor" />
-                  </div>
-
-                  <div>
-                    <p className="text-xs font-black text-slate-950">
-                      Trusted Cab Service
-                    </p>
-
-                    <p className="mt-0.5 text-[10px] font-semibold text-slate-500">
-                      Chhattisgarh & nearby destinations
-                    </p>
-                  </div>
-                </div>
-              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* =====================================================
-          QUICK INTENT
-      ===================================================== */}
-
-      <section className="border-b border-slate-200 bg-white">
-        <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3 scrollbar-hide sm:px-6 lg:px-8">
-          {[
-            "One Way Taxi",
-            "Outstation Cab",
-            "Round Trip Taxi",
-            "Airport Transfer",
-            "Railway Transfer",
-            "Corporate Cab",
-            "Industrial Travel",
-            "Family Travel",
-            "Long Distance Taxi",
-          ].map((item) => (
-            <a
-              key={item}
-              href={heroWhatsApp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-4 py-2 text-[10px] font-black text-slate-700 transition hover:border-[#FFC400] hover:bg-amber-50"
-            >
-              {item}
-            </a>
-          ))}
-        </div>
-      </section>
-
-      {/* =====================================================
-          MAJOR HUBS
-      ===================================================== */}
-
-      <section
-        className="bg-white py-14 sm:py-18"
-        id="major-hubs"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="max-w-3xl">
-            <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-              Jharsuguda Outstation Network
-            </span>
-
-            <h2 className="mt-3 text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
-              Jharsuguda to{" "}
-              <span className="text-[#063B8F]">
-                Major Chhattisgarh Hubs
-              </span>
-            </h2>
-
-            <p className="mt-4 text-sm font-medium leading-7 text-slate-600 sm:text-base">
-              Travel from Jharsuguda to the major commercial, industrial,
-              residential and transport hubs of Chhattisgarh with an
-              outstation cab. Our coverage extends beyond major cities to
-              important nearby towns, railway connections, industrial areas
-              and regional destinations.
-            </p>
-          </div>
-
-          <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
-            {MAJOR_HUBS.map((hub, index) => (
-              <article
-                key={hub.name}
-                className="group relative overflow-hidden rounded-[26px] border border-slate-200 bg-white p-5 shadow-[0_10px_35px_rgba(15,23,42,.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_50px_rgba(15,23,42,.11)]"
-              >
-                <div className="absolute right-0 top-0 h-28 w-28 rounded-full bg-[#FFC400]/10 blur-2xl transition group-hover:bg-[#FFC400]/20" />
+        {/* =====================================================
+            AIRPORT + RAILWAY TRANSFERS
+        ===================================================== */}
+        <section className="bg-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* JRG AIRPORT */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-amber-400/15 blur-3xl" />
 
                 <div className="relative">
-                  <div className="flex items-start justify-between">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#071A3A] text-[#FFC400]">
-                        <MapPin
-                          size={20}
-                          fill="currentColor"
-                        />
-                      </div>
-
-                      <div>
-                        <p className="text-[9px] font-black uppercase tracking-[0.15em] text-[#063B8F]">
-                          {String(index + 1).padStart(2, "0")} · Major Hub
-                        </p>
-
-                        <h3 className="mt-1 text-xl font-black text-slate-950">
-                          Jharsuguda → {hub.name}
-                        </h3>
-                      </div>
-                    </div>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-slate-950">
+                    <Plane size={22} />
                   </div>
 
-                  <p className="mt-4 text-[9px] font-black uppercase tracking-wider text-slate-400">
-                    {hub.region}
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">
+                    24/7 Airport Cab Service
                   </p>
 
-                  <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
-                    {hub.description}
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Veer Surendra Sai Airport (JRG) Pickup &amp; Drop
+                  </h2>
+
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    Flight-tracked arrivals &amp; on-time drops at Jharsuguda
+                    Airport (JRG) for Korba, BALCO, NTPC Jamnipali, Raigarh,
+                    Bilaspur, Sambalpur &amp; Rourkela with interstate permits.
                   </p>
 
-                  <div className="mt-5 border-t border-slate-100 pt-4">
-                    <p className="mb-3 text-[9px] font-black uppercase tracking-[0.16em] text-slate-400">
-                      Nearby Sub-Hubs
-                    </p>
-
-                    <div className="flex flex-wrap gap-2">
-                      {hub.subHubs.map((sub) => (
-                        <span
-                          key={sub}
-                          className="rounded-lg bg-slate-50 px-2.5 py-1.5 text-[10px] font-bold text-slate-600"
-                        >
-                          {sub}
-                        </span>
-                      ))}
-                    </div>
-                  </div>
-
-                  <a
-                    href={waLink(
-                      `Hello Khatu Rides, I need a cab from Jharsuguda to ${hub.name}. Please share available vehicles and fare.`
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#071A3A] text-xs font-black text-white transition hover:bg-[#063B8F]"
-                  >
-                    Enquire for {hub.name}
-                    <ArrowRight size={14} />
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          SUB HUB NETWORK
-      ===================================================== */}
-
-      <section className="bg-[#f5f7fb] py-14 sm:py-18">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-8 lg:grid-cols-[.8fr_1.2fr] lg:items-start">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-                Regional Coverage
-              </span>
-
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
-                Major Cities Ke Saath{" "}
-                <span className="text-[#063B8F]">
-                  Sub-Hubs & Regional Areas
-                </span>
-              </h2>
-
-              <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
-                Your final destination may be a smaller town, industrial
-                location, railway junction, township or regional area rather
-                than a major city. Share your exact destination with the
-                booking team for route and vehicle availability.
-              </p>
-
-              <div className="mt-6 rounded-2xl border border-[#FFC400]/40 bg-amber-50 p-5">
-                <p className="text-xs font-black text-slate-950">
-                  Destination not listed?
-                </p>
-
-                <p className="mt-1 text-xs font-medium leading-5 text-slate-600">
-                  Send your pickup location, destination, travel date and
-                  passenger count on WhatsApp.
-                </p>
-
-                <a
-                  href={heroWhatsApp}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-[10px] font-black text-white"
-                >
-                  <WhatsAppIcon size={16} />
-                  Ask on WhatsApp
-                </a>
-              </div>
-            </div>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {SECONDARY_HUBS.map((item) => (
-                <div
-                  key={item.name}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#071A3A] text-[#FFC400]">
-                      <Route size={16} />
-                    </div>
-
-                    <h3 className="text-sm font-black text-slate-950">
-                      {item.name}
-                    </h3>
-                  </div>
-
-                  <p className="mt-3 text-xs font-medium leading-5 text-slate-500">
-                    {item.places}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          AIRPORT + RAILWAY
-      ===================================================== */}
-
-      <section className="bg-[#071A3A] py-14 sm:py-18">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-5 lg:grid-cols-2">
-            {/* Airport */}
-
-            <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 sm:p-8">
-              <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-[#FFC400]/10 blur-3xl" />
-
-              <div className="relative">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFC400] text-slate-950">
-                  <Plane size={22} />
-                </div>
-
-                <p className="mt-6 text-[10px] font-black uppercase tracking-[0.2em] text-[#FFC400]">
-                  Airport Connectivity
-                </p>
-
-                <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
-                  Jharsuguda & Raipur Airport Transfers
-                </h2>
-
-                <p className="mt-4 text-sm font-medium leading-6 text-slate-300">
-                  Plan airport pickup and drop services around your flight
-                  schedule. Share the airport, pickup location and flight
-                  timing so the cab requirement can be planned in advance.
-                </p>
-
-                <div className="mt-5 grid grid-cols-2 gap-2">
-                  {[
-                    "Jharsuguda Airport",
-                    "Raipur Airport",
-                    "Airport Pickup",
-                    "Airport Drop",
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[10px] font-bold text-slate-200"
-                    >
-                      {item}
-                    </div>
-                  ))}
-                </div>
-
-                <a
-                  href={waLink(
-                    "Hello Khatu Rides, I need an airport cab from Jharsuguda. Please help me plan the pickup/drop."
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[#FFC400] px-5 text-xs font-black text-slate-950"
-                >
-                  Plan Airport Cab
-                  <ArrowRight size={14} />
-                </a>
-              </div>
-            </div>
-
-            {/* Railway */}
-
-            <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 sm:p-8">
-              <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-[#0b65d8]/20 blur-3xl" />
-
-              <div className="relative">
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#063B8F] text-white">
-                  <TrainFront size={22} />
-                </div>
-
-                <p className="mt-6 text-[10px] font-black uppercase tracking-[0.2em] text-[#66a7ff]">
-                  Railway Connectivity
-                </p>
-
-                <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
-                  Railway Station Pickup & Drop
-                </h2>
-
-                <p className="mt-4 text-sm font-medium leading-6 text-slate-300">
-                  Arrange station pickup and drop from Jharsuguda Railway
-                  Station or enquire about long-distance travel to major
-                  railway hubs across Chhattisgarh.
-                </p>
-
-                <div className="mt-5 grid grid-cols-2 gap-2">
-                  {[
-                    "Jharsuguda Railway",
-                    "Raigarh Railway",
-                    "Korba Railway",
-                    "Bilaspur Junction",
-                    "Champa Junction",
-                    "Raipur Railway",
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[10px] font-bold text-slate-200"
-                    >
-                      {item}
-                    </div>
-                  ))}
-                </div>
-
-                <a
-                  href={waLink(
-                    "Hello Khatu Rides, I need a railway station transfer from Jharsuguda. Please help me plan the cab."
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-black text-white"
-                >
-                  Book Station Transfer
-                  <ArrowRight size={14} />
-                </a>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          SERVICES
-      ===================================================== */}
-
-      <section
-        className="bg-white py-14 sm:py-18"
-        id="services"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="text-center">
-            <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-              Taxi Services
-            </span>
-
-            <h2 className="mt-3 text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
-              Complete Taxi Services{" "}
-              <span className="text-[#063B8F]">
-                from Jharsuguda
-              </span>
-            </h2>
-
-            <p className="mx-auto mt-4 max-w-2xl text-sm font-medium leading-7 text-slate-600">
-              From short intercity transfers to long-distance outstation
-              journeys, choose a cab service based on your destination,
-              passengers, luggage and travel requirements.
-            </p>
-          </div>
-
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-            {SERVICES.map((service) => {
-              const Icon = service.icon;
-
-              return (
-                <article
-                  key={service.title}
-                  className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-[0_8px_30px_rgba(15,23,42,.05)] transition hover:-translate-y-1 hover:shadow-xl"
-                >
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
-                    <Icon size={21} />
-                  </div>
-
-                  <h3 className="mt-5 text-lg font-black text-slate-950">
-                    {service.title}
-                  </h3>
-
-                  <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
-                    {service.description}
-                  </p>
-
-                  <a
-                    href={heroWhatsApp}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-[#063B8F]"
-                  >
-                    Enquire Now
-                    <ChevronRight size={13} />
-                  </a>
-                </article>
-              );
-            })}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          INDUSTRIAL / CORPORATE
-      ===================================================== */}
-
-      <section className="bg-[#f5f7fb] py-14 sm:py-18">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="overflow-hidden rounded-[32px] bg-[#061735]">
-            <div className="grid lg:grid-cols-[1fr_.85fr]">
-              <div className="p-7 sm:p-10 lg:p-12">
-                <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#FFC400]">
-                  Business & Industrial Travel
-                </span>
-
-                <h2 className="mt-3 max-w-2xl text-3xl font-black tracking-[-0.035em] text-white sm:text-4xl">
-                  Corporate & Industrial Cab Travel Across the
-                  Jharsuguda–Chhattisgarh Corridor
-                </h2>
-
-                <p className="mt-5 max-w-2xl text-sm font-medium leading-7 text-slate-300">
-                  Business and industrial travellers often require
-                  transportation between Jharsuguda, Raigarh, Korba,
-                  Bilaspur, Raipur and other industrial regions. Cab
-                  requirements can include plant visits, employee travel,
-                  contractor movement, vendor visits, client meetings and
-                  executive transportation.
-                </p>
-
-                <div className="mt-7 grid gap-3 sm:grid-cols-2">
-                  {[
-                    "Plant & industrial visits",
-                    "Employee transportation",
-                    "Vendor & contractor travel",
-                    "Client meetings",
-                    "Railway & airport transfers",
-                    "Multi-day business travel",
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.05] p-3 text-xs font-bold text-slate-200"
-                    >
-                      <CheckCircle2
-                        size={15}
-                        className="shrink-0 text-[#25D366]"
-                      />
-                      {item}
-                    </div>
-                  ))}
-                </div>
-
-                <a
-                  href={waLink(
-                    "Hello Khatu Rides, I need corporate or industrial cab service from Jharsuguda. Please discuss my travel requirement."
-                  )}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-7 inline-flex h-12 items-center gap-2 rounded-xl bg-[#FFC400] px-5 text-xs font-black text-slate-950"
-                >
-                  Discuss Corporate Travel
-                  <ArrowRight size={15} />
-                </a>
-              </div>
-
-              <div className="relative min-h-[280px] overflow-hidden bg-[#0a2754]">
-                <div className="absolute inset-0 opacity-20">
-                  <div className="absolute right-[-15%] top-[-15%] h-80 w-80 rounded-full border-[60px] border-[#FFC400]" />
-                  <div className="absolute bottom-[-25%] left-[-10%] h-80 w-80 rounded-full border-[45px] border-[#0b65d8]" />
-                </div>
-
-                <div className="relative flex h-full flex-col justify-center p-8">
-                  <div className="grid grid-cols-2 gap-3">
+                  <div className="mt-5 grid grid-cols-2 gap-2">
                     {[
-                      [Factory, "Industrial"],
-                      [Building2, "Corporate"],
-                      [Users, "Employee"],
-                      [Navigation, "Intercity"],
-                    ].map(([Icon, label]) => {
-                      const ItemIcon = Icon as typeof Factory;
-
-                      return (
-                        <div
-                          key={label as string}
-                          className="rounded-2xl border border-white/10 bg-white/[0.06] p-4"
-                        >
-                          <ItemIcon
-                            size={21}
-                            className="text-[#FFC400]"
-                          />
-
-                          <p className="mt-3 text-xs font-black text-white">
-                            {label as string}
-                          </p>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          LOCAL COVERAGE
-      ===================================================== */}
-
-      <section className="bg-white py-14 sm:py-18">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-                Local Pickup Coverage
-              </span>
-
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
-                Jharsuguda Local{" "}
-                <span className="text-[#063B8F]">
-                  Pickup Areas
-                </span>
-              </h2>
-
-              <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
-                Pickup service can be discussed for locations across
-                Jharsuguda and nearby areas. Share the exact locality,
-                landmark, railway station, airport or industrial location
-                when making your booking enquiry.
-              </p>
-
-              <div className="mt-6 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[#071A3A] text-[#FFC400]">
-                  <MapPin
-                    size={18}
-                    fill="currentColor"
-                  />
-                </div>
-
-                <div>
-                  <p className="text-xs font-black text-slate-950">
-                    Exact Pickup Location
-                  </p>
-
-                  <p className="mt-1 text-[10px] font-medium text-slate-500">
-                    Share your landmark or exact pickup point.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-              {LOCAL_AREAS.map((area) => (
-                <div
-                  key={area}
-                  className="flex min-h-[74px] items-center rounded-2xl border border-slate-200 bg-white p-4 shadow-sm"
-                >
-                  <div className="flex items-start gap-2">
-                    <MapPin
-                      size={15}
-                      className="mt-0.5 shrink-0 text-[#063B8F]"
-                    />
-
-                    <span className="text-xs font-bold leading-5 text-slate-700">
-                      {area}
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          FLEET
-      ===================================================== */}
-
-      <section
-        className="bg-[#f5f7fb] py-14 sm:py-18"
-        id="fleet"
-      >
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-                Comfortable Fleet
-              </span>
-
-              <h2 className="mt-3 text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
-                Choose the Right Cab for{" "}
-                <span className="text-[#063B8F]">
-                  Your Journey
-                </span>
-              </h2>
-            </div>
-
-            <a
-              href={heroWhatsApp}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-[#071A3A] px-5 text-xs font-black text-white"
-            >
-              Check Availability
-              <ArrowRight size={14} />
-            </a>
-          </div>
-
-          <div className="mt-9 grid gap-5 md:grid-cols-3">
-            {VEHICLES.map((vehicle) => (
-              <article
-                key={vehicle.name}
-                className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,.06)]"
-              >
-                <div className="relative h-[220px] overflow-hidden bg-slate-100">
-                  <img
-                    src={vehicle.image}
-                    alt={`${vehicle.name} cab from Jharsuguda`}
-                    className="h-full w-full object-cover transition duration-500 hover:scale-105"
-                  />
-
-                  <div className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-slate-950 shadow">
-                    {vehicle.type}
-                  </div>
-                </div>
-
-                <div className="p-5">
-                  <h3 className="text-xl font-black text-slate-950">
-                    {vehicle.name}
-                  </h3>
-
-                  <div className="mt-4 grid grid-cols-2 gap-2">
-                    {vehicle.details.map((detail) => (
+                      "JRG Airport → Korba / BALCO",
+                      "JRG Airport → Raigarh / JSPL",
+                      "JRG Airport → Bilaspur",
+                      "JRG Airport → Sambalpur",
+                    ].map((item) => (
                       <div
-                        key={detail}
-                        className="rounded-lg bg-slate-50 px-3 py-2 text-[10px] font-bold text-slate-600"
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
                       >
-                        {detail}
+                        {item}
                       </div>
                     ))}
                   </div>
 
-                  <a
-                    href={waLink(
-                      `Hello Khatu Rides, I need a ${vehicle.name} from Jharsuguda. Please share availability and fare.`
-                    )}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="mt-5 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-xs font-black text-white"
-                  >
-                    <WhatsAppIcon size={17} />
-                    Enquire This Car
-                  </a>
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        "Namaste Khatu Rides, mujhe Jharsuguda Airport (JRG) ke liye cab book karni hai. Please flight pickup/drop details share karein."
+                      )}
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-400 px-5 text-xs font-black text-slate-950 transition hover:bg-amber-300"
+                    >
+                      Book Airport Cab
+                      <ArrowRight size={14} />
+                    </TrackedWhatsAppButton>
+                    <Link
+                      href="/airport-taxi/jharsuguda-airport-to-korba"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/20"
+                    >
+                      Airport Routes
+                    </Link>
+                  </div>
                 </div>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+              </div>
 
-      {/* =====================================================
-          WHY CHOOSE US
-      ===================================================== */}
+              {/* RAILWAY STATION */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-sky-500/20 blur-3xl" />
 
-      <section className="bg-white py-14 sm:py-18">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mx-auto max-w-3xl text-center">
-            <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-              Why Khatu Rides
-            </span>
-
-            <h2 className="mt-3 text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
-              Built for Long-Distance{" "}
-              <span className="text-[#063B8F]">
-                Intercity Travel
-              </span>
-            </h2>
-
-            <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
-              A straightforward booking experience for passengers travelling
-              between Jharsuguda, Odisha and major destinations across
-              Chhattisgarh.
-            </p>
-          </div>
-
-          <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            {[
-              {
-                icon: ShieldCheck,
-                title: "Direct Booking",
-                text: "Connect directly through phone or WhatsApp for your cab requirement.",
-              },
-              {
-                icon: WalletCards,
-                title: "Fare Discussion",
-                text: "Discuss the destination, vehicle and trip requirement before booking.",
-              },
-              {
-                icon: Clock3,
-                title: "Planned Pickup",
-                text: "Useful for airport, railway and long-distance journeys requiring advance planning.",
-              },
-              {
-                icon: Zap,
-                title: "Wide Coverage",
-                text: "Major cities plus regional towns, industrial areas and sub-hubs.",
-              },
-            ].map((item) => {
-              const Icon = item.icon;
-
-              return (
-                <div
-                  key={item.title}
-                  className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-50 text-amber-600">
-                    <Icon size={20} />
+                <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500 text-white">
+                    <TrainFront size={22} />
                   </div>
 
-                  <h3 className="mt-5 text-base font-black text-slate-950">
-                    {item.title}
-                  </h3>
-
-                  <p className="mt-2 text-xs font-medium leading-5 text-slate-500">
-                    {item.text}
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-sky-300">
+                    24/7 Railway Station Transfer
                   </p>
+
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Jharsuguda Junction &amp; Inter-State Station Cabs
+                  </h2>
+
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    Doorstep pickup from Jharsuguda Junction, Brajarajnagar &amp;
+                    Belpahar stations for Vedanta Township, Raigarh, Korba,
+                    Champa, Bilaspur &amp; Sundargarh.
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    {[
+                      "Jharsuguda Junction Pickup",
+                      "Station → Vedanta / Belpahar",
+                      "Station → Raigarh / Kharsia",
+                      "Station → Korba / Champa",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
+                      >
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+
+                  <TrackedWhatsAppButton
+                    href={waLink(
+                      "Namaste Khatu Rides, mujhe Jharsuguda Railway Station se cab pickup chahiye. Please availability batayein."
+                    )}
+                    className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-black text-white transition hover:bg-emerald-600"
+                  >
+                    Book Station Transfer
+                    <ArrowRight size={14} />
+                  </TrackedWhatsAppButton>
                 </div>
-              );
-            })}
+              </div>
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* =====================================================
-          REVIEWS
-      ===================================================== */}
-
-      <section className="bg-[#f5f7fb] py-14 sm:py-18">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-            <div>
-              <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-                Customer Experience
+        {/* =====================================================
+            COMPLETE CAB SERVICES FROM JHARSUGUDA
+        ===================================================== */}
+        <section className="bg-white py-14 sm:py-18" id="services">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Complete Mobility Solutions
               </span>
 
-              <h2 className="mt-2 text-3xl font-black text-slate-950">
-                Real Travellers. Real Journeys.
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Taxi &amp; Car Rental Services{" "}
+                <span className="text-orange-600">in Jharsuguda</span>
+              </h2>
+
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-7 text-slate-600">
+                Select the service tailored to your itinerary, passenger count,
+                and corporate or family requirements.
+              </p>
+            </div>
+
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+              {SERVICES.map((service) => {
+                const Icon = service.icon;
+
+                return (
+                  <article
+                    key={service.title}
+                    className="group rounded-[24px] border border-slate-200 bg-slate-50/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:bg-white hover:shadow-xl"
+                  >
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 transition-colors group-hover:bg-orange-500 group-hover:text-white">
+                      <Icon size={21} />
+                    </div>
+
+                    <h3 className="mt-5 text-lg font-black text-slate-950">
+                      {service.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
+                      {service.description}
+                    </p>
+
+                    <Link
+                      href={service.href}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-orange-600 hover:text-orange-700"
+                    >
+                      Explore Service
+                      <ChevronRight size={14} />
+                    </Link>
+                  </article>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            LOCAL JHARSUGUDA PICKUP AREAS (16 COLONIES & HUBS)
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Doorstep Pickup Network
+                </span>
+
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Jharsuguda Local{" "}
+                  <span className="text-orange-600">
+                    Pickup Areas &amp; Industrial Belts
+                  </span>
+                </h2>
+
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  We cover every town colony, airport terminal, railway station,
+                  and industrial township across Jharsuguda 24/7.
+                </p>
+
+                <div className="mt-6 flex items-center gap-3 rounded-2xl border border-orange-200 bg-white p-4 shadow-xs">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                    <MapPin size={18} fill="currentColor" />
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-black text-slate-950">
+                      Zero Pickup Delay
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                      Share your Google Maps pin or plant gate for quick
+                      dispatch.
+                    </p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {LOCAL_AREAS.map((area) => (
+                  <div
+                    key={area}
+                    className="flex min-h-[62px] items-center rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-2xs transition hover:border-orange-300"
+                  >
+                    <div className="flex items-start gap-2">
+                      <MapPin
+                        size={14}
+                        className="mt-0.5 shrink-0 text-orange-500"
+                      />
+                      <span className="text-xs font-bold leading-5 text-slate-800">
+                        {area}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            COMFORTABLE AC FLEET
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-white py-14 sm:py-18"
+          id="fleet"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Sanitized &amp; Verified Fleet
+                </span>
+
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Choose Your{" "}
+                  <span className="text-orange-600">Jharsuguda Cab</span>
+                </h2>
+              </div>
+
+              <TrackedWhatsAppButton
+                href={heroWhatsApp}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-xs font-black text-white transition hover:bg-slate-800"
+              >
+                Check Live Car Availability
+                <ArrowRight size={14} />
+              </TrackedWhatsAppButton>
+            </div>
+
+            <div className="mt-9 grid gap-5 md:grid-cols-3">
+              {VEHICLES.map((vehicle) => (
+                <article
+                  key={vehicle.name}
+                  className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <div className="relative h-[210px] overflow-hidden bg-slate-100">
+                    <img
+                      src={vehicle.image}
+                      alt={`${vehicle.name} taxi service in Jharsuguda`}
+                      className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                      loading="lazy"
+                    />
+
+                    <div className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-950 shadow">
+                      {vehicle.type}
+                    </div>
+                  </div>
+
+                  <div className="p-5">
+                    <h3 className="text-xl font-black text-slate-950">
+                      {vehicle.name}
+                    </h3>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      {vehicle.details.map((detail) => (
+                        <div
+                          key={detail}
+                          className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700"
+                        >
+                          {detail}
+                        </div>
+                      ))}
+                    </div>
+
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        `Namaste Khatu Rides Travels, mujhe Jharsuguda se ${vehicle.name} book karni hai. Please availability aur fare share karein.`
+                      )}
+                      className="mt-5 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-xs font-black text-white transition hover:bg-emerald-600"
+                    >
+                      <WhatsAppIcon size={17} />
+                      Book{" "}
+                      {vehicle.name
+                        .replace("Maruti Suzuki ", "")
+                        .replace("Toyota ", "")}
+                    </TrackedWhatsAppButton>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            WHY CHOOSE KHATU RIDES
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Trusted Across Odisha &amp; CG
+              </span>
+
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Why Travellers Choose{" "}
+                <span className="text-orange-600">
+                  Khatu Rides in Jharsuguda
+                </span>
               </h2>
             </div>
 
-            <div className="flex items-center gap-2">
-              <div className="flex text-[#FFC400]">
-                <Star size={17} fill="currentColor" />
-                <Star size={17} fill="currentColor" />
-                <Star size={17} fill="currentColor" />
-                <Star size={17} fill="currentColor" />
-                <Star size={17} fill="currentColor" />
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  icon: ShieldCheck,
+                  title: "Interstate Permit Cabs",
+                  text: "Commercial Odisha–Chhattisgarh permit vehicles with verified highway drivers.",
+                },
+                {
+                  icon: WalletCards,
+                  title: "Zero Return Fare",
+                  text: "Pay strictly for one-way airport drops to Korba, BALCO, Raigarh, Bilaspur & Raipur.",
+                },
+                {
+                  icon: Clock3,
+                  title: "24/7 Flight & Train Sync",
+                  text: "Flight-tracked pickups at Veer Surendra Sai Airport (JRG) & Jharsuguda Junction.",
+                },
+                {
+                  icon: Zap,
+                  title: "GST Corporate Billing",
+                  text: "Proper GST invoices for Vedanta, MCL, OPGC, JSPL & corporate accounts.",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-2xs"
+                  >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                      <Icon size={20} />
+                    </div>
+
+                    <h3 className="mt-4 text-base font-black text-slate-950">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-2 text-xs font-medium leading-5 text-slate-600">
+                      {item.text}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            GOOGLE REVIEWS
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-white py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  4.9★ Rated Cab Service
+                </span>
+                <h2 className="mt-2 text-3xl font-black text-slate-950">
+                  What Our Jharsuguda &amp; Chhattisgarh Passengers Say
+                </h2>
               </div>
 
-              <span className="text-xs font-black text-slate-700">
-                Google Reviews
+              <div className="flex items-center gap-1.5">
+                <div className="flex text-amber-400">
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                </div>
+                <span className="text-xs font-black text-slate-700">
+                  4.9 / 5 Google Reviews
+                </span>
+              </div>
+            </div>
+
+            <ReviewsCarousel />
+          </div>
+        </section>
+
+        {/* =====================================================
+            HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18"
+          id="faq"
+        >
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
+            <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Answers for Travellers
               </span>
+
+              <h2 className="mt-2.5 text-3xl font-black text-slate-950 sm:text-4xl">
+                Jharsuguda Airport &amp; Outstation Taxi FAQs
+              </h2>
+
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-600">
+                Everything you need to know about booking one-way cabs from
+                Jharsuguda Airport (JRG) and Station to Korba, Raigarh,
+                Bilaspur, and Raipur.
+              </p>
+            </div>
+
+            <div className="mt-8 space-y-3">
+              {FAQS.map((faq, idx) => (
+                <details
+                  key={faq.q}
+                  open={idx === 0}
+                  className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-2xs transition open:border-orange-300 open:shadow-md"
+                >
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-slate-950 sm:text-base [&::-webkit-details-marker]:hidden">
+                    <span>{faq.q}</span>
+                    <ChevronRight
+                      size={18}
+                      className="shrink-0 text-orange-600 transition-transform duration-200 group-open:rotate-90"
+                    />
+                  </summary>
+
+                  <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-medium leading-6 text-slate-600 sm:text-sm">
+                    {faq.a}
+                  </p>
+                </details>
+              ))}
             </div>
           </div>
+        </section>
 
-          <ReviewsCarousel />
-        </div>
-      </section>
+        {/* =====================================================
+            FINAL CTA BANNER
+        ===================================================== */}
+        <section className="bg-gradient-to-r from-[#061735] via-[#0a2554] to-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="overflow-hidden rounded-[32px] border border-white/15 bg-white/[0.06] p-7 text-center backdrop-blur sm:p-10">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400 text-slate-950 shadow-lg">
+                <Car size={26} />
+              </div>
 
-      {/* =====================================================
-          DEEP SEO CONTENT
-      ===================================================== */}
+              <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                Book Your Jharsuguda Taxi in Under 2 Minutes
+              </h2>
 
-      <section className="bg-white py-16 sm:py-20">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div>
-            <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-              Jharsuguda Taxi Guide
-            </span>
-
-            <h2 className="mt-4 text-3xl font-black tracking-[-0.035em] text-slate-950 sm:text-4xl">
-              Jharsuguda Taxi Service for Chhattisgarh Travel
-            </h2>
-
-            <p className="mt-5 text-sm font-medium leading-7 text-slate-600">
-              Jharsuguda is an important transportation and industrial centre
-              in western Odisha, with travel requirements toward neighbouring
-              regions of Chhattisgarh. Passengers may need long-distance
-              transportation for business travel, industrial visits, family
-              functions, railway connections, airport transfers, medical
-              appointments and personal work.
-            </p>
-
-            <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
-              Khatu Rides Travels provides cab booking assistance from
-              Jharsuguda toward major Chhattisgarh hubs including Raigarh,
-              Korba, Bilaspur, Raipur, Durg-Bhilai, Ambikapur and Jagdalpur.
-              Depending on the final destination, passengers can also enquire
-              about nearby towns, industrial locations, railway stations,
-              townships and regional sub-hubs.
-            </p>
-
-            <h3 className="mt-10 text-2xl font-black text-slate-950">
-              Jharsuguda to Raigarh Taxi
-            </h3>
-
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-              A Jharsuguda to Raigarh taxi can be useful for industrial travel,
-              business meetings, railway transfers, family journeys and onward
-              travel across northern Chhattisgarh. Travellers continuing beyond
-              Raigarh can also enquire about destinations such as Kharsia,
-              Gharghoda, Tamnar, Dharamjaigarh and Sarangarh.
-            </p>
-
-            <h3 className="mt-10 text-2xl font-black text-slate-950">
-              Jharsuguda to Korba Taxi
-            </h3>
-
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-              Jharsuguda to Korba is an important long-distance travel corridor
-              connecting western Odisha with the industrial and power region
-              of Chhattisgarh. Cab enquiries can also be made for nearby
-              destinations including Katghora, Dipka, Gevra, Kusmunda, Balco,
-              Darri and Jamnipali.
-            </p>
-
-            <h3 className="mt-10 text-2xl font-black text-slate-950">
-              Jharsuguda to Bilaspur Taxi
-            </h3>
-
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-              Bilaspur is an important transport and commercial hub of central
-              Chhattisgarh. A Jharsuguda to Bilaspur cab can be used for
-              business travel, railway journeys, medical visits, family
-              travel and personal requirements. Nearby destinations such as
-              Champa, Janjgir, Sakti, Mungeli, Ratanpur and Pendra Road can
-              also be discussed with the booking team.
-            </p>
-
-            <h3 className="mt-10 text-2xl font-black text-slate-950">
-              Jharsuguda to Raipur Taxi & Airport Transfer
-            </h3>
-
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-              Raipur is the capital of Chhattisgarh and an important commercial
-              and transportation hub. A Jharsuguda to Raipur taxi can be useful
-              for business meetings, airport transfers, railway journeys,
-              government work, shopping, family travel and onward
-              transportation across central Chhattisgarh.
-            </p>
-
-            <h3 className="mt-10 text-2xl font-black text-slate-950">
-              Jharsuguda to Durg & Bhilai Taxi
-            </h3>
-
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-              Durg and Bhilai are important industrial and residential centres
-              of Chhattisgarh. Long-distance cab services from Jharsuguda can
-              be useful for industrial visits, business meetings, railway
-              transfers, family functions, employee travel and personal
-              journeys.
-            </p>
-
-            <h3 className="mt-10 text-2xl font-black text-slate-950">
-              Jharsuguda to Ambikapur Taxi
-            </h3>
-
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-              Ambikapur is a major hub for the Surguja region of northern
-              Chhattisgarh. Travellers can enquire about long-distance cab
-              service from Jharsuguda to Ambikapur and nearby destinations such
-              as Surajpur, Bishrampur, Lakhanpur, Sitapur, Baikunthpur and
-              Manendragarh.
-            </p>
-
-            <h3 className="mt-10 text-2xl font-black text-slate-950">
-              Jharsuguda to Jagdalpur Taxi
-            </h3>
-
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-              Jagdalpur is the primary gateway to the Bastar region. A
-              Jharsuguda to Jagdalpur taxi can be useful for long-distance
-              tourism, business travel and family journeys. Travellers can
-              also enquire about onward destinations including Kanker,
-              Kondagaon, Dantewada, Kirandul, Bacheli and other Bastar areas.
-            </p>
-
-            <h3 className="mt-10 text-2xl font-black text-slate-950">
-              Jharsuguda Taxi for Industrial & Corporate Travel
-            </h3>
-
-            <p className="mt-3 text-sm font-medium leading-7 text-slate-600">
-              The Jharsuguda–Raigarh–Korba corridor includes important
-              industrial and business destinations. Companies, employees,
-              contractors, vendors and visiting professionals may require
-              point-to-point transportation between plants, offices, railway
-              stations, airports, hotels and residential locations. Cab
-              requirements can be discussed according to the number of
-              passengers, luggage and travel duration.
-            </p>
-
-            <div className="mt-10 rounded-[24px] border border-[#FFC400]/40 bg-amber-50 p-6">
-              <h3 className="text-lg font-black text-slate-950">
-                Need a Destination Not Listed Here?
-              </h3>
-
-              <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
-                Send your exact pickup location and destination for a town,
-                village, industrial site, railway station, airport, hotel or
-                other regional location.
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-300">
+                Korba, BALCO, Raigarh, Bilaspur, Raipur, Ambikapur, Sambalpur,
+                or Veer Surendra Sai Airport (JRG) — call or WhatsApp our 24/7
+                dispatch desk now.
               </p>
 
-              <a
-                href={heroWhatsApp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-5 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-5 py-3 text-xs font-black text-white"
-              >
-                <WhatsAppIcon size={17} />
-                Send Your Route
-              </a>
+              <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+                <TrackedCallButton
+                  href={`tel:+91${JHARSUGUDA_DESK_PHONE}`}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-orange-500 px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-orange-600"
+                >
+                  <Phone size={18} fill="currentColor" />
+                  Call {JHARSUGUDA_DESK_DISPLAY}
+                </TrackedCallButton>
+
+                <TrackedWhatsAppButton
+                  href={heroWhatsApp}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-emerald-600"
+                >
+                  <WhatsAppIcon size={20} />
+                  WhatsApp Booking
+                </TrackedWhatsAppButton>
+              </div>
             </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      {/* =====================================================
-          FAQ
-      ===================================================== */}
+        {/* =====================================================
+            FOOTER
+        ===================================================== */}
+        <Footer />
 
-      <section
-        className="bg-[#f5f7fb] py-14 sm:py-18"
-        id="faq"
-      >
-        <div className="mx-auto max-w-4xl px-4 sm:px-6">
-          <div className="text-center">
-            <span className="text-[10px] font-black uppercase tracking-[0.22em] text-[#063B8F]">
-              Booking Questions
-            </span>
-
-            <h2 className="mt-3 text-3xl font-black text-slate-950 sm:text-4xl">
-              Jharsuguda Taxi FAQs
-            </h2>
-          </div>
-
-          <div className="mt-8 space-y-3">
-            {FAQS.map((faq) => (
-              <details
-                key={faq.q}
-                className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
-              >
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-slate-950">
-                  {faq.q}
-
-                  <ChevronRight
-                    size={17}
-                    className="shrink-0 transition group-open:rotate-90"
-                  />
-                </summary>
-
-                <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-medium leading-6 text-slate-600">
-                  {faq.a}
-                </p>
-              </details>
-            ))}
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          FINAL CTA
-      ===================================================== */}
-
-      <section className="bg-[#061735] py-14 sm:py-18">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6">
-          <div className="overflow-hidden rounded-[32px] border border-white/10 bg-white/[0.06] p-7 text-center backdrop-blur sm:p-10">
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#FFC400] text-slate-950">
-              <Car size={25} />
-            </div>
-
-            <h2 className="mt-6 text-3xl font-black tracking-[-0.035em] text-white sm:text-4xl">
-              Where Do You Want to Travel from Jharsuguda?
-            </h2>
-
-            <p className="mx-auto mt-4 max-w-2xl text-sm font-medium leading-6 text-slate-300">
-              Raigarh, Korba, Bilaspur, Raipur, Durg-Bhilai, Ambikapur,
-              Jagdalpur or a smaller regional destination — share your route
-              and get assistance with your cab requirement.
-            </p>
-
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-              <a
-                href={`tel:+91${PHONE}`}
-                className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#FF1726] px-7 text-sm font-black text-white shadow-[0_15px_35px_rgba(255,23,38,.25)]"
-              >
-                <Phone size={19} fill="currentColor" />
-                Call {PHONE_DISPLAY}
-              </a>
-
-              <a
-                href={heroWhatsApp}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex h-14 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-7 text-sm font-black text-white shadow-[0_15px_35px_rgba(37,211,102,.22)]"
-              >
-                <WhatsAppIcon size={20} />
-                WhatsApp Booking
-              </a>
-            </div>
-
-            <div className="mt-6 flex flex-wrap justify-center gap-x-5 gap-y-2 text-[10px] font-bold text-slate-400">
-              <span>✓ One Way Taxi</span>
-              <span>✓ Round Trip</span>
-              <span>✓ Airport Cab</span>
-              <span>✓ Railway Transfer</span>
-              <span>✓ Outstation Travel</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* =====================================================
-          FOOTER
-      ===================================================== */}
-
-      <Footer />
-
-      {/* =====================================================
-          MOBILE FLOATING CALL / WHATSAPP
-      ===================================================== */}
-
-      <FloatingActions />
-    </main>
+        {/* =====================================================
+            MOBILE EXPANDABLE FLOATING CALL + WHATSAPP BUTTON
+        ===================================================== */}
+        <ExpandableFloatingActions />
+      </main>
+    </>
   );
 }

@@ -1,239 +1,439 @@
+// app/sitemap.ts
+
 import type { MetadataRoute } from "next";
 
 const siteUrl = "https://khaturidescg.in";
 
 // ==========================================
-// 1. MASTER DATA LISTS
+// 1. MASTER DATA LISTS (SYNCED WITH PAGE ROUTES)
 // ==========================================
+
+// Top 8 Core Revenue & Lead Generation Hubs
+const CORE_GROWTH_HUBS = [
+  "Raipur",
+  "Korba",
+  "Bilaspur",
+  "Ambikapur",
+  "Raigarh",
+  "Jharsuguda",
+  "Jagdalpur",
+  "Sambalpur",
+];
+
+// Full Network Hubs (Synced with app/cab-service, app/airport-taxi & app/taxi-service-in-[city])
 const HUBS = [
-  "Korba", "Champa", "Kharsia", "Raigarh", "Katghora", "Dipka", 
-  "Ambikapur", "Bilaspur", "Raipur", "Durg", "Bhilai", "Rajnandgaon", 
-  "Jagdalpur", "Sambalpur", "Dhamtari", "Jharsuguda", "Ranchi", 
-  "Patna", "Aourangabad", "Prayagraj", "Varanasi", "Ujjain"
+  ...CORE_GROWTH_HUBS,
+  "Naya Raipur",
+  "Durg",
+  "Bhilai",
+  "Rajnandgaon",
+  "Champa",
+  "Kharsia",
+  "Katghora",
+  "Dipka",
+  "Gevra",
+  "Kusmunda",
+  "Balco",
+  "Jamnipali",
+  "Uslapur",
+  "Janjgir",
+  "Sakti",
+  "Dhamtari",
+  "Mahasamund",
+  "Kawardha",
+  "Kanker",
+  "Kondagaon",
+  "Dantewada",
+  "Surajpur",
+  "Bishrampur",
+  "Ramanujganj",
+  "Ranchi",
+  "Garhwa",
+  "Daltonganj",
+  "Patna",
+  "Gaya",
+  "Sasaram",
+  "Aurangabad",
+  "Varanasi",
+  "Renukoot",
+  "Prayagraj",
+  "Ayodhya",
+  "Nagpur",
+  "Jabalpur",
+  "Ujjain",
+  "Rourkela",
 ];
 
-const AIRPORTS = ["raipur-airport", "bilaspur-airport", "jharsuguda-airport"];
-
-const TOURIST_ORIGINS = ["raipur", "bilaspur", "durg", "bhilai", "korba", "raigarh", "ambikapur", "jagdalpur"];
-const TOURIST_DESTS = ["mainpat", "chitrakote", "dongargarh", "bhoramdeo", "amarkantak", "sirpur", "ratanpur", "bastar", "deoghar"];
-
-const OUTSTATION_ORIGINS = ["raipur", "bilaspur", "durg", "bhilai", "korba", "raigarh", "ambikapur", "jagdalpur"];
-const OUTSTATION_DESTS = ["nagpur", "jabalpur", "ranchi", "jharsuguda", "sambalpur", "varanasi", "prayagraj", "gondia", "patna", "bhubaneswar", "rourkela"];
-
-const PREMIUM_HUBS = [
-  "raipur", "bilaspur", "durg", "bhilai", "korba", "raigarh", 
-  "ambikapur", "jagdalpur", "champa", "kharsia", "katghora"
+// 5 Synced Regional & Interstate Airports
+const AIRPORTS = [
+  "raipur-airport",
+  "bilaspur-airport",
+  "jharsuguda-airport",
+  "ambikapur-airport",
+  "ranchi-airport",
 ];
 
+// Tourist & Pilgrimage Origins + Destinations
+const TOURIST_ORIGINS = [
+  "raipur",
+  "korba",
+  "bilaspur",
+  "ambikapur",
+  "raigarh",
+  "jharsuguda",
+  "jagdalpur",
+  "sambalpur",
+  "durg",
+  "bhilai",
+];
+
+const TOURIST_DESTS = [
+  "mainpat",
+  "chitrakote",
+  "tirathgarh",
+  "dongargarh",
+  "bhoramdeo",
+  "amarkantak",
+  "sirpur",
+  "ratanpur",
+  "bastar",
+  "deoghar",
+  "ujjain",
+  "ayodhya",
+  "varanasi",
+];
+
+// Outstation Origins + Interstate Destinations
+const OUTSTATION_ORIGINS = [
+  "raipur",
+  "korba",
+  "bilaspur",
+  "ambikapur",
+  "raigarh",
+  "jharsuguda",
+  "jagdalpur",
+  "sambalpur",
+  "durg",
+  "bhilai",
+];
+
+const OUTSTATION_DESTS = [
+  "nagpur",
+  "gondia",
+  "jabalpur",
+  "ujjain",
+  "ranchi",
+  "garhwa",
+  "daltonganj",
+  "jharsuguda",
+  "sambalpur",
+  "rourkela",
+  "bhubaneswar",
+  "varanasi",
+  "renukoot",
+  "prayagraj",
+  "ayodhya",
+  "patna",
+  "gaya",
+  "sasaram",
+];
+
+// Synced 28 Local Rental, Corporate & Wedding Hubs
+const SERVICE_CITY_SLUGS = [
+  "korba",
+  "raipur",
+  "naya-raipur",
+  "bilaspur",
+  "ambikapur",
+  "raigarh",
+  "jagdalpur",
+  "jharsuguda",
+  "sambalpur",
+  "durg",
+  "bhilai",
+  "rajnandgaon",
+  "champa",
+  "janjgir",
+  "kharsia",
+  "katghora",
+  "dipka",
+  "gevra",
+  "kusmunda",
+  "balco",
+  "uslapur",
+  "sakti",
+  "surajpur",
+  "bishrampur",
+  "garhwa",
+  "daltonganj",
+  "ranchi",
+  "varanasi",
+];
+
+// One-Way Core Cities (All 8 Core Hubs + Major Interstate Hubs)
 const ONE_WAY_CITIES = [
-  "raipur", "bilaspur", "durg", "bhilai", "korba", "nagpur", 
-  "jabalpur", "ranchi", "jharsuguda"
+  "raipur",
+  "korba",
+  "bilaspur",
+  "ambikapur",
+  "raigarh",
+  "jharsuguda",
+  "jagdalpur",
+  "sambalpur",
+  "naya-raipur",
+  "durg",
+  "bhilai",
+  "uslapur",
+  "balco",
+  "dipka",
+  "champa",
+  "ranchi",
+  "garhwa",
+  "varanasi",
+  "prayagraj",
+  "ayodhya",
+  "nagpur",
+  "jabalpur",
+  "patna",
 ];
 
-// Special Custom Tour Slugs (SEO Keywords)
+// Special High-Intent Tour Package Slugs
 const CUSTOM_TOUR_SLUGS = [
   "tour-package-chhattisgarh",
-  "raipur-to-ayodhya",
+  "chhattisgarh-darshan-package",
   "korba-to-mainpat-tour",
+  "ambikapur-to-mainpat-tour",
   "raipur-to-jagdalpur-bastar-tour",
   "bilaspur-to-amarkantak-tour",
-  "chhattisgarh-darshan-package"
+  "korba-to-amarkantak-tour",
+  "raipur-to-ayodhya",
+  "chhattisgarh-to-ujjain-mahakal-tour",
+  "chhattisgarh-to-varanasi-kashi-tour",
 ];
 
-const createRouteSlug = (from: string, to: string) => `${from.toLowerCase()}-to-${to.toLowerCase()}`;
+/* ==========================================
+   2. SLUG & PRIORITY HELPERS
+========================================== */
 
-const boostPriority = (priority: number) => Math.min(1, Number((priority + 0.1).toFixed(2)));
+const slugify = (str: string) =>
+  str
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+const createRouteSlug = (from: string, to: string) =>
+  `${slugify(from)}-to-${slugify(to)}`;
+
+const CORE_HUB_SLUGS = new Set(CORE_GROWTH_HUBS.map(slugify));
+
+const isCorePair = (a: string, b?: string) =>
+  CORE_HUB_SLUGS.has(slugify(a)) || (b ? CORE_HUB_SLUGS.has(slugify(b)) : false);
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const now = new Date();
+  const urlMap = new Map<string, MetadataRoute.Sitemap[number]>();
+
+  const addEntry = (
+    path: string,
+    priority: number,
+    changeFrequency: MetadataRoute.Sitemap[number]["changeFrequency"] = "weekly"
+  ) => {
+    const cleanPath = path === "/" ? "" : path.replace(/\/+$/, "");
+    const fullUrl = `${siteUrl}${cleanPath}`;
+    const existing = urlMap.get(fullUrl);
+    if (!existing || (existing.priority ?? 0) < priority) {
+      urlMap.set(fullUrl, {
+        url: fullUrl,
+        lastModified: now,
+        changeFrequency,
+        priority: Math.min(1, Number(priority.toFixed(2))),
+      });
+    }
+  };
 
   // ==========================================
-  // 2. GENERATE ALL DYNAMIC ROUTES
+  // 3. STATIC & CORE LANDING PAGES
   // ==========================================
+  addEntry("/", 1.0, "daily");
+  addEntry("/online-taxi-booking", 0.95, "weekly");
+  addEntry("/fare-calculator", 0.95, "weekly");
+  addEntry("/tour-packages", 0.95, "weekly");
+  addEntry("/reviews", 0.9, "weekly");
+  addEntry("/destinations", 0.9, "weekly");
+  addEntry("/routes", 0.9, "weekly");
+  addEntry("/blog", 0.9, "weekly");
+  addEntry("/about-us", 0.8, "monthly");
+  addEntry("/contact-us", 0.85, "monthly");
+  addEntry("/privacy-policy", 0.5, "yearly");
+  addEntry("/terms-and-conditions", 0.5, "yearly");
+  addEntry("/refund-policy", 0.5, "yearly");
+  addEntry("/payment-terms", 0.5, "yearly");
 
-  // A. Cab Service Routes
-  const dynamicCabRoutes: MetadataRoute.Sitemap = [];
+  // Core Hub One-Way Service Pages
+  for (const hub of CORE_GROWTH_HUBS) {
+    addEntry(`/services/one-way-taxi-${slugify(hub)}`, 0.95, "weekly");
+  }
+  addEntry("/services/one-way-taxi-durg-bhilai", 0.9, "weekly");
+  addEntry("/services/puri-to-raipur-cab-one-way-taxi", 0.85, "monthly");
+
+  // High-Impression Legacy /routes/ Pages (Synced with routeDatabase)
+  const verifiedLegacyRoutes = [
+    "korba-to-raipur-taxi",
+    "raipur-to-korba-taxi",
+    "korba-to-bilaspur-taxi",
+    "bilaspur-to-korba-taxi",
+    "raipur-to-bilaspur-taxi",
+    "bilaspur-to-raipur-taxi",
+    "bilaspur-to-raipur-airport-taxi",
+    "raipur-airport-to-bilaspur-taxi",
+    "raipur-airport-taxi",
+    "raipur-to-raigarh-taxi",
+    "raigarh-to-raipur-taxi",
+    "ambikapur-to-raipur-taxi",
+    "ambikapur-to-raigarh-taxi",
+    "ambikapur-to-raipur-airport-cab",
+    "jagdalpur-to-raipur-taxi",
+    "raipur-to-jagdalpur-taxi",
+    "bhilai-to-raipur-taxi",
+    "raipur-to-bhilai-taxi",
+    "durg-to-raipur-taxi",
+    "chakarbhata-airport-to-korba-taxi",
+    "korba-to-chakarbhata-airport-taxi",
+  ];
+  for (const slug of verifiedLegacyRoutes) {
+    addEntry(`/routes/${slug}`, 0.85, "weekly");
+  }
+
+  // Blog Articles
+  addEntry("/blog/raipur-to-korba-taxi-fare-guide", 0.85, "monthly");
+  addEntry("/blog/deoghar-sawan-yatra-taxi-service", 0.85, "monthly");
+
+  // ==========================================
+  // 4. CITY TAXI PAGES (/taxi-service-in-[city])
+  // ==========================================
+  for (const hub of HUBS) {
+    const s = slugify(hub);
+    addEntry(`/taxi-service-in-${s}`, isCorePair(s) ? 0.95 : 0.85, "weekly");
+  }
+
+  // ==========================================
+  // 5. CAB SERVICE ROUTES (/cab-service/[from]-to-[to])
+  // ==========================================
   for (let i = 0; i < HUBS.length; i++) {
     for (let j = 0; j < HUBS.length; j++) {
-      if (i !== j) {
-        dynamicCabRoutes.push({
-          url: `${siteUrl}/cab-service/${createRouteSlug(HUBS[i], HUBS[j])}`,
-          lastModified: now,
-          changeFrequency: "weekly",
-          priority: boostPriority(0.8),
-        });
+      if (i === j) continue;
+      const fromSlug = slugify(HUBS[i]);
+      const toSlug = slugify(HUBS[j]);
+      // Include all pairs involving our 8 Core Growth Hubs or major hubs
+      if (isCorePair(fromSlug, toSlug)) {
+        addEntry(
+          `/cab-service/${createRouteSlug(fromSlug, toSlug)}`,
+          CORE_HUB_SLUGS.has(fromSlug) && CORE_HUB_SLUGS.has(toSlug) ? 0.95 : 0.85,
+          "weekly"
+        );
       }
     }
   }
 
-  // B. City Taxi Pages
-  const dynamicCityRoutes: MetadataRoute.Sitemap = HUBS.map((hub) => ({
-    url: `${siteUrl}/taxi-service-in/${hub.toLowerCase()}`,
-    lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.85),
-  }));
-
-  // C. Airport Transfer Routes
-  const dynamicAirportRoutes: MetadataRoute.Sitemap = [];
+  // ==========================================
+  // 6. AIRPORT TAXI ROUTES (/airport-taxi/[route])
+  // ==========================================
   for (const hub of HUBS) {
+    const hubSlug = slugify(hub);
     for (const airport of AIRPORTS) {
-      dynamicAirportRoutes.push({
-        url: `${siteUrl}/airport-taxi/${createRouteSlug(hub, airport)}`,
-        lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.85),
-      });
-      dynamicAirportRoutes.push({
-        url: `${siteUrl}/airport-taxi/${createRouteSlug(airport, hub)}`,
-        lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.85),
-      });
+      const priority = isCorePair(hubSlug) ? 0.95 : 0.85;
+      addEntry(
+        `/airport-taxi/${createRouteSlug(hubSlug, airport)}`,
+        priority,
+        "weekly"
+      );
+      addEntry(
+        `/airport-taxi/${createRouteSlug(airport, hubSlug)}`,
+        priority,
+        "weekly"
+      );
     }
   }
 
-  // D. Tourist Routes (General Cabs)
-  const dynamicTouristRoutes: MetadataRoute.Sitemap = [];
-  for (const origin of TOURIST_ORIGINS) {
-    for (const dest of TOURIST_DESTS) {
-      if (origin !== dest) {
-        dynamicTouristRoutes.push({
-          url: `${siteUrl}/tourist-taxi/${createRouteSlug(origin, dest)}`,
-          lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.85),
-        });
-      }
-    }
-  }
-
-  // E. Outstation Routes
-  const dynamicOutstationRoutes: MetadataRoute.Sitemap = [];
-  for (const origin of OUTSTATION_ORIGINS) {
-    for (const dest of OUTSTATION_DESTS) {
-      if (origin !== dest) {
-        dynamicOutstationRoutes.push({
-          url: `${siteUrl}/outstation-cabs/${createRouteSlug(origin, dest)}`,
-          lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.85),
-        });
-      }
-    }
-  }
-
-  // F. Corporate B2B Pages
-  const dynamicCorporateRoutes: MetadataRoute.Sitemap = PREMIUM_HUBS.map((city) => ({
-    url: `${siteUrl}/corporate-taxi/${city}`,
-    lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9),
-  }));
-
-  // G. Local Car Rental
-  const dynamicRentalRoutes: MetadataRoute.Sitemap = PREMIUM_HUBS.map((city) => ({
-    url: `${siteUrl}/car-rental/${city}`,
-    lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.85),
-  }));
-
-  // H. Wedding Taxi
-  const dynamicWeddingRoutes: MetadataRoute.Sitemap = PREMIUM_HUBS.map((city) => ({
-    url: `${siteUrl}/wedding-taxi/${city}`,
-    lastModified: now, changeFrequency: "monthly", priority: boostPriority(0.8),
-  }));
-
-  // I. One-Way Taxi Routes
-  const dynamicOneWayRoutes: MetadataRoute.Sitemap = [];
+  // ==========================================
+  // 7. ONE-WAY TAXI HUBS & ROUTES (/one-way-taxi/[slug])
+  // ==========================================
   for (const city of ONE_WAY_CITIES) {
-    dynamicOneWayRoutes.push({
-      url: `${siteUrl}/one-way-taxi/${city}`,
-      lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9),
-    });
+    addEntry(
+      `/one-way-taxi/${city}`,
+      isCorePair(city) ? 0.95 : 0.9,
+      "weekly"
+    );
   }
   for (const origin of ONE_WAY_CITIES) {
     for (const dest of ONE_WAY_CITIES) {
-      if (origin !== dest) {
-        dynamicOneWayRoutes.push({
-          url: `${siteUrl}/one-way-taxi/${createRouteSlug(origin, dest)}`,
-          lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.85),
-        });
+      if (origin !== dest && isCorePair(origin, dest)) {
+        addEntry(
+          `/one-way-taxi/${createRouteSlug(origin, dest)}`,
+          CORE_HUB_SLUGS.has(origin) && CORE_HUB_SLUGS.has(dest) ? 0.95 : 0.85,
+          "weekly"
+        );
       }
     }
   }
 
-  // J. NEW: Tour Packages Routes (Combining Custom SEO Slugs & Dynamic Loops)
-  const dynamicTourPackageRoutes: MetadataRoute.Sitemap = [];
-  
-  // 1. Push Custom High-Value Slugs
-  for (const slug of CUSTOM_TOUR_SLUGS) {
-    dynamicTourPackageRoutes.push({
-      url: `${siteUrl}/tour-packages/${slug}`,
-      lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.95), // High priority
-    });
+  // ==========================================
+  // 8. CORPORATE, LOCAL CAR RENTAL & WEDDING PAGES
+  // ==========================================
+  for (const city of SERVICE_CITY_SLUGS) {
+    const priority = isCorePair(city) ? 0.95 : 0.85;
+    addEntry(`/corporate-taxi/${city}`, priority, "weekly");
+    addEntry(`/car-rental/${city}`, priority, "weekly");
+    addEntry(`/wedding-taxi/${city}`, isCorePair(city) ? 0.9 : 0.8, "monthly");
   }
 
-  // 2. Generate Tour Slugs mapping Origins to Tourist Destinations
+  // ==========================================
+  // 9. OUTSTATION INTERSTATE ROUTES (/outstation-cabs/[route])
+  // ==========================================
+  for (const origin of OUTSTATION_ORIGINS) {
+    for (const dest of OUTSTATION_DESTS) {
+      if (origin !== dest) {
+        const priority = isCorePair(origin, dest) ? 0.9 : 0.85;
+        addEntry(
+          `/outstation-cabs/${createRouteSlug(origin, dest)}`,
+          priority,
+          "weekly"
+        );
+        addEntry(
+          `/outstation-cabs/${createRouteSlug(dest, origin)}`,
+          priority,
+          "weekly"
+        );
+      }
+    }
+  }
+
+  // ==========================================
+  // 10. TOURIST TAXI & TOUR PACKAGES
+  // ==========================================
+  for (const slug of CUSTOM_TOUR_SLUGS) {
+    addEntry(`/tour-packages/${slug}`, 0.95, "weekly");
+  }
+
   for (const origin of TOURIST_ORIGINS) {
     for (const dest of TOURIST_DESTS) {
       if (origin !== dest) {
-        dynamicTourPackageRoutes.push({
-          url: `${siteUrl}/tour-packages/${createRouteSlug(origin, dest)}-tour-package`,
-          lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9),
-        });
+        const priority = isCorePair(origin) ? 0.9 : 0.85;
+        addEntry(
+          `/tourist-taxi/${createRouteSlug(origin, dest)}`,
+          priority,
+          "weekly"
+        );
+        addEntry(
+          `/tour-packages/${createRouteSlug(origin, dest)}-tour-package`,
+          priority,
+          "weekly"
+        );
       }
     }
   }
 
-  // ==========================================
-  // 3. EXISTING STATIC ROUTES
-  // ==========================================
- 
-  // ==========================================
-  // 3. EXISTING STATIC ROUTES
-  // ==========================================
-  const staticRoutes: MetadataRoute.Sitemap = [
-    { url: siteUrl, lastModified: now, changeFrequency: "weekly", priority: boostPriority(1) },
-    { url: `${siteUrl}/tour-packages`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.95) },
-    { url: `${siteUrl}/online-taxi-booking`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.95) },
-    { url: `${siteUrl}/about-us`, lastModified: now, changeFrequency: "monthly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/contact-us`, lastModified: now, changeFrequency: "monthly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/blog`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/privacy-policy`, lastModified: now, changeFrequency: "yearly", priority: boostPriority(0.5) },
-    { url: `${siteUrl}/terms-and-conditions`, lastModified: now, changeFrequency: "yearly", priority: boostPriority(0.5) },
-    { url: `${siteUrl}/refund-policy`, lastModified: now, changeFrequency: "yearly", priority: boostPriority(0.5) },
-    { url: `${siteUrl}/payment-terms`, lastModified: now, changeFrequency: "yearly", priority: boostPriority(0.5) },
-
-    // Service Pages
-    { url: `${siteUrl}/services/one-way-taxi-raipur`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/services/one-way-taxi-korba`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/services/one-way-taxi-bilaspur`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/services/one-way-taxi-raigarh`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/services/one-way-taxi-jharsuguda`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/services/one-way-taxi-ambikapur`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/services/one-way-taxi-jagdalpur`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/services/one-way-taxi-durg-bhilai`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.9) },
-    { url: `${siteUrl}/services/puri-to-raipur-cab-one-way-taxi`, lastModified: now, changeFrequency: "monthly", priority: boostPriority(0.8) },
-
-    // Old Routes
-    { url: `${siteUrl}/routes/raipur-to-korba-taxi`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/routes/chakarbhata-airport-to-korba-taxi`, lastModified: now, changeFrequency: "weekly", primary: boostPriority(0.8) } as MetadataRoute.Sitemap[number],
-    { url: `${siteUrl}/routes/korba-to-chakarbhata-airport-taxi`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/routes/bilaspur-to-raipur-airport-taxi`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/routes/raipur-airport-to-bilaspur-taxi`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/routes/korba-to-raipur-taxi`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/routes/raipur-to-bilaspur-taxi`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/routes/bilaspur-to-raipur-taxi`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/routes/raipur-to-raigarh-taxi`, lastModified: now, changeFrequency: "weekly", priority: boostPriority(0.8) },
-
-    // Blogs
-    { url: `${siteUrl}/blog/raipur-to-korba-taxi-fare-guide`, lastModified: now, changeFrequency: "monthly", priority: boostPriority(0.8) },
-    { url: `${siteUrl}/blog/deoghar-sawan-yatra-taxi-service`, lastModified: now, changeFrequency: "monthly", priority: boostPriority(0.8) },
-  ];
-
-
-  // ==========================================
-  // 4. COMBINE ALL ARRAYS INTO ONE RETURN
-  // ==========================================
-  return [
-    ...staticRoutes, 
-    ...dynamicCabRoutes, 
-    ...dynamicCityRoutes,
-    ...dynamicAirportRoutes,
-    ...dynamicTouristRoutes,
-    ...dynamicOutstationRoutes,
-    ...dynamicCorporateRoutes,
-    ...dynamicRentalRoutes,
-    ...dynamicWeddingRoutes,
-    ...dynamicOneWayRoutes,
-    ...dynamicTourPackageRoutes // NEW: Added Tour Package URLs here
-  ];
+  return Array.from(urlMap.values());
 }

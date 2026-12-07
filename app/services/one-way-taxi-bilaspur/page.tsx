@@ -1,61 +1,77 @@
+// app/cabs/bilaspur/page.tsx
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  Building2,
   Car,
   CheckCircle2,
   ChevronRight,
   Clock3,
+  Factory,
   MapPin,
-  Navigation,
   Phone,
   Plane,
+  Plus,
+  Route,
   ShieldCheck,
+  Sparkles,
   Star,
   TrainFront,
-  Users,
+  WalletCards,
+  Zap,
 } from "lucide-react";
 
+import Navbar from "@/components/landing/Navbar";
+import FareCalculator from "@/components/FareCalculator";
 import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
 
 /* =========================================================
-   BRAND / CONTACT
+   SITE & BILASPUR HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
 ========================================================= */
 
-const SITE_URL = "https://www.khaturidescg.in";
+const SITE_URL = "https://khaturidescg.in";
+const PAGE_URL = `${SITE_URL}/cabs/bilaspur`;
+const BUSINESS_NAME = "Khatu Rides Travels Co.";
 
-const PHONE = "9244137353";
-const PHONE_DISPLAY = "+91 92441 37353";
-const WHATSAPP = "919244137353";
+// Korba Head Office handles Bilaspur, Korba, Champa, Ambikapur & North CG
+const BILASPUR_DESK_PHONE = "9893694232";
+const BILASPUR_DESK_DISPLAY = "+91 98936 94232";
+const RAIPUR_PHONE = "9244137353";
+const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
+const WHATSAPP = "919893694232";
+const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
-const whatsappUrl = (message: string) =>
-  `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+function waLink(message: string) {
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+}
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, mujhe Bilaspur se taxi book karni hai. Please booking availability aur fare details share karein.";
+  "Namaste Khatu Rides Travels, mujhe Bilaspur se taxi book karni hai. Please availability aur one-way/round-trip fare details share karein.";
 
 /* =========================================================
    WHATSAPP ICON
 ========================================================= */
 
-function WhatsAppIcon({ size = 22 }: { size?: number }) {
+function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
     <svg
+      viewBox="0 0 32 32"
       width={size}
       height={size}
-      viewBox="0 0 32 32"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M16.03 3C8.86 3 3.05 8.8 3.05 15.96c0 2.28.6 4.5 1.73 6.47L3 29l6.77-1.74a12.9 12.9 0 0 0 6.26 1.61h.01c7.16 0 12.96-5.81 12.96-12.96C29 8.79 23.19 3 16.03 3Z"
+        d="M16 3.25C9.04 3.25 3.4 8.89 3.4 15.85c0 2.22.58 4.31 1.69 6.14L3.25 28.75l6.94-1.8a12.5 12.5 0 0 0 5.81 1.43h.01c6.95 0 12.59-5.64 12.59-12.6C28.6 8.89 22.96 3.25 16 3.25Z"
         fill="currentColor"
       />
       <path
-        d="M22.77 18.66c-.37-.18-2.2-1.08-2.54-1.2-.34-.13-.59-.18-.84.18-.25.37-.96 1.2-1.18 1.45-.22.25-.44.28-.81.1-.37-.19-1.56-.57-2.97-1.82-1.1-.98-1.84-2.2-2.06-2.57-.22-.37-.02-.57.16-.75.16-.16.37-.43.55-.65.18-.22.24-.37.37-.62.12-.25.06-.47-.03-.65-.1-.18-.84-2.02-1.15-2.76-.3-.73-.61-.63-.84-.64h-.72c-.25 0-.65.09-.99.47-.34.37-1.3 1.27-1.3 3.1 0 1.83 1.33 3.6 1.51 3.84.18.25 2.62 4 6.34 5.61.89.39 1.58.62 2.12.8.89.28 1.7.24 2.34.15.71-.11 2.2-.9 2.51-1.77.31-.87.31-1.61.22-1.77-.09-.15-.34-.25-.71-.43Z"
+        d="M11.05 9.85c.25-.28.53-.3.77-.3.2 0 .42 0 .61.01.2.01.46-.08.72.47.26.56.9 2.19.98 2.35.08.16.13.35.02.56-.1.2-.15.35-.3.54-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.07 1.3 2.37 1.45.3.15.48.13.66-.08.18-.2.76-.89.96-1.2.2-.31.4-.25.67-.15.28.1 1.75.83 2.05.98.3.15.5.23.57.36.08.13.08.77-.18 1.5-.25.72-1.47 1.38-2.03 1.46-.52.08-1.18.12-1.9-.12-.44-.15-1-.32-1.72-.64-3.03-1.3-5-4.33-5.15-4.53-.15-.2-1.23-1.64-1.23-3.13 0-1.48.77-2.2 1.05-2.5Z"
         fill="white"
       />
     </svg>
@@ -63,1183 +79,1202 @@ function WhatsAppIcon({ size = 22 }: { size?: number }) {
 }
 
 /* =========================================================
-   POPULAR BILASPUR ROUTES
-   Only verified project route URLs are used.
+   MAJOR CHHATTISGARH & INTERSTATE HUBS CONNECTED FROM BILASPUR
 ========================================================= */
 
-const ROUTES = [
+const MAJOR_HUBS = [
   {
-    from: "Bilaspur",
-    to: "Raipur",
-    slug: "bilaspur-to-raipur-taxi",
-    distance: "Approx. 125 KM",
-    type: "One Way Cab",
-    badge: "Most Booked",
+    name: "Raipur & Mana Airport",
+    slug: "raipur",
+    distance: "120 - 125 km • ~2.5 hrs",
+    highway: "via NH-130 (Simga)",
+    region: "Capital & Airport Corridor",
+    routeHref: "/cab-service/bilaspur-to-raipur",
     description:
-      "Comfortable one-way and round-trip cab service between Bilaspur and Raipur.",
+      "Most booked Bilaspur to Raipur & Swami Vivekananda Airport (Mana) one-way cab with zero return fare for flights, AIIMS visits, Mantralaya & business travel.",
+    subHubs: [
+      { label: "Raipur Airport", href: "/airport-taxi/bilaspur-to-raipur-airport" },
+      { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
+      { label: "Bhatapara", href: "/taxi-service-in-bhatapara" },
+      { label: "Tilda", href: "/taxi-service-in-tilda" },
+      { label: "Baloda Bazar", href: "/taxi-service-in-baloda-bazar" },
+    ],
   },
   {
-    from: "Bilaspur",
-    to: "Korba",
-    slug: "bilaspur-to-korba-taxi",
-    distance: "Approx. 90 KM",
-    type: "One Way Cab",
-    badge: "Very High Demand",
+    name: "Korba & Dipka Belt",
+    slug: "korba",
+    distance: "95 - 105 km • ~2 - 2.5 hrs",
+    highway: "via Pali–Katghora or Champa",
+    region: "Power & Coal Capital of CG",
+    routeHref: "/cab-service/bilaspur-to-korba",
     description:
-      "Direct Bilaspur to Korba taxi for business, family and regional travel.",
+      "Fast 24/7 Bilaspur Junction & Uslapur Station to Korba, BALCO Township, NTPC Jamnipali, Dipka, Gevra, Kusmunda & Katghora one-way cab service.",
+    subHubs: [
+      { label: "Dipka", href: "/taxi-service-in-dipka" },
+      { label: "Gevra", href: "/taxi-service-in-gevra" },
+      { label: "Kusmunda", href: "/taxi-service-in-kusmunda" },
+      { label: "Katghora", href: "/taxi-service-in-katghora" },
+      { label: "BALCO", href: "/taxi-service-in-balco" },
+      { label: "NTPC Jamnipali", href: "/taxi-service-in-jamnipali" },
+    ],
   },
   {
-    from: "Bilaspur",
-    to: "Raipur Airport",
-    slug: "bilaspur-to-raipur-airport-cab",
-    distance: "Airport Transfer",
-    type: "Airport Cab",
-    badge: "Airport",
+    name: "Ambikapur & Mainpat",
+    slug: "ambikapur",
+    distance: "225 km • ~4.5 hrs",
+    highway: "via NH-130 (Pali, Katghora & Udaipur)",
+    region: "Surguja & Hill Station Corridor",
+    routeHref: "/cab-service/bilaspur-to-ambikapur",
     description:
-      "Pre-book a cab from Bilaspur to Swami Vivekananda Airport, Raipur.",
+      "Comfortable Bilaspur to Ambikapur & Mainpat Hill Station cabs for weekend family tours, Darima Airport, Surajpur & Bishrampur transfers.",
+    subHubs: [
+      { label: "Mainpat Tour", href: "/tourist-taxi/bilaspur-to-mainpat" },
+      { label: "Surajpur", href: "/taxi-service-in-surajpur" },
+      { label: "Bishrampur", href: "/taxi-service-in-bishrampur" },
+      { label: "Lakhanpur", href: "/taxi-service-in-lakhanpur" },
+      { label: "Baikunthpur", href: "/taxi-service-in-baikunthpur" },
+    ],
+  },
+  {
+    name: "Amarkantak & Pendra",
+    slug: "amarkantak",
+    distance: "115 km • ~2.5 - 3 hrs",
+    highway: "via Ratanpur, Kota & Gaurela-Pendra",
+    region: "Narmada Udgam Pilgrimage",
+    routeHref: "/tour-packages/bilaspur-to-amarkantak-tour",
+    description:
+      "Same-day round-trip & one-way pilgrimage cabs from Bilaspur to Amarkantak, Pendra Road, Gaurela & Maa Mahamaya Temple Ratanpur.",
+    subHubs: [
+      { label: "Amarkantak Taxi", href: "/taxi-service-in-amarkantak" },
+      { label: "Pendra", href: "/taxi-service-in-pendra" },
+      { label: "Gaurela", href: "/taxi-service-in-gaurela" },
+      { label: "Ratanpur", href: "/taxi-service-in-ratanpur" },
+    ],
+  },
+  {
+    name: "Raigarh & Jharsuguda",
+    slug: "raigarh",
+    distance: "155 - 225 km • ~3.5 - 4.5 hrs",
+    highway: "via Akaltara, Champa & Kharsia",
+    region: "Eastern Industrial & Odisha Belt",
+    routeHref: "/cab-service/bilaspur-to-raigarh",
+    description:
+      "Direct Bilaspur to Raigarh & Veer Surendra Sai Airport (Jharsuguda) cab service covering Akaltara, Janjgir-Champa, Sakti, Kharsia & JSPL.",
+    subHubs: [
+      { label: "Champa", href: "/taxi-service-in-champa" },
+      { label: "Janjgir", href: "/taxi-service-in-janjgir" },
+      { label: "Akaltara", href: "/taxi-service-in-akaltara" },
+      { label: "Sakti", href: "/taxi-service-in-sakti" },
+      { label: "Kharsia", href: "/taxi-service-in-kharsia" },
+      { label: "Jharsuguda", href: "/taxi-service-in-jharsuguda" },
+    ],
+  },
+  {
+    name: "Durg & Bhilai",
+    slug: "bhilai",
+    distance: "155 km • ~3 hrs",
+    highway: "via NH-130 & Raipur Bypass",
+    region: "Twin-City Steel Corridor",
+    routeHref: "/cab-service/bilaspur-to-bhilai",
+    description:
+      "Punctual Bilaspur to Bhilai & Durg one-way and round-trip cabs for Bhilai Steel Plant (BSP), IIT Bhilai, Civic Centre & Durg Junction.",
+    subHubs: [
+      { label: "Bhilai Nagar", href: "/taxi-service-in-bhilai" },
+      { label: "Durg Junction", href: "/taxi-service-in-durg" },
+      { label: "Rajnandgaon", href: "/taxi-service-in-rajnandgaon" },
+      { label: "Dongargarh", href: "/taxi-service-in-dongargarh" },
+    ],
+  },
+  {
+    name: "Mungeli, Kawardha & Bhoramdeo",
+    slug: "mungeli",
+    distance: "55 - 125 km • ~1.2 - 2.5 hrs",
+    highway: "via Takhatpur & Mungeli Road",
+    region: "Western Bilaspur & Temple Circuit",
+    routeHref: "/cab-service/bilaspur-to-mungeli",
+    description:
+      "Local & weekend cabs from Bilaspur to Mungeli, Kawardha, Bhoramdeo Temple (Khajuraho of Chhattisgarh) & Bemetara.",
+    subHubs: [
+      { label: "Mungeli", href: "/taxi-service-in-mungeli" },
+      { label: "Kawardha", href: "/taxi-service-in-kawardha" },
+      { label: "Bhoramdeo", href: "/tourist-taxi/bilaspur-to-bhoramdeo" },
+      { label: "Bemetara", href: "/taxi-service-in-bemetara" },
+    ],
+  },
+  {
+    name: "Varanasi, Prayagraj & Ayodhya",
+    slug: "varanasi",
+    distance: "550 - 720 km • Overnight / Multi-Day",
+    highway: "via Ambikapur, Renukoot & Robertsganj",
+    region: "UP Pilgrimage & Interstate",
+    routeHref: "/outstation-cabs/bilaspur-to-varanasi",
+    description:
+      "All-India commercial permit AC sedans & SUVs from Bilaspur to Kashi Vishwanath (Varanasi), Prayagraj Sangam & Ayodhya Ram Mandir.",
+    subHubs: [
+      { label: "Varanasi", href: "/outstation-cabs/bilaspur-to-varanasi" },
+      { label: "Prayagraj", href: "/outstation-cabs/bilaspur-to-prayagraj" },
+      { label: "Ayodhya", href: "/outstation-cabs/bilaspur-to-ayodhya" },
+    ],
+  },
+  {
+    name: "Ranchi, Garhwa & Jabalpur",
+    slug: "ranchi",
+    distance: "375 - 460 km • ~8 - 9 hrs",
+    highway: "via Ambikapur / Amarkantak Corridors",
+    region: "Jharkhand & MP Interstate",
+    routeHref: "/outstation-cabs/bilaspur-to-ranchi",
+    description:
+      "Reliable interstate outstation cabs from Bilaspur to Garhwa, Birsa Munda Airport Ranchi, and Jabalpur (MP) with transparent toll & permit quotes.",
+    subHubs: [
+      { label: "Garhwa", href: "/outstation-cabs/bilaspur-to-garhwa" },
+      { label: "Ranchi", href: "/outstation-cabs/bilaspur-to-ranchi" },
+      { label: "Jabalpur", href: "/outstation-cabs/bilaspur-to-jabalpur" },
+    ],
   },
 ];
 
 /* =========================================================
-   QUICK SERVICE CARDS
+   BILASPUR SUB-HUB & LOCAL COVERAGE
+========================================================= */
+
+const SUB_HUBS = [
+  {
+    name: "Bilaspur & Uslapur Railway Hubs",
+    places:
+      "Bilaspur Junction (SECR HQ) • Uslapur Railway Station • Torwa • Tarbahar • Chakarbhata Airport • Sirgitti",
+  },
+  {
+    name: "High Court & Administrative Zone",
+    places:
+      "Chhattisgarh High Court (Bodri) • Collectorate • Nehru Chowk • Civil Lines • Jarhabhata • Ameri",
+  },
+  {
+    name: "Central Commercial & Markets",
+    places:
+      "Vyapar Vihar • Link Road • Telipara • Gol Bazar • Old Bus Stand • Hitech Bus Stand Tifra • Magarpara",
+  },
+  {
+    name: "Residential Colonies",
+    places:
+      "Sarkanda • Rajkishore Nagar • Mangla • Mopka • Sakri • Juna Bilaspur • Yadunandan Nagar • Koni",
+  },
+  {
+    name: "PSU & Industrial Belt",
+    places:
+      "SECL Headquarters Vasant Vihar • NTPC Sipat (Ujjwal Nagar) • Sirgitti Industrial Area • Silpahari • Beltara",
+  },
+  {
+    name: "Medical & University Hubs",
+    places:
+      "Apollo Hospital Seepat Road • CIMS Bilaspur • Guru Ghasidas Central University (Koni) • Atal Bihari Vajpayee University",
+  },
+];
+
+/* =========================================================
+   SERVICES (LINKED TO DEDICATED SERVICE PAGES)
 ========================================================= */
 
 const SERVICES = [
   {
-    icon: Car,
-    title: "One Way Taxi",
-    text: "Bilaspur se kisi bhi selected destination ke liye one-way cab booking.",
-  },
-  {
-    icon: Navigation,
-    title: "Round Trip Cab",
-    text: "Same-day ya multi-day return journey ke liye comfortable round-trip cab.",
+    icon: Route,
+    title: "One-Way Taxi Service",
+    href: "/one-way-taxi/bilaspur",
+    description:
+      "Pay strictly for one side from Bilaspur to Raipur, Korba, Dipka, Ambikapur, Raigarh & Bhilai with zero return fare.",
   },
   {
     icon: Plane,
-    title: "Airport Cab",
-    text: "Bilaspur se Raipur Airport ke liye advance airport transfer booking.",
+    title: "Raipur & Chakarbhata Airport Cab",
+    href: "/airport-taxi/bilaspur-to-raipur-airport",
+    description:
+      "24/7 punctual airport pickups & drops for Swami Vivekananda Airport (Raipur) & Bilasa Devi Kevat Airport (Chakarbhata).",
+  },
+  {
+    icon: Car,
+    title: "Local Hourly Car Rental",
+    href: "/car-rental/bilaspur",
+    description:
+      "Book 4hr/40km, 8hr/80km & 12hr/120km chauffeur-driven AC cabs in Bilaspur for High Court hearings, Apollo Hospital & shopping.",
   },
   {
     icon: TrainFront,
-    title: "Railway Transfer",
-    text: "Bilaspur Junction aur nearby railway connections ke liye pickup-drop assistance.",
+    title: "Bilaspur & Uslapur Station Cab",
+    href: "/taxi-service-in-bilaspur",
+    description:
+      "Instant train-arrival pickups from Bilaspur Junction & Uslapur Station to Korba, Dipka, Gevra, Champa, Mungeli & hotels.",
   },
   {
-    icon: Users,
-    title: "Family Travel",
-    text: "Family aur group travel ke liye spacious Ertiga aur Innova Crysta options.",
+    icon: Building2,
+    title: "Corporate, SECL & NTPC Fleet",
+    href: "/corporate-taxi/bilaspur",
+    description:
+      "100% GST-compliant invoicing and monthly car attachments for SECL HQ, NTPC Sipat, Sirgitti plants & High Court advocates.",
   },
   {
-    icon: Clock3,
-    title: "Flexible Booking",
-    text: "Early morning, late evening aur scheduled outstation journeys ke liye booking support.",
+    icon: Factory,
+    title: "Outstation & Pilgrimage Tours",
+    href: "/tour-packages",
+    description:
+      "Family & weekend tour cabs from Bilaspur to Amarkantak, Mainpat, Ratanpur, Bhoramdeo, Varanasi & Ayodhya.",
   },
 ];
 
 /* =========================================================
-   FLEET
+   TRAVEL INTENTS & LOCAL AREAS
 ========================================================= */
 
-const FLEET = [
+const TRAVEL_INTENTS = [
+  { label: "Bilaspur Taxi Service", href: "/taxi-service-in-bilaspur" },
+  { label: "Bilaspur One-Way Cab", href: "/one-way-taxi/bilaspur" },
+  { label: "Bilaspur to Raipur Taxi", href: "/cab-service/bilaspur-to-raipur" },
+  { label: "Bilaspur to Korba Cab", href: "/cab-service/bilaspur-to-korba" },
+  { label: "Bilaspur to Raipur Airport", href: "/airport-taxi/bilaspur-to-raipur-airport" },
+  { label: "Bilaspur to Dipka Cab", href: "/cab-service/bilaspur-to-dipka" },
+  { label: "Bilaspur to Ambikapur Taxi", href: "/cab-service/bilaspur-to-ambikapur" },
+  { label: "Bilaspur to Amarkantak Tour", href: "/tour-packages/bilaspur-to-amarkantak-tour" },
+  { label: "Uslapur Station Taxi", href: "/taxi-service-in-uslapur" },
+  { label: "Local Hourly Rental", href: "/car-rental/bilaspur" },
+  { label: "Corporate B2B Taxi", href: "/corporate-taxi/bilaspur" },
+];
+
+const LOCAL_AREAS = [
+  "Bilaspur Railway Junction",
+  "Uslapur Railway Station",
+  "Chakarbhata Airport",
+  "Chhattisgarh High Court (Bodri)",
+  "Vyapar Vihar",
+  "Nehru Chowk & Civil Lines",
+  "Sarkanda",
+  "Mangla",
+  "Torwa & Tarbahar",
+  "Rajkishore Nagar",
+  "Tifra Bus Stand",
+  "Telipara & Link Road",
+  "Mopka & Sakri",
+  "Juna Bilaspur",
+  "Koni & Central University",
+  "Apollo Hospital Seepat Road",
+  "SECL Headquarters",
+  "NTPC Sipat",
+];
+
+/* =========================================================
+   VEHICLES
+========================================================= */
+
+const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "Premium Sedan • AC",
+    type: "AC Sedan • Best Value",
     image: "/dezire.png",
-    capacity: "4 Passengers",
-    luggage: "2 Bags",
-    price: "₹11/km onwards",
-    description:
-      "Best suited for couples, small families and business travel.",
+    details: [
+      "4+1 Seats",
+      "Chilled AC",
+      "2 Luggage Bags",
+      "One-Way & Station",
+    ],
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "Comfort MUV • 6+1",
+    type: "7-Seater MUV • Most Popular",
     image: "/ertiga.png",
-    capacity: "6 Passengers",
-    luggage: "4 Bags",
-    price: "₹13/km onwards",
-    description:
-      "Spacious option for families, groups and longer outstation trips.",
+    details: [
+      "6+1 Seats",
+      "Dual AC Vents",
+      "4 Luggage Bags",
+      "Family & Outstation",
+    ],
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV",
+    type: "Premium SUV • VIP Comfort",
     image: "/crysta.png",
-    capacity: "7 Passengers",
-    luggage: "Heavy Luggage",
-    price: "₹20/km onwards",
-    description:
-      "Premium choice for executive travel, families and comfortable long journeys.",
+    details: [
+      "6+1 / 7+1 Seats",
+      "Captain Seats",
+      "Large Boot Space",
+      "High Court & VIP",
+    ],
   },
 ];
 
 /* =========================================================
-   LOCAL BILASPUR AREAS
-========================================================= */
-
-const LOCAL_AREAS = [
-  "Bilaspur City",
-  "Sarkanda",
-  "Mangla",
-  "Telipara",
-  "Torwa",
-  "Vyapar Vihar",
-  "Rajkishore Nagar",
-  "Mopka",
-  "Sakri",
-  "Juna Bilaspur",
-  "Link Road",
-  "Civil Lines",
-];
-
-/* =========================================================
-   WHY CHOOSE US
-========================================================= */
-
-const WHY_US = [
-  {
-    title: "Direct Booking Support",
-    text: "Phone ya WhatsApp par directly booking requirement share karke cab arrange kar sakte hain.",
-  },
-  {
-    title: "One Way & Round Trip",
-    text: "Bilaspur se one-way drop ke saath return journey ke liye bhi cab options available.",
-  },
-  {
-    title: "Airport & Railway Travel",
-    text: "Time-sensitive airport aur railway journeys ke liye advance pickup planning.",
-  },
-  {
-    title: "Multiple Vehicle Options",
-    text: "Sedan, MUV aur premium SUV options passenger count aur luggage ke according.",
-  },
-  {
-    title: "Transparent Enquiry",
-    text: "Booking se pehle route, vehicle aur fare requirements discuss ki ja sakti hain.",
-  },
-  {
-    title: "Bilaspur Focused Service",
-    text: "Bilaspur city aur surrounding areas se Chhattisgarh ke major destinations ke liye cab support.",
-  },
-];
-
-/* =========================================================
-   FAQS
+   HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
 ========================================================= */
 
 const FAQS = [
   {
-    q: "Bilaspur se taxi kaise book karein?",
-    a: `Bilaspur se taxi book karne ke liye ${PHONE_DISPLAY} par call karein ya WhatsApp par pickup location, destination, date aur passengers ki details share karein.`,
+    q: "How much is the one-way taxi fare from Bilaspur to Raipur, Mana Airport, and Korba?",
+    a: "With Khatu Rides Travels Co., you pay strictly for a single-side drop with zero return fare. Bilaspur to Korba (95–105 km), Bilaspur to Raipur (120 km), and Bilaspur to Swami Vivekananda Airport Mana (135 km) are available 24/7 in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 98936 94232.",
   },
   {
-    q: "Kya Bilaspur se Raipur ke liye one-way taxi milti hai?",
-    a: "Haan. Bilaspur se Raipur ke liye one-way cab booking available hai. Journey requirement ke according sedan, MUV ya premium vehicle option enquire kiya ja sakta hai.",
+    q: "Do you provide 24/7 pickup from Bilaspur Junction and Uslapur Railway Station?",
+    a: "Yes! Many passengers arriving at Bilaspur Junction or Uslapur Station book our cabs for direct drops to Korba, BALCO, NTPC Jamnipali, Dipka, Gevra, Kusmunda, Champa, Mungeli, Amarkantak, and Ambikapur with zero waiting hassle.",
   },
   {
-    q: "Bilaspur se Korba taxi available hai?",
-    a: "Haan. Bilaspur to Korba ek high-demand intercity route hai aur one-way cab booking ke liye direct enquiry ki ja sakti hai.",
+    q: "What is the road distance and travel time from Bilaspur to Dipka and Korba?",
+    a: "Bilaspur to Dipka (SECL) is approx. 95 km (~2.2 hours) via Pali–Katghora, and Bilaspur to Korba city is approx. 95–105 km (~2 to 2.5 hours). We operate 24/7 one-way and round-trip cabs on this corridor.",
   },
   {
-    q: "Kya Bilaspur se Raipur Airport cab book kar sakte hain?",
-    a: "Haan. Bilaspur se Swami Vivekananda Airport, Raipur ke liye airport transfer cab advance me book ki ja sakti hai.",
+    q: "Can I book a same-day round-trip taxi from Bilaspur to Amarkantak or Ratanpur?",
+    a: "Yes. Bilaspur to Amarkantak is approx. 115 km (~2.5 to 3 hours) via Ratanpur, Kota, and Gaurela–Pendra. We offer same-day darshan packages as well as overnight tour cabs.",
   },
   {
-    q: "Bilaspur se outstation taxi milti hai?",
-    a: "Haan. Bilaspur se Chhattisgarh aur nearby destinations ke liye one-way aur round-trip outstation cab requirements ke liye booking support available hai.",
+    q: "Do you offer local hourly cab rental in Bilaspur for High Court (Bodri) and Apollo Hospital?",
+    a: "Yes. Book 4 Hours / 40 Km, 8 Hours / 80 Km, or 12 Hours / 120 Km chauffeur-driven AC cabs in Bilaspur for Chhattisgarh High Court hearings, Apollo Hospital visits, SECL HQ meetings, and local shopping.",
   },
   {
-    q: "Family ke liye kaunsi car suitable hai?",
-    a: "Small family ya 1–4 passengers ke liye sedan suitable ho sakti hai. Larger family/group ke liye Ertiga ya Innova Crysta jaise spacious options enquire kiye ja sakte hain.",
+    q: "Can I book a cab for Bilasa Devi Kevat Airport (Chakarbhata), Bilaspur?",
+    a: "Yes! We provide punctual terminal pickups and drops at Chakarbhata Airport (Bilaspur) for Bilaspur city, Korba, Champa, Janjgir, Mungeli, and Raigarh.",
+  },
+  {
+    q: "Which areas in Bilaspur are covered for doorstep cab pickup?",
+    a: "We cover Bilaspur Junction, Uslapur Station, Chakarbhata, High Court Bodri, Vyapar Vihar, Nehru Chowk, Civil Lines, Sarkanda, Mangla, Torwa, Rajkishore Nagar, Tifra, Telipara, Mopka, Sakri, Koni, SECL HQ, and NTPC Sipat 24/7.",
+  },
+  {
+    q: "Is GST billing available for corporate, SECL, and NTPC Sipat cab bookings in Bilaspur?",
+    a: "Yes, we provide 100% GST-compliant invoices and monthly commercial vehicle attachments for corporate accounts, PSU contractors, and business travellers in Bilaspur.",
   },
 ];
 
 /* =========================================================
-   METADATA
+   MOBILE EXPANDABLE FLOATING ACTIONS (WHATSAPP + CALL)
+========================================================= */
+
+function ExpandableFloatingActions() {
+  const message = waLink(DEFAULT_WHATSAPP_MESSAGE);
+
+  return (
+    <details className="group fixed bottom-5 right-4 z-50 md:hidden">
+      <summary
+        aria-label="Quick Call and WhatsApp Options"
+        className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-[0_12px_30px_rgba(234,88,12,0.45)] transition-transform duration-300 active:scale-95 [&::-webkit-details-marker]:hidden"
+      >
+        <div className="relative flex items-center justify-center">
+          <Phone
+            size={22}
+            strokeWidth={2.6}
+            className="transition-all duration-300 group-open:scale-0 group-open:opacity-0"
+          />
+          <Plus
+            size={26}
+            strokeWidth={2.8}
+            className="absolute scale-0 opacity-0 transition-all duration-300 group-open:rotate-45 group-open:scale-100 group-open:opacity-100"
+          />
+        </div>
+      </summary>
+
+      <div className="absolute bottom-16 right-0 flex w-52 flex-col gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-2xl backdrop-blur-xl">
+        <TrackedCallButton
+          href={`tel:+91${BILASPUR_DESK_PHONE}`}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-orange-500 px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <Phone size={15} fill="currentColor" />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-orange-100">
+              Bilaspur Desk
+            </span>
+            <span>{BILASPUR_DESK_PHONE}</span>
+          </div>
+        </TrackedCallButton>
+
+        <TrackedWhatsAppButton
+          href={message}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-[#25D366] px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <WhatsAppIcon size={17} />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-emerald-100">
+              Instant Quote
+            </span>
+            <span>WhatsApp</span>
+          </div>
+        </TrackedWhatsAppButton>
+      </div>
+    </details>
+  );
+}
+
+/* =========================================================
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
 ========================================================= */
 
 export const metadata: Metadata = {
   title:
-    "Bilaspur Taxi Service | Bilaspur to Raipur, Korba & Airport Cab | Khatu Rides Travels",
-
+    "Bilaspur Taxi Service | #1 Cab Booking, Raipur Airport, Korba & Amarkantak Cabs",
   description:
-    "Book taxi from Bilaspur for Raipur, Korba, Raipur Airport and other destinations. One-way taxi, round-trip cab, airport transfer and outstation cab booking by Khatu Rides Travels.",
-
+    "Book 24/7 Bilaspur Taxi Service, Uslapur Station & Chakarbhata Airport cabs with Khatu Rides Travels Co. Lowest one-way cab fares from Bilaspur to Raipur Airport, Korba, Dipka, Ambikapur, Mainpat, Amarkantak & Raigarh in Swift Dzire, Ertiga & Innova Crysta. Call +91 98936 94232.",
   keywords: [
     "Bilaspur taxi service",
+    "best taxi service in Bilaspur",
     "Bilaspur cab service",
-    "taxi booking Bilaspur",
-    "cab booking Bilaspur",
-    "taxi service in Bilaspur",
+    "Bilaspur taxi booking",
     "Bilaspur to Raipur taxi",
-    "Bilaspur to Raipur cab",
-    "Bilaspur to Korba taxi",
-    "Bilaspur to Korba cab",
     "Bilaspur to Raipur Airport cab",
-    "Bilaspur airport taxi",
-    "Bilaspur outstation cab",
+    "Bilaspur to Korba taxi",
+    "Bilaspur to Dipka cab",
+    "Bilaspur to Ambikapur taxi",
+    "Bilaspur to Amarkantak cab",
+    "Bilaspur to Mainpat tour cab",
+    "Bilaspur to Raigarh taxi",
+    "Uslapur railway station taxi service",
+    "Chakarbhata airport Bilaspur cab",
     "Bilaspur one way taxi",
-    "Bilaspur round trip cab",
+    "Bilaspur outstation cab",
+    "High Court Bodri Bilaspur taxi",
+    BUSINESS_NAME,
   ],
-
   alternates: {
-    canonical: `${SITE_URL}/cabs/bilaspur`,
+    canonical: PAGE_URL,
+    languages: {
+      "en-IN": PAGE_URL,
+    },
   },
-
   openGraph: {
     title:
-      "Bilaspur Taxi Service | Bilaspur to Raipur, Korba & Airport Cab",
+      "Bilaspur Taxi Service | Raipur Airport, Korba & Chhattisgarh Outstation Cabs - Khatu Rides",
     description:
-      "Book one-way, round-trip, airport and outstation cabs from Bilaspur with Khatu Rides Travels.",
-    url: `${SITE_URL}/cabs/bilaspur`,
-    siteName: "Khatu Rides Travels",
+      "24/7 one-way, round-trip, Uslapur Station & Raipur Airport cabs from Bilaspur to Korba, Dipka, Ambikapur, Amarkantak & Raigarh with zero hidden charges.",
+    url: PAGE_URL,
+    siteName: BUSINESS_NAME,
     locale: "en_IN",
     type: "website",
     images: [
       {
-        url: `${SITE_URL}/logo.png`,
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Khatu Rides Travels Bilaspur Taxi Service",
+        alt: "Khatu Rides Travels Co. Bilaspur Taxi Service",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
-    title:
-      "Bilaspur Taxi Service | Khatu Rides Travels",
+    title: "Bilaspur Taxi Service | Raipur Airport & Korba Cabs - Khatu Rides",
     description:
-      "Book a taxi from Bilaspur to Raipur, Korba, Raipur Airport and other destinations.",
-    images: [`${SITE_URL}/logo.png`],
+      "Book 24/7 AC cabs from Bilaspur to Raipur Airport, Korba, Dipka, Ambikapur & Amarkantak.",
+    images: [OG_IMAGE],
   },
-
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
 /* =========================================================
-   PAGE
+   UNIFIED SEO + AEO + GEO STRUCTURED DATA (@graph)
+========================================================= */
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Bilaspur Taxi Service | #1 Cab Booking, Raipur Airport, Korba & Amarkantak Cabs",
+      description:
+        "24/7 Bilaspur taxi service, Bilaspur Junction & Uslapur Station pickups, Chakarbhata & Raipur Airport transfers, and one-way outstation cabs.",
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@id": `${SITE_URL}/#website`,
+      },
+      about: {
+        "@id": `${PAGE_URL}#service`,
+      },
+      breadcrumb: {
+        "@id": `${PAGE_URL}#breadcrumb`,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Taxi Service in Bilaspur",
+          item: `${SITE_URL}/taxi-service-in-bilaspur`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Bilaspur Cabs & Outstation Hub",
+          item: PAGE_URL,
+        },
+      ],
+    },
+    {
+      "@type": ["LocalBusiness", "TravelAgency"],
+      "@id": `${PAGE_URL}#business`,
+      name: "Khatu Rides Travels Co. - Bilaspur Taxi & Railway Hub",
+      url: PAGE_URL,
+      telephone: `+91-${BILASPUR_DESK_PHONE}`,
+      email: "khaturides@gmail.com",
+      image: OG_IMAGE,
+      logo: `${SITE_URL}/logo.png`,
+      priceRange: "₹₹",
+      parentOrganization: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.9",
+        reviewCount: "72",
+        bestRating: "5",
+        worstRating: "1",
+      },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Bilaspur Junction, Uslapur & Vyapar Vihar Corridor",
+        addressLocality: "Bilaspur",
+        addressRegion: "Chhattisgarh",
+        postalCode: "495001",
+        addressCountry: "IN",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 22.0797,
+        longitude: 82.1409,
+      },
+      areaServed: [
+        { "@type": "City", name: "Bilaspur" },
+        { "@type": "Place", name: "Bilaspur Junction Railway Station" },
+        { "@type": "Place", name: "Uslapur Railway Station, Bilaspur" },
+        { "@type": "Place", name: "Bilasa Devi Kevat Airport, Chakarbhata" },
+        { "@type": "Place", name: "Chhattisgarh High Court, Bodri" },
+        { "@type": "Place", name: "Vyapar Vihar, Bilaspur" },
+        { "@type": "Place", name: "Sarkanda, Bilaspur" },
+        { "@type": "Place", name: "NTPC Sipat, Bilaspur" },
+        { "@type": "City", name: "Raipur" },
+        { "@type": "Place", name: "Swami Vivekananda Airport, Mana, Raipur" },
+        { "@type": "City", name: "Korba" },
+        { "@type": "Place", name: "Dipka, Korba" },
+        { "@type": "City", name: "Ambikapur" },
+        { "@type": "Place", name: "Mainpat, Surguja" },
+        { "@type": "Place", name: "Amarkantak" },
+        { "@type": "City", name: "Raigarh" },
+        { "@type": "City", name: "Mungeli" },
+        { "@type": "City", name: "Bhilai" },
+        { "@type": "City", name: "Durg" },
+      ],
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "00:00",
+        closes: "23:59",
+      },
+    },
+    {
+      "@type": "Service",
+      "@id": `${PAGE_URL}#service`,
+      name: "Bilaspur Taxi, Raipur Airport & Outstation Cab Service",
+      serviceType: "Taxi & Outstation Cab Service",
+      url: PAGE_URL,
+      provider: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      areaServed: [
+        { "@type": "City", name: "Bilaspur" },
+        { "@type": "State", name: "Chhattisgarh" },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${PAGE_URL}#faq`,
+      mainEntity: FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+
+/* =========================================================
+   PAGE COMPONENT
 ========================================================= */
 
 export default function BilaspurCabPage() {
-  /* =======================================================
-     LOCAL BUSINESS SCHEMA
-  ======================================================= */
-
-  const businessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-    name: "Khatu Rides Travels Co.",
-    url: `${SITE_URL}/cabs/bilaspur`,
-    telephone: `+91-${PHONE}`,
-    image: `${SITE_URL}/logo.png`,
-    priceRange: "₹₹",
-
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Bilaspur",
-      addressRegion: "Chhattisgarh",
-      addressCountry: "IN",
-    },
-
-    areaServed: [
-      {
-        "@type": "City",
-        name: "Bilaspur",
-      },
-      {
-        "@type": "AdministrativeArea",
-        name: "Chhattisgarh",
-      },
-    ],
-
-    serviceType: [
-      "Taxi Service",
-      "Cab Booking",
-      "One Way Taxi",
-      "Round Trip Cab",
-      "Airport Transfer",
-      "Outstation Cab",
-    ],
-  };
-
-  /* =======================================================
-     SERVICE SCHEMA
-  ======================================================= */
-
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-    name: "Bilaspur Taxi Service",
-    serviceType: "Taxi and Cab Booking Service",
-    provider: {
-      "@type": "LocalBusiness",
-      name: "Khatu Rides Travels Co.",
-      telephone: `+91-${PHONE}`,
-      url: SITE_URL,
-    },
-    areaServed: {
-      "@type": "City",
-      name: "Bilaspur",
-    },
-    description:
-      "Taxi and cab booking service from Bilaspur for one-way, round-trip, airport transfer and outstation travel.",
-  };
-
-  /* =======================================================
-     BREADCRUMB SCHEMA
-  ======================================================= */
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Bilaspur Taxi Service",
-        item: `${SITE_URL}/cabs/bilaspur`,
-      },
-    ],
-  };
+  const heroWhatsApp = waLink(DEFAULT_WHATSAPP_MESSAGE);
 
   return (
     <>
-      {/* =====================================================
-          STRUCTURED DATA
-      ===================================================== */}
+      {/* ORIGINAL NAVBAR */}
+      <Navbar />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(businessSchema),
-        }}
-      />
+      <main className="min-h-screen overflow-x-hidden bg-[#fffaf5] text-slate-900">
+        {/* UNIFIED JSON-LD (@graph) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(serviceSchema),
-        }}
-      />
-
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
-
-      {/* =====================================================
-          PAGE
-      ===================================================== */}
-
-      <main className="min-h-screen overflow-hidden bg-white text-slate-900">
-
-        {/* ===================================================
-            HEADER
-        =================================================== */}
-
-        <header className="relative z-50 border-b border-slate-200 bg-white">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="flex min-h-[78px] items-center justify-between gap-4">
-
-              {/* LOGO */}
-
-              <Link
-                href="/"
-                className="flex shrink-0 items-center"
-                aria-label="Khatu Rides Travels Home"
-              >
-                <img
-                  src="/logo.png"
-                  alt="Khatu Rides Travels"
-                  className="h-14 w-auto object-contain sm:h-16"
-                />
-              </Link>
-
-              {/* DESKTOP NAV */}
-
-              <nav className="hidden items-center gap-1 lg:flex">
-                <Link
-                  href="/"
-                  className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#063B8F]"
-                >
-                  Home
-                </Link>
-
-                <Link
-                  href="/#popular-routes"
-                  className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#063B8F]"
-                >
-                  Popular Routes
-                </Link>
-
-                <Link
-                  href="/#tour-packages"
-                  className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#063B8F]"
-                >
-                  Tour Packages
-                </Link>
-
-                <Link
-                  href="/#fleet"
-                  className="rounded-xl px-4 py-2.5 text-sm font-bold text-slate-600 transition hover:bg-slate-50 hover:text-[#063B8F]"
-                >
-                  Fleet
-                </Link>
-
-                <Link
-                  href="/fare-calculator"
-                  className="ml-1 flex items-center gap-2 rounded-xl bg-[#FFC400] px-4 py-2.5 text-sm font-black text-[#071A3A] shadow-sm transition hover:-translate-y-0.5 hover:bg-[#FFD23F]"
-                >
-                  <Navigation size={16} />
-                  Fare Calculator
-                </Link>
-              </nav>
-
-              {/* DESKTOP CALL */}
-
-              <TrackedCallButton
-                href={`tel:+91${PHONE}`}
-                className="hidden items-center gap-3 rounded-2xl bg-[#063B8F] px-5 py-3 text-white shadow-[0_10px_25px_rgba(6,59,143,.20)] transition hover:-translate-y-0.5 hover:bg-[#052F73] sm:flex"
-              >
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/15">
-                  <Phone size={18} fill="currentColor" />
-                </span>
-
-                <span className="text-left">
-                  <span className="block text-[9px] font-black uppercase tracking-[0.15em] text-blue-100">
-                    Call for Booking
-                  </span>
-
-                  <span className="block text-sm font-black">
-                    {PHONE_DISPLAY}
-                  </span>
-                </span>
-              </TrackedCallButton>
-            </div>
-
-            {/* MOBILE BOOKING LINE */}
-
-            <div className="border-t border-slate-100 py-3 sm:hidden">
-              <div className="flex items-center justify-center gap-2 text-center">
-                <Phone
-                  size={24}
-                  className="shrink-0 text-[#FF1726]"
-                  fill="currentColor"
-                />
-
-                <p className="text-[22px] font-black leading-7 text-[#071A3A]">
-                  बिलासपुर से कहीं के लिए भी टैक्सी बुक करने के लिए संपर्क करें{" "}
-                  <a
-                    href={`tel:+91${PHONE}`}
-                    className="text-[#FF1726]"
-                  >
-                    9244137353
-                  </a>
-                </p>
-              </div>
-            </div>
+        {/* =====================================================
+            ANIMATED HERO + LIVE FARE CALCULATOR
+        ===================================================== */}
+        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#061735] via-[#0a2351] to-[#0f2f6b] text-white">
+          {/* Ambient Animated Glows */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute -left-28 top-6 h-80 w-80 animate-pulse rounded-full bg-amber-400/20 blur-[110px]" />
+            <div className="absolute -right-24 top-20 h-96 w-96 animate-pulse rounded-full bg-sky-500/20 blur-[130px]" />
           </div>
-        </header>
 
-        {/* ===================================================
-            HERO
-        =================================================== */}
-
-        <section className="relative overflow-hidden bg-[#071A3A]">
-
-          {/* BACKGROUND GLOW */}
-
-          <div className="pointer-events-none absolute -right-40 -top-40 h-[420px] w-[420px] rounded-full bg-[#FFC400]/15 blur-3xl" />
-          <div className="pointer-events-none absolute -bottom-40 -left-40 h-[420px] w-[420px] rounded-full bg-[#063B8F]/50 blur-3xl" />
-
-          <div className="relative mx-auto max-w-7xl px-4 py-6 sm:px-6 sm:py-10 lg:px-8 lg:py-14">
-
-            {/* BREADCRUMB */}
-
-            <div className="mb-5 flex items-center gap-2 text-[10px] font-bold text-blue-200 sm:text-xs">
-              <Link href="/" className="hover:text-white">
+          <div className="relative z-10 mx-auto max-w-[1440px] px-3 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-8">
+            {/* Breadcrumb Pill */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold text-slate-300"
+            >
+              <Link href="/" className="hover:text-amber-300 transition-colors">
                 Home
               </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <Link
+                href="/taxi-service-in-bilaspur"
+                className="hover:text-amber-300 transition-colors"
+              >
+                Bilaspur Taxi
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-amber-300">
+                Bilaspur Outstation &amp; Railway Hub
+              </span>
+            </nav>
 
-              <ChevronRight size={12} />
-
-              <span>Bilaspur Taxi Service</span>
-            </div>
-
-            <div className="grid items-center gap-8 lg:grid-cols-[1.02fr_.98fr] lg:gap-12">
-
-              {/* HERO COPY */}
-
-              <div>
-
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/10 px-3 py-2 text-[9px] font-black uppercase tracking-[0.16em] text-[#FFC400] backdrop-blur">
-                  <span className="h-2 w-2 rounded-full bg-[#FFC400]" />
-                  Bilaspur Cab Booking
-                </div>
-
-                <h1 className="mt-5 max-w-3xl text-4xl font-black leading-[1.02] tracking-tight text-white sm:text-5xl lg:text-6xl">
-                  Bilaspur Taxi
-                  <span className="block text-[#FFC400]">
-                    Service
-                  </span>
-                </h1>
-
-                <p className="mt-5 max-w-2xl text-sm font-medium leading-6 text-slate-300 sm:text-base sm:leading-7">
-                  Bilaspur se Raipur, Korba, Raipur Airport aur
-                  Chhattisgarh ke other destinations ke liye reliable
-                  one-way, round-trip aur outstation cab booking.
-                </p>
-
-                {/* TRUST POINTS */}
-
-                <div className="mt-6 grid max-w-xl grid-cols-2 gap-2 sm:grid-cols-4">
-                  {[
-                    "One Way",
-                    "Round Trip",
-                    "Airport Cab",
-                    "Outstation",
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-center gap-2 rounded-xl border border-white/10 bg-white/[0.06] px-3 py-3"
-                    >
-                      <CheckCircle2
-                        size={15}
-                        className="shrink-0 text-[#FFC400]"
-                      />
-
-                      <span className="text-[9px] font-black text-white sm:text-[10px]">
-                        {item}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-
-                {/* CTA */}
-
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-
-                  <TrackedCallButton
-                    href={`tel:+91${PHONE}`}
-                    className="group flex min-h-[58px] items-center justify-center gap-3 rounded-2xl border-2 border-white bg-[#FF1726] px-6 text-white shadow-[0_15px_35px_rgba(255,23,38,.30)] transition hover:-translate-y-1 hover:bg-[#E90012]"
-                  >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white text-[#FF1726]">
-                      <Phone size={20} fill="currentColor" />
-                    </span>
-
-                    <span className="text-left">
-                      <span className="block text-[9px] font-black uppercase tracking-wider text-red-100">
-                        Fast Booking
-                      </span>
-                      <span className="block text-base font-black">
-                        Call Now
-                      </span>
-                    </span>
-
-                    <ArrowRight
-                      size={17}
-                      className="transition group-hover:translate-x-1"
-                    />
-                  </TrackedCallButton>
-
-                  <TrackedWhatsAppButton
-                    href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                    className="group flex min-h-[58px] items-center justify-center gap-3 rounded-2xl border-2 border-white/20 bg-[#00E676] px-6 text-white shadow-[0_15px_35px_rgba(0,230,118,.25)] transition hover:-translate-y-1 hover:bg-[#00D467]"
-                  >
-                    <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-white/20">
-                      <WhatsAppIcon size={23} />
-                    </span>
-
-                    <span className="text-left">
-                      <span className="block text-[9px] font-black uppercase tracking-wider text-green-50">
-                        Chat & Enquire
-                      </span>
-                      <span className="block text-base font-black">
-                        WhatsApp
-                      </span>
-                    </span>
-
-                    <ArrowRight
-                      size={17}
-                      className="transition group-hover:translate-x-1"
-                    />
-                  </TrackedWhatsAppButton>
-                </div>
-
-                <div className="mt-4 flex items-center gap-2 text-[10px] font-bold text-slate-400">
-                  <ShieldCheck
-                    size={15}
-                    className="text-[#FFC400]"
-                  />
-                  Direct booking support • Route & vehicle enquiry
-                </div>
+            {/* Headline & Trust Pills */}
+            <div className="mx-auto max-w-4xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-white/10 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-amber-300 backdrop-blur-md">
+                <Sparkles
+                  className="h-3.5 w-3.5 animate-spin text-amber-300"
+                  style={{ animationDuration: "8s" }}
+                />
+                #1 Bilaspur Taxi Service • Raipur Airport, Korba &amp; Amarkantak
               </div>
 
-              {/* HERO IMAGE */}
+              <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
+                Bilaspur Taxi Service &amp;{" "}
+                <span className="bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 bg-clip-text text-transparent">
+                  Instant Cab Fare Estimator
+                </span>
+              </h1>
 
-              <div className="relative">
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
+                Book 24/7 one-way cabs, Uslapur &amp; Bilaspur Junction pickups
+                &amp; Raipur Airport drops from Bilaspur to Korba, Dipka,
+                Ambikapur, Mainpat, Amarkantak &amp; Raigarh.
+              </p>
 
-                <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-white/5 p-2 shadow-2xl">
-                  <div className="relative overflow-hidden rounded-[24px]">
+              {/* Quick Action Bar */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <TrackedCallButton
+                  href={`tel:+91${BILASPUR_DESK_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-orange-500 px-5 text-xs font-black text-white shadow-lg shadow-orange-500/30 transition duration-200 hover:-translate-y-0.5 hover:bg-orange-600"
+                >
+                  <Phone size={15} fill="currentColor" />
+                  Bilaspur Desk: {BILASPUR_DESK_DISPLAY}
+                </TrackedCallButton>
 
-                    <img
-                      src="/hero/01.png"
-                      alt="Khatu Rides Travels Bilaspur taxi service"
-                      className="h-[245px] w-full object-cover sm:h-[330px] lg:h-[400px]"
-                    />
+                <TrackedCallButton
+                  href={`tel:+91${RAIPUR_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-xs font-black text-white backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
+                >
+                  <Phone size={15} className="text-amber-300" />
+                  Raipur Airport Desk: {RAIPUR_PHONE_DISPLAY}
+                </TrackedCallButton>
 
-                    <div className="absolute inset-0 bg-gradient-to-t from-[#071A3A]/75 via-transparent to-transparent" />
+                <TrackedWhatsAppButton
+                  href={heroWhatsApp}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-xs font-black text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600"
+                >
+                  <WhatsAppIcon size={17} />
+                  WhatsApp Booking
+                </TrackedWhatsAppButton>
+              </div>
+            </div>
 
-                    <div className="absolute bottom-4 left-4 right-4">
-                      <div className="rounded-2xl border border-white/15 bg-[#071A3A]/85 p-4 backdrop-blur-xl">
-                        <div className="flex items-center justify-between gap-4">
+            {/* EMBEDDED LIVE FARE CALCULATOR */}
+            <div className="mx-auto mt-7 max-w-[1240px] rounded-2xl border border-white/60 bg-white p-3 text-slate-900 shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition-all duration-300 sm:rounded-[28px] sm:p-5 lg:p-6">
+              <FareCalculator />
+            </div>
 
-                          <div>
-                            <p className="text-[9px] font-black uppercase tracking-[0.18em] text-[#FFC400]">
-                              Starting Point
-                            </p>
+            {/* LIVE METRICS STRIP */}
+            <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+              {[
+                ["4.9 ★", "Google Verified Rating"],
+                ["₹0", "Return Fare on One-Way"],
+                ["24×7", "Junction & Uslapur Pickup"],
+                ["50+", "CG & Interstate Hubs"],
+              ].map(([stat, label]) => (
+                <div
+                  key={label}
+                  className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/15"
+                >
+                  <p className="text-xl font-black text-amber-300 sm:text-2xl">
+                    {stat}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-200">
+                    {label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
 
-                            <p className="mt-1 text-lg font-black text-white">
-                              Bilaspur, Chhattisgarh
-                            </p>
-                          </div>
+        {/* =====================================================
+            QUICK INTENT & ROUTE CHIPS
+        ===================================================== */}
+        <section className="border-b border-orange-100 bg-white">
+          <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3.5 sm:px-6 lg:px-8">
+            {TRAVEL_INTENTS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-[11px] font-extrabold text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </section>
 
-                          <div className="hidden h-10 w-10 items-center justify-center rounded-xl bg-[#FFC400] text-[#071A3A] sm:flex">
-                            <MapPin size={19} fill="currentColor" />
-                          </div>
+        {/* =====================================================
+            MAJOR CHHATTISGARH & INTERSTATE HUBS FROM BILASPUR
+        ===================================================== */}
+        <section className="bg-[#fffaf5] py-14 sm:py-20" id="major-hubs">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-orange-800">
+                <Route className="h-3.5 w-3.5" /> Bilaspur Outstation Network
+              </span>
+
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Bilaspur to{" "}
+                <span className="text-orange-600">
+                  Major Chhattisgarh Hubs &amp; Outstation Corridors
+                </span>
+              </h2>
+
+              <p className="mt-3 text-sm font-medium leading-7 text-slate-600 sm:text-base">
+                As Chhattisgarh&apos;s Judicial Capital (High Court) and SECR
+                Railway Zone headquarters, Bilaspur connects directly to
+                Raipur Airport, Korba coal belt, Ambikapur, Amarkantak, and
+                Raigarh. Click any route or sub-hub below for instant cab
+                details.
+              </p>
+            </div>
+
+            <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {MAJOR_HUBS.map((hub, index) => (
+                <article
+                  key={hub.name}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-300 hover:shadow-[0_18px_45px_rgba(15,23,42,0.10)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-amber-400 transition-transform duration-300 group-hover:scale-105">
+                          <MapPin size={20} fill="currentColor" />
+                        </div>
+
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-wider text-orange-600">
+                            {String(index + 1).padStart(2, "0")} · {hub.region}
+                          </p>
+                          <Link
+                            href={hub.routeHref}
+                            className="mt-0.5 block text-xl font-black text-slate-950 transition-colors hover:text-orange-600"
+                          >
+                            Bilaspur → {hub.name}
+                          </Link>
                         </div>
                       </div>
                     </div>
-                  </div>
-                </div>
 
-                {/* FLOAT BADGE */}
-
-                <div className="absolute -bottom-4 -right-3 hidden rounded-2xl border border-white/20 bg-white p-4 shadow-2xl sm:block">
-                  <div className="flex items-center gap-3">
-                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-[#FFC400] text-[#071A3A]">
-                      <Car size={21} />
+                    {/* Distance & Highway Pill */}
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
+                        {hub.distance}
+                      </span>
+                      <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600">
+                        {hub.highway}
+                      </span>
                     </div>
 
-                    <div>
-                      <p className="text-[9px] font-black uppercase tracking-wider text-slate-400">
-                        Cab Booking
+                    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">
+                      {hub.description}
+                    </p>
+
+                    <div className="mt-4 border-t border-slate-100 pt-3.5">
+                      <p className="mb-2.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                        Connected Sub-Hubs &amp; Industrial Belts
                       </p>
 
-                      <p className="text-sm font-black text-[#071A3A]">
-                        Local & Outstation
-                      </p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================
-            HIGH INTENT ROUTES
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] py-12 sm:py-16 lg:py-20">
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-
-              <div>
-                <div className="mb-2 text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                  High Intent Cab Routes
-                </div>
-
-                <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                  Bilaspur Se Starts
-                </h2>
-
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                  Bilaspur se frequently searched aur high-intent
-                  destinations ke liye direct cab booking.
-                </p>
-              </div>
-
-              <Link
-                href="/routes"
-                className="inline-flex items-center gap-2 text-sm font-black text-[#063B8F] hover:text-[#FF1726]"
-              >
-                View All Routes
-                <ArrowRight size={16} />
-              </Link>
-            </div>
-
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-
-              {ROUTES.map((route, index) => (
-                <Link
-                  key={route.slug}
-                  href={`/routes/${route.slug}`}
-                  className="group relative overflow-hidden rounded-[26px] border border-slate-200 bg-white p-5 shadow-[0_12px_35px_rgba(15,23,42,.06)] transition duration-300 hover:-translate-y-1 hover:border-[#063B8F]/20 hover:shadow-[0_20px_45px_rgba(15,23,42,.10)]"
-                >
-
-                  <div className="flex items-center justify-between gap-3">
-
-                    <span className="rounded-full bg-[#FFF4C2] px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-[#8A6400]">
-                      {route.badge}
-                    </span>
-
-                    <span className="text-[10px] font-black text-slate-400">
-                      0{index + 1}
-                    </span>
-                  </div>
-
-                  <div className="mt-6 flex items-center gap-3">
-
-                    <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#071A3A] text-[#FFC400]">
-                      <MapPin size={21} fill="currentColor" />
-                    </div>
-
-                    <div className="min-w-0">
-                      <h3 className="text-lg font-black text-[#071A3A]">
-                        {route.from} → {route.to}
-                      </h3>
-
-                      <p className="mt-1 text-[10px] font-bold text-slate-400">
-                        {route.type} • {route.distance}
-                      </p>
+                      <div className="flex flex-wrap gap-1.5">
+                        {hub.subHubs.map((sub) => (
+                          <Link
+                            key={sub.label}
+                            href={sub.href}
+                            className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
                   </div>
 
-                  <p className="mt-5 text-xs leading-5 text-slate-500">
-                    {route.description}
-                  </p>
-
-                  <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-
-                    <span className="text-[10px] font-black uppercase tracking-wider text-[#063B8F]">
-                      Check Route
-                    </span>
-
-                    <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#071A3A] text-white transition group-hover:bg-[#063B8F]">
-                      <ArrowRight size={15} />
-                    </span>
+                  <div className="mt-5 grid grid-cols-2 gap-2 pt-2">
+                    <Link
+                      href={hub.routeHref}
+                      className="flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+                    >
+                      Route Details
+                    </Link>
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        `Namaste Khatu Rides, mujhe Bilaspur se ${hub.name} ke liye cab book karni hai. Please available vehicles aur one-way/round-trip fare share karein.`
+                      )}
+                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
+                    >
+                      Book {hub.name.split(" ")[0]}
+                      <ArrowRight size={13} />
+                    </TrackedWhatsAppButton>
                   </div>
-                </Link>
+                </article>
               ))}
             </div>
+          </div>
+        </section>
 
-            {/* EXTRA HIGH INTENT TEXT LINKS */}
-
-            <div className="mt-6 rounded-2xl border border-slate-200 bg-white p-4 sm:p-5">
-              <div className="flex flex-wrap items-center gap-x-2 gap-y-2">
-                <span className="mr-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
-                  Popular searches:
+        {/* =====================================================
+            SUB-HUBS & BILASPUR CORRIDOR COVERAGE
+        ===================================================== */}
+        <section className="border-y border-slate-200 bg-white py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-[.82fr_1.18fr]">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Hyper-Local Connectivity
                 </span>
 
-                <Link
-                  href="/routes/bilaspur-to-raipur-taxi"
-                  className="rounded-full bg-slate-100 px-3 py-2 text-[10px] font-bold text-[#063B8F] hover:bg-[#FFF4C2]"
-                >
-                  Bilaspur to Raipur Taxi
-                </Link>
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Beyond City Limits:{" "}
+                  <span className="text-orange-600">
+                    Bilaspur Sub-Hub Coverage
+                  </span>
+                </h2>
 
-                <Link
-                  href="/routes/bilaspur-to-korba-taxi"
-                  className="rounded-full bg-slate-100 px-3 py-2 text-[10px] font-bold text-[#063B8F] hover:bg-[#FFF4C2]"
-                >
-                  Bilaspur to Korba Taxi
-                </Link>
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  Whether you are arriving at Bilaspur Junction, Uslapur
+                  Station, Chakarbhata Airport, attending High Court Bodri, or
+                  visiting SECL HQ &amp; NTPC Sipat, we provide doorstep pickup
+                  to every city and town across Chhattisgarh.
+                </p>
 
-                <Link
-                  href="/routes/bilaspur-to-raipur-airport-cab"
-                  className="rounded-full bg-slate-100 px-3 py-2 text-[10px] font-bold text-[#063B8F] hover:bg-[#FFF4C2]"
-                >
-                  Bilaspur to Raipur Airport Cab
-                </Link>
+                <div className="mt-6 rounded-2xl border border-orange-200 bg-orange-50/80 p-5">
+                  <p className="text-xs font-black text-slate-950">
+                    Need a pickup from a specific colony, court gate, or station?
+                  </p>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-600">
+                    Send your exact pickup &amp; drop location on WhatsApp for
+                    an instant fare quote.
+                  </p>
+                  <TrackedWhatsAppButton
+                    href={heroWhatsApp}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-black text-white shadow-xs transition hover:bg-emerald-600"
+                  >
+                    <WhatsAppIcon size={16} />
+                    Send Route on WhatsApp
+                  </TrackedWhatsAppButton>
+                </div>
+              </div>
 
-                <Link
-                  href="/fare-calculator"
-                  className="rounded-full bg-[#FFC400] px-3 py-2 text-[10px] font-black text-[#071A3A] hover:bg-[#FFD23F]"
-                >
-                  Calculate Fare
-                </Link>
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {SUB_HUBS.map((item) => (
+                  <div
+                    key={item.name}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:bg-white hover:shadow-md"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                        <Route size={16} />
+                      </div>
+                      <h3 className="text-sm font-black text-slate-950">
+                        {item.name}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-xs font-medium leading-5 text-slate-600">
+                      {item.places}
+                    </p>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
         </section>
 
-        {/* ===================================================
-            AIRPORT / RAILWAY
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
+        {/* =====================================================
+            AIRPORT + RAILWAY TRANSFERS
+        ===================================================== */}
+        <section className="bg-[#061735] py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
             <div className="grid gap-6 lg:grid-cols-2">
-
               {/* AIRPORT */}
-
-              <div className="relative overflow-hidden rounded-[30px] bg-[#071A3A] p-6 text-white sm:p-8">
-
-                <div className="absolute -right-20 -top-20 h-48 w-48 rounded-full bg-[#FFC400]/15 blur-3xl" />
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-amber-400/15 blur-3xl" />
 
                 <div className="relative">
-
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFC400] text-[#071A3A]">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-slate-950">
                     <Plane size={22} />
                   </div>
 
-                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-[#FFC400]">
-                    Airport Transfer
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">
+                    24/7 Airport Cab Service
                   </p>
 
-                  <h2 className="mt-2 text-2xl font-black sm:text-3xl">
-                    Bilaspur to Raipur Airport Cab
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Bilaspur to Raipur Airport &amp; Chakarbhata Cab
                   </h2>
 
-                  <p className="mt-3 max-w-xl text-sm leading-6 text-slate-300">
-                    Bilaspur se Swami Vivekananda Airport, Raipur ke liye
-                    advance cab booking. Flight schedule ke according
-                    pickup planning ke liye booking team se contact karein.
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    Pre-book punctual AC cabs from Bilaspur to Swami Vivekananda
+                    Airport (Mana, Raipur — 135 km) or terminal pickups from
+                    Bilasa Devi Kevat Airport (Chakarbhata) for Korba, Champa &amp;
+                    Mungeli.
                   </p>
 
-                  <Link
-                    href="/routes/bilaspur-to-raipur-airport-cab"
-                    className="mt-6 inline-flex items-center gap-2 rounded-xl bg-[#FFC400] px-5 py-3 text-xs font-black text-[#071A3A] transition hover:bg-[#FFD23F]"
-                  >
-                    Airport Cab Details
-                    <ArrowRight size={15} />
-                  </Link>
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    {[
+                      "Bilaspur → Raipur Airport",
+                      "Chakarbhata Airport Pickup",
+                      "Early Morning Flight Drop",
+                      "Chakarbhata → Korba Cab",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
+                      >
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        "Namaste Khatu Rides, mujhe Bilaspur se Raipur Airport / Chakarbhata Airport ke liye cab book karni hai. Please details share karein."
+                      )}
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-400 px-5 text-xs font-black text-slate-950 transition hover:bg-amber-300"
+                    >
+                      Book Airport Cab
+                      <ArrowRight size={14} />
+                    </TrackedWhatsAppButton>
+                    <Link
+                      href="/airport-taxi/bilaspur-to-raipur-airport"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/20"
+                    >
+                      Airport Routes
+                    </Link>
+                  </div>
                 </div>
               </div>
 
-              {/* RAILWAY */}
+              {/* RAILWAY STATION */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-sky-500/20 blur-3xl" />
 
-              <div className="rounded-[30px] border border-slate-200 bg-[#F5F7FA] p-6 sm:p-8">
+                <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500 text-white">
+                    <TrainFront size={22} />
+                  </div>
 
-                <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#063B8F] text-white">
-                  <TrainFront size={22} />
-                </div>
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-sky-300">
+                    24/7 Railway Station Transfer
+                  </p>
 
-                <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                  Railway Travel
-                </p>
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Bilaspur Junction &amp; Uslapur Station Cab Pickup
+                  </h2>
 
-                <h2 className="mt-2 text-2xl font-black text-[#071A3A] sm:text-3xl">
-                  Bilaspur Railway Pickup & Drop
-                </h2>
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    24/7 train-arrival pickups from Bilaspur Junction (Gates 1–4)
+                    and Uslapur Railway Station for direct outstation drops to
+                    Korba, Dipka, Gevra, Ambikapur, Amarkantak &amp; Mungeli.
+                  </p>
 
-                <p className="mt-3 text-sm leading-6 text-slate-500">
-                  Bilaspur Junction aur nearby railway travel requirements
-                  ke liye scheduled pickup/drop cab enquiry. Train timing
-                  aur passenger details booking ke waqt share karein.
-                </p>
-
-                <div className="mt-6 grid grid-cols-2 gap-3">
-                  {[
-                    "Scheduled Pickup",
-                    "Family Travel",
-                    "Luggage Friendly",
-                    "Outstation Link",
-                  ].map((item) => (
-                    <div
-                      key={item}
-                      className="flex items-center gap-2 rounded-xl bg-white px-3 py-3 shadow-sm"
-                    >
-                      <CheckCircle2
-                        size={15}
-                        className="text-[#063B8F]"
-                      />
-                      <span className="text-[10px] font-black text-slate-600">
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    {[
+                      "Bilaspur Junction Pickup",
+                      "Uslapur Station → Korba",
+                      "Uslapur → Dipka / Gevra",
+                      "Station → Amarkantak",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
+                      >
                         {item}
-                      </span>
-                    </div>
-                  ))}
+                      </div>
+                    ))}
+                  </div>
+
+                  <TrackedWhatsAppButton
+                    href={waLink(
+                      "Namaste Khatu Rides, mujhe Bilaspur Junction / Uslapur Station se cab pickup chahiye. Please availability batayein."
+                    )}
+                    className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-black text-white transition hover:bg-emerald-600"
+                  >
+                    Book Station Transfer
+                    <ArrowRight size={14} />
+                  </TrackedWhatsAppButton>
                 </div>
               </div>
             </div>
           </div>
         </section>
 
-        {/* ===================================================
-            SERVICES
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] py-12 sm:py-16 lg:py-20">
+        {/* =====================================================
+            COMPLETE CAB SERVICES FROM BILASPUR
+        ===================================================== */}
+        <section className="bg-white py-14 sm:py-18" id="services">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
             <div className="text-center">
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                Cab Services in Bilaspur
-              </div>
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Complete Mobility Solutions
+              </span>
 
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                One Booking. Multiple Travel Needs.
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Taxi &amp; Car Rental Services{" "}
+                <span className="text-orange-600">in Bilaspur</span>
               </h2>
 
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500">
-                Local travel se lekar long-distance outstation journey tak,
-                Bilaspur se different cab requirements ke liye booking support.
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-7 text-slate-600">
+                Select the service tailored to your itinerary, passenger count,
+                and corporate or family requirements.
               </p>
             </div>
 
             <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
               {SERVICES.map((service) => {
                 const Icon = service.icon;
 
                 return (
-                  <div
+                  <article
                     key={service.title}
-                    className="group rounded-[24px] border border-slate-200 bg-white p-5 shadow-[0_10px_30px_rgba(15,23,42,.04)] transition hover:-translate-y-1 hover:shadow-[0_18px_40px_rgba(15,23,42,.08)]"
+                    className="group rounded-[24px] border border-slate-200 bg-slate-50/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:bg-white hover:shadow-xl"
                   >
-                    <div className="flex items-start gap-4">
-
-                      <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[#071A3A] text-[#FFC400] transition group-hover:bg-[#063B8F]">
-                        <Icon size={21} />
-                      </div>
-
-                      <div>
-                        <h3 className="text-base font-black text-[#071A3A]">
-                          {service.title}
-                        </h3>
-
-                        <p className="mt-2 text-xs leading-5 text-slate-500">
-                          {service.text}
-                        </p>
-                      </div>
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 transition-colors group-hover:bg-orange-500 group-hover:text-white">
+                      <Icon size={21} />
                     </div>
-                  </div>
+
+                    <h3 className="mt-5 text-lg font-black text-slate-950">
+                      {service.title}
+                    </h3>
+
+                    <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
+                      {service.description}
+                    </p>
+
+                    <Link
+                      href={service.href}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-orange-600 hover:text-orange-700"
+                    >
+                      Explore Service
+                      <ChevronRight size={14} />
+                    </Link>
+                  </article>
                 );
               })}
             </div>
           </div>
         </section>
 
-        {/* ===================================================
-            LOCAL BILASPUR COVERAGE
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-          <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
-
-            <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-[0_18px_55px_rgba(15,23,42,.07)] sm:p-9 lg:p-10">
-
-              <div className="grid gap-8 lg:grid-cols-[.75fr_1.25fr] lg:items-center">
-
-                <div>
-                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFC400] text-[#071A3A]">
-                    <MapPin size={22} fill="currentColor" />
-                  </div>
-
-                  <div className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                    Local Coverage
-                  </div>
-
-                  <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A3A]">
-                    Taxi Service Across Bilaspur
-                  </h2>
-
-                  <p className="mt-3 text-sm leading-6 text-slate-500">
-                    Bilaspur city aur surrounding residential, commercial
-                    aur major local areas se cab pickup requirements ke liye
-                    booking enquiry ki ja sakti hai.
-                  </p>
-                </div>
-
-                <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-
-                  {LOCAL_AREAS.map((area) => (
-                    <div
-                      key={area}
-                      className="flex items-center gap-2 rounded-xl border border-slate-100 bg-slate-50 px-3 py-3"
-                    >
-                      <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#FFC400]" />
-
-                      <span className="text-[10px] font-bold leading-4 text-slate-600">
-                        {area}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================
-            FLEET
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] py-12 sm:py-16 lg:py-20">
-          <div
-            id="fleet"
-            className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
-          >
-
-            <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-
-              <div>
-                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                  Our Fleet
-                </div>
-
-                <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                  Choose Your Ride
-                </h2>
-
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500">
-                  Passenger count, luggage aur journey type ke according
-                  suitable vehicle option enquire karein.
-                </p>
-              </div>
-            </div>
-
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
-
-              {FLEET.map((vehicle) => (
-                <div
-                  key={vehicle.name}
-                  className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_12px_35px_rgba(15,23,42,.06)]"
-                >
-
-                  <div className="relative h-[205px] overflow-hidden bg-slate-100">
-
-                    <img
-                      src={vehicle.image}
-                      alt={`${vehicle.name} cab in Bilaspur`}
-                      className="h-full w-full object-contain p-4 transition duration-500 hover:scale-105"
-                    />
-
-                    <div className="absolute left-4 top-4 rounded-full bg-[#071A3A] px-3 py-1.5 text-[9px] font-black text-white">
-                      {vehicle.type}
-                    </div>
-                  </div>
-
-                  <div className="p-5">
-
-                    <h3 className="text-lg font-black text-[#071A3A]">
-                      {vehicle.name}
-                    </h3>
-
-                    <p className="mt-2 text-xs leading-5 text-slate-500">
-                      {vehicle.description}
-                    </p>
-
-                    <div className="mt-4 grid grid-cols-2 gap-2">
-                      <div className="rounded-xl bg-slate-50 px-3 py-2">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
-                          Capacity
-                        </p>
-                        <p className="mt-1 text-[10px] font-black text-slate-700">
-                          {vehicle.capacity}
-                        </p>
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 px-3 py-2">
-                        <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
-                          Luggage
-                        </p>
-                        <p className="mt-1 text-[10px] font-black text-slate-700">
-                          {vehicle.luggage}
-                        </p>
-                      </div>
-                    </div>
-
-                    <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-4">
-                      <span className="text-sm font-black text-[#063B8F]">
-                        {vehicle.price}
-                      </span>
-
-                      <TrackedWhatsAppButton
-                        href={whatsappUrl(
-                          `Namaste Khatu Rides Travels, mujhe Bilaspur se cab book karni hai. Vehicle enquiry: ${vehicle.name}. Please share availability and fare.`
-                        )}
-                        className="flex items-center gap-2 rounded-xl bg-[#00E676] px-3 py-2 text-[9px] font-black text-white transition hover:bg-[#00D467]"
-                      >
-                        <WhatsAppIcon size={15} />
-                        Enquire
-                      </TrackedWhatsAppButton>
-                    </div>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* ===================================================
-            WHY US
-        =================================================== */}
-
-        <section className="bg-[#071A3A] py-12 text-white sm:py-16 lg:py-20">
+        {/* =====================================================
+            LOCAL BILASPUR PICKUP AREAS (18 COLONIES & HUBS)
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr]">
-
+            <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
               <div>
-                <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#FFC400]">
-                  Why Khatu Rides
-                </div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Doorstep Pickup Network
+                </span>
 
-                <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
-                  Bilaspur Se Travel,
-                  <span className="block text-[#FFC400]">
-                    Simple & Direct.
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Bilaspur Local{" "}
+                  <span className="text-orange-600">
+                    Pickup Colonies &amp; Hubs
                   </span>
                 </h2>
 
-                <p className="mt-4 max-w-lg text-sm leading-6 text-slate-300">
-                  Booking ke liye complicated process ki jagah direct
-                  phone aur WhatsApp support. Pickup, destination,
-                  passengers aur vehicle requirement share karke enquiry karein.
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  We cover every residential colony, court complex, railway
+                  station, hospital, and industrial belt across Bilaspur 24/7.
                 </p>
 
-                <TrackedCallButton
-                  href={`tel:+91${PHONE}`}
-                  className="mt-7 inline-flex items-center gap-3 rounded-2xl border-2 border-white bg-[#FF1726] px-5 py-3.5 text-sm font-black text-white shadow-[0_12px_30px_rgba(255,23,38,.25)] transition hover:-translate-y-1 hover:bg-[#E90012]"
-                >
-                  <Phone size={18} fill="currentColor" />
-                  Call {PHONE_DISPLAY}
-                  <ArrowRight size={16} />
-                </TrackedCallButton>
+                <div className="mt-6 flex items-center gap-3 rounded-2xl border border-orange-200 bg-white p-4 shadow-xs">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                    <MapPin size={18} fill="currentColor" />
+                  </div>
+
+                  <div>
+                    <p className="text-xs font-black text-slate-950">
+                      Zero Pickup Delay
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                      Share your Google Maps pin or landmark for quick dispatch.
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-
-                {WHY_US.map((item, index) => (
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {LOCAL_AREAS.map((area) => (
                   <div
-                    key={item.title}
-                    className="rounded-[22px] border border-white/10 bg-white/[0.06] p-5 backdrop-blur"
+                    key={area}
+                    className="flex min-h-[62px] items-center rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-2xs transition hover:border-orange-300"
                   >
-                    <div className="flex items-start gap-3">
-
-                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[#FFC400] text-[#071A3A]">
-                        <span className="text-xs font-black">
-                          0{index + 1}
-                        </span>
-                      </div>
-
-                      <div>
-                        <h3 className="text-sm font-black text-white">
-                          {item.title}
-                        </h3>
-
-                        <p className="mt-2 text-[11px] leading-5 text-slate-400">
-                          {item.text}
-                        </p>
-                      </div>
+                    <div className="flex items-start gap-2">
+                      <MapPin
+                        size={14}
+                        className="mt-0.5 shrink-0 text-orange-500"
+                      />
+                      <span className="text-xs font-bold leading-5 text-slate-800">
+                        {area}
+                      </span>
                     </div>
                   </div>
                 ))}
@@ -1248,149 +1283,228 @@ export default function BilaspurCabPage() {
           </div>
         </section>
 
-        {/* ===================================================
-            REVIEWS
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
+        {/* =====================================================
+            COMFORTABLE AC FLEET
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-white py-14 sm:py-18"
+          id="fleet"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Sanitized &amp; Verified Fleet
+                </span>
 
-            <div className="mb-8 text-center">
-
-              <div className="inline-flex items-center gap-2 rounded-full bg-[#FFF4C2] px-3 py-2 text-[9px] font-black uppercase tracking-[0.18em] text-[#8A6400]">
-                <Star size={13} fill="currentColor" />
-                Customer Experience
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Choose Your{" "}
+                  <span className="text-orange-600">Bilaspur Cab</span>
+                </h2>
               </div>
 
-              <h2 className="mt-3 text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                What Our Customers Say
-              </h2>
+              <TrackedWhatsAppButton
+                href={heroWhatsApp}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-xs font-black text-white transition hover:bg-slate-800"
+              >
+                Check Live Car Availability
+                <ArrowRight size={14} />
+              </TrackedWhatsAppButton>
+            </div>
 
-              <p className="mx-auto mt-2 max-w-xl text-sm text-slate-500">
-                Real customer feedback and travel experiences from Khatu Rides.
-              </p>
+            <div className="mt-9 grid gap-5 md:grid-cols-3">
+              {VEHICLES.map((vehicle) => (
+                <article
+                  key={vehicle.name}
+                  className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <div className="relative h-[210px] overflow-hidden bg-slate-100">
+                    <img
+                      src={vehicle.image}
+                      alt={`${vehicle.name} taxi service in Bilaspur`}
+                      className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                      loading="lazy"
+                    />
+
+                    <div className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-950 shadow">
+                      {vehicle.type}
+                    </div>
+                  </div>
+
+                  <div className="p-5">
+                    <h3 className="text-xl font-black text-slate-950">
+                      {vehicle.name}
+                    </h3>
+
+                    <div className="mt-4 grid grid-cols-2 gap-2">
+                      {vehicle.details.map((detail) => (
+                        <div
+                          key={detail}
+                          className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700"
+                        >
+                          {detail}
+                        </div>
+                      ))}
+                    </div>
+
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        `Namaste Khatu Rides Travels, mujhe Bilaspur se ${vehicle.name} book karni hai. Please availability aur fare share karein.`
+                      )}
+                      className="mt-5 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-xs font-black text-white transition hover:bg-emerald-600"
+                    >
+                      <WhatsAppIcon size={17} />
+                      Book{" "}
+                      {vehicle.name
+                        .replace("Maruti Suzuki ", "")
+                        .replace("Toyota ", "")}
+                    </TrackedWhatsAppButton>
+                  </div>
+                </article>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            WHY CHOOSE KHATU RIDES
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Trusted Across Bilaspur &amp; CG
+              </span>
+
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Why Travellers Choose{" "}
+                <span className="text-orange-600">
+                  Khatu Rides in Bilaspur
+                </span>
+              </h2>
+            </div>
+
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+              {[
+                {
+                  icon: ShieldCheck,
+                  title: "Verified Chauffeurs",
+                  text: "Background-checked, polite highway drivers familiar with Bilaspur, Korba, Raipur & hill routes.",
+                },
+                {
+                  icon: WalletCards,
+                  title: "Zero Return Fare",
+                  text: "Pay strictly for one-way drops to Raipur Airport, Korba, Dipka, Ambikapur & Raigarh.",
+                },
+                {
+                  icon: Clock3,
+                  title: "24/7 Train & Flight Sync",
+                  text: "On-time pickups at Bilaspur Junction, Uslapur Station & Chakarbhata Airport.",
+                },
+                {
+                  icon: Zap,
+                  title: "GST Corporate Billing",
+                  text: "Proper GST invoices for High Court advocates, SECL HQ, NTPC Sipat & corporate accounts.",
+                },
+              ].map((item) => {
+                const Icon = item.icon;
+
+                return (
+                  <div
+                    key={item.title}
+                    className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-2xs"
+                  >
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                      <Icon size={20} />
+                    </div>
+
+                    <h3 className="mt-4 text-base font-black text-slate-950">
+                      {item.title}
+                    </h3>
+
+                    <p className="mt-2 text-xs font-medium leading-5 text-slate-600">
+                      {item.text}
+                    </p>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            GOOGLE REVIEWS
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-white py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  4.9★ Rated Cab Service
+                </span>
+                <h2 className="mt-2 text-3xl font-black text-slate-950">
+                  What Our Bilaspur &amp; Chhattisgarh Passengers Say
+                </h2>
+              </div>
+
+              <div className="flex items-center gap-1.5">
+                <div className="flex text-amber-400">
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                </div>
+                <span className="text-xs font-black text-slate-700">
+                  4.9 / 5 Google Reviews
+                </span>
+              </div>
             </div>
 
             <ReviewsCarousel />
           </div>
         </section>
 
-        {/* ===================================================
-            SEO CONTENT
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] py-12 sm:py-16 lg:py-20">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
-            <article className="rounded-[30px] border border-slate-200 bg-white p-6 shadow-[0_12px_35px_rgba(15,23,42,.05)] sm:p-9 lg:p-10">
-
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                Bilaspur Taxi Service
-              </div>
-
-              <h2 className="mt-3 text-2xl font-black tracking-tight text-[#071A3A] sm:text-3xl">
-                Bilaspur Taxi Service & Outstation Cab Booking
-              </h2>
-
-              <div className="mt-6 space-y-5 text-sm leading-7 text-slate-600 sm:text-base">
-
-                <p>
-                  Khatu Rides Travels provides taxi and cab booking assistance
-                  from Bilaspur for local travel, one-way journeys, round trips,
-                  airport transfers and outstation travel. Customers can contact
-                  the booking team directly by phone or WhatsApp and share their
-                  pickup location, destination, travel date and passenger
-                  requirements.
-                </p>
-
-                <p>
-                  Bilaspur se Raipur taxi aur Bilaspur to Korba taxi important
-                  intercity travel requirements ke liye book ki ja sakti hai.
-                  Business travel, family journeys, personal travel aur regional
-                  connectivity ke liye suitable vehicle options enquire kiye ja
-                  sakte hain.
-                </p>
-
-                <p>
-                  Bilaspur to Raipur Airport cab booking un customers ke liye
-                  useful hai jinko Raipur ke Swami Vivekananda Airport tak
-                  scheduled road transfer chahiye. Airport journey ke liye
-                  advance booking me pickup location aur flight-related timing
-                  requirements discuss ki ja sakti hain.
-                </p>
-
-                <p>
-                  Bilaspur taxi service ke through Sarkanda, Mangla, Telipara,
-                  Torwa, Vyapar Vihar, Rajkishore Nagar, Mopka, Sakri aur
-                  surrounding areas se pickup requirements ke liye enquiry ki
-                  ja sakti hai. Local pickup ke saath Chhattisgarh ke other
-                  destinations ke liye outstation cab requirements bhi share
-                  ki ja sakti hain.
-                </p>
-
-                <p>
-                  Vehicle selection passenger count aur luggage ke according
-                  kiya ja sakta hai. Small groups ke liye sedan, family aur
-                  larger groups ke liye MUV, aur premium long-distance travel
-                  ke liye Innova Crysta jaise options enquire kiye ja sakte hain.
-                </p>
-
-                <p>
-                  Bilaspur se taxi book karne ke liye{" "}
-                  <a
-                    href={`tel:+91${PHONE}`}
-                    className="font-black text-[#063B8F] hover:text-[#FF1726]"
-                  >
-                    {PHONE_DISPLAY}
-                  </a>{" "}
-                  par call karein ya WhatsApp par apni journey details share
-                  karein.
-                </p>
-              </div>
-            </article>
-          </div>
-        </section>
-
-        {/* ===================================================
-            FAQ
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
+        {/* =====================================================
+            HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18"
+          id="faq"
+        >
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Answers for Travellers
+              </span>
 
-              <div className="text-[10px] font-black uppercase tracking-[0.2em] text-[#063B8F]">
-                Frequently Asked Questions
-              </div>
-
-              <h2 className="mt-2 text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Bilaspur Cab Booking FAQs
+              <h2 className="mt-2.5 text-3xl font-black text-slate-950 sm:text-4xl">
+                Bilaspur Taxi &amp; Outstation Cab FAQs
               </h2>
 
-              <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-500">
-                Bilaspur taxi booking se related common questions.
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-600">
+                Everything you need to know about booking one-way cabs, Uslapur
+                &amp; Bilaspur Junction pickups, Raipur Airport drops, and
+                hourly rentals from Bilaspur.
               </p>
             </div>
 
             <div className="mt-8 space-y-3">
-
-              {FAQS.map((faq) => (
+              {FAQS.map((faq, idx) => (
                 <details
                   key={faq.q}
-                  className="group rounded-2xl border border-slate-200 bg-slate-50 p-5 open:bg-white open:shadow-[0_10px_30px_rgba(15,23,42,.05)]"
+                  open={idx === 0}
+                  className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-2xs transition open:border-orange-300 open:shadow-md"
                 >
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-5 text-sm font-black text-[#071A3A]">
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-slate-950 sm:text-base [&::-webkit-details-marker]:hidden">
                     <span>{faq.q}</span>
-
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#071A3A] text-white transition group-open:rotate-45">
-                      <span className="text-xl font-light leading-none">
-                        +
-                      </span>
-                    </span>
+                    <ChevronRight
+                      size={18}
+                      className="shrink-0 text-orange-600 transition-transform duration-200 group-open:rotate-90"
+                    />
                   </summary>
 
-                  <p className="mt-4 border-t border-slate-100 pt-4 text-xs leading-6 text-slate-500 sm:text-sm">
+                  <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-medium leading-6 text-slate-600 sm:text-sm">
                     {faq.a}
                   </p>
                 </details>
@@ -1399,169 +1513,57 @@ export default function BilaspurCabPage() {
           </div>
         </section>
 
-        {/* ===================================================
-            FINAL CTA
-        =================================================== */}
-
-        <section className="bg-[#F4F7FB] px-4 py-10 sm:px-6 sm:py-16 lg:px-8">
-
-          <div className="mx-auto max-w-7xl overflow-hidden rounded-[32px] bg-[#071A3A] px-6 py-9 shadow-2xl sm:px-10 sm:py-12 lg:px-14">
-
-            <div className="grid items-center gap-8 lg:grid-cols-[1fr_auto]">
-
-              <div>
-
-                <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/10 px-3 py-2 text-[9px] font-black uppercase tracking-[0.18em] text-[#FFC400]">
-                  <span className="h-2 w-2 rounded-full bg-[#FFC400]" />
-                  Bilaspur Cab Booking
-                </div>
-
-                <h2 className="mt-4 max-w-3xl text-3xl font-black tracking-tight text-white sm:text-4xl">
-                  Bilaspur Se Cab Book Karni Hai?
-                </h2>
-
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-300">
-                  Pickup, destination, date aur passengers ki details share
-                  karein. Booking requirement ke liye directly call ya
-                  WhatsApp par enquiry karein.
-                </p>
-
-                <div className="mt-4 flex flex-wrap items-center gap-3 text-[10px] font-bold text-slate-400">
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-[#FFC400]" />
-                    One Way
-                  </span>
-
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-[#FFC400]" />
-                    Round Trip
-                  </span>
-
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-[#FFC400]" />
-                    Airport
-                  </span>
-
-                  <span className="flex items-center gap-1.5">
-                    <CheckCircle2 size={14} className="text-[#FFC400]" />
-                    Outstation
-                  </span>
-                </div>
+        {/* =====================================================
+            FINAL CTA BANNER
+        ===================================================== */}
+        <section className="bg-gradient-to-r from-[#061735] via-[#0a2554] to-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="overflow-hidden rounded-[32px] border border-white/15 bg-white/[0.06] p-7 text-center backdrop-blur sm:p-10">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400 text-slate-950 shadow-lg">
+                <Car size={26} />
               </div>
 
-              <div className="flex flex-col gap-3 sm:flex-row lg:flex-col">
+              <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                Book Your Bilaspur Taxi in Under 2 Minutes
+              </h2>
 
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-300">
+                Raipur Airport, Korba, Dipka, Ambikapur, Mainpat, Amarkantak,
+                Raigarh, Mungeli, or Uslapur Station — call or WhatsApp our 24/7
+                dispatch desk now.
+              </p>
+
+              <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
                 <TrackedCallButton
-                  href={`tel:+91${PHONE}`}
-                  className="flex min-h-[56px] items-center justify-center gap-3 rounded-2xl border-2 border-white bg-[#FF1726] px-6 text-sm font-black text-white shadow-[0_12px_30px_rgba(255,23,38,.30)] transition hover:bg-[#E90012]"
+                  href={`tel:+91${BILASPUR_DESK_PHONE}`}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-orange-500 px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-orange-600"
                 >
                   <Phone size={18} fill="currentColor" />
-                  Call Now
-                  <ArrowRight size={16} />
+                  Call {BILASPUR_DESK_DISPLAY}
                 </TrackedCallButton>
 
                 <TrackedWhatsAppButton
-                  href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                  className="flex min-h-[56px] items-center justify-center gap-3 rounded-2xl border-2 border-white/20 bg-[#00E676] px-6 text-sm font-black text-white shadow-[0_12px_30px_rgba(0,230,118,.25)] transition hover:bg-[#00D467]"
+                  href={heroWhatsApp}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-emerald-600"
                 >
                   <WhatsAppIcon size={20} />
-                  WhatsApp
-                  <ArrowRight size={16} />
+                  WhatsApp Booking
                 </TrackedWhatsAppButton>
-
               </div>
             </div>
           </div>
         </section>
+
+        {/* =====================================================
+            FOOTER
+        ===================================================== */}
+        <Footer />
+
+        {/* =====================================================
+            MOBILE EXPANDABLE FLOATING CALL + WHATSAPP BUTTON
+        ===================================================== */}
+        <ExpandableFloatingActions />
       </main>
-
-      {/* =====================================================
-          FOOTER
-      ===================================================== */}
-
-      <Footer />
-
-      {/* =====================================================
-          MOBILE FLOATING ACTION
-      ===================================================== */}
-
-      <div className="fixed bottom-5 right-4 z-[80] sm:hidden">
-
-        <details className="group relative">
-
-          {/* =================================================
-              RED PHONE TOGGLE
-          ================================================= */}
-
-          <summary className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-[#FF1726] text-white shadow-[0_10px_30px_rgba(255,23,38,.45),0_0_35px_rgba(255,23,38,.25)] transition-all duration-300 hover:scale-105 hover:bg-[#E90012]">
-            <Phone
-              size={25}
-              strokeWidth={2.8}
-              fill="currentColor"
-            />
-          </summary>
-
-          {/* =================================================
-              EXPANDED ACTIONS
-          ================================================= */}
-
-          <div className="absolute bottom-[68px] right-0 flex flex-col gap-3">
-
-            {/* CALL */}
-
-            <TrackedCallButton
-              href={`tel:+91${PHONE}`}
-              className="flex min-h-[70px] min-w-[210px] items-center gap-4 rounded-2xl border-2 border-white/20 bg-[#FF1726] px-4 text-white shadow-[0_10px_35px_rgba(255,23,38,.40),0_0_35px_rgba(255,23,38,.20)]"
-            >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#FF1726] shadow-lg">
-                <Phone
-                  size={23}
-                  fill="currentColor"
-                />
-              </span>
-
-              <span className="text-left">
-                <span className="block text-[9px] font-black uppercase tracking-[0.15em] text-red-100">
-                  Direct Booking
-                </span>
-
-                <span className="mt-0.5 block text-base font-black">
-                  Call Now
-                </span>
-
-                <span className="block text-[10px] font-bold text-red-100">
-                  {PHONE_DISPLAY}
-                </span>
-              </span>
-            </TrackedCallButton>
-
-            {/* WHATSAPP */}
-
-            <TrackedWhatsAppButton
-              href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-              className="flex min-h-[70px] min-w-[210px] items-center gap-4 rounded-2xl border-2 border-white/20 bg-[#00E676] px-4 text-white shadow-[0_10px_35px_rgba(0,230,118,.38),0_0_35px_rgba(0,230,118,.20)]"
-            >
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white/20 shadow-lg">
-                <WhatsAppIcon size={25} />
-              </span>
-
-              <span className="text-left">
-                <span className="block text-[9px] font-black uppercase tracking-[0.15em] text-green-50">
-                  Quick Enquiry
-                </span>
-
-                <span className="mt-0.5 block text-base font-black">
-                  WhatsApp
-                </span>
-
-                <span className="block text-[10px] font-bold text-green-50">
-                  Chat for Booking
-                </span>
-              </span>
-            </TrackedWhatsAppButton>
-          </div>
-        </details>
-      </div>
     </>
   );
 }

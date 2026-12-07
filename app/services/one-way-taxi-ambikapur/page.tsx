@@ -1,289 +1,78 @@
+// app/cabs/ambikapur/page.tsx
+
 import type { Metadata } from "next";
 import Link from "next/link";
 import {
   ArrowRight,
+  Building2,
   Car,
   CheckCircle2,
   ChevronRight,
   Clock3,
+  Factory,
   MapPin,
   Navigation,
   Phone,
   Plane,
+  Plus,
+  Route,
   ShieldCheck,
+  Sparkles,
   Star,
   TrainFront,
-  Users,
+  WalletCards,
+  Zap,
 } from "lucide-react";
 
+import Navbar from "@/components/landing/Navbar";
+import FareCalculator from "@/components/FareCalculator";
 import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
 
 /* =========================================================
-   BRAND / CONTACT
+   SITE & AMBIKAPUR HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
 ========================================================= */
 
-const SITE_URL = "https://www.khaturidescg.in";
+const SITE_URL = "https://khaturidescg.in";
+const PAGE_URL = `${SITE_URL}/cabs/ambikapur`;
+const BUSINESS_NAME = "Khatu Rides Travels Co.";
 
-const PHONE = "9244137353";
-const PHONE_DISPLAY = "+91 92441 37353";
-const WHATSAPP = "919244137353";
+// Korba Head Office handles North CG (Ambikapur, Surguja, Korba, Bilaspur, Ranchi, Varanasi)
+const AMBIKAPUR_DESK_PHONE = "9893694232";
+const AMBIKAPUR_DESK_DISPLAY = "+91 98936 94232";
+const RAIPUR_PHONE = "9244137353";
+const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
+const WHATSAPP = "919893694232";
+const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
-const whatsappUrl = (message: string) =>
-  `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+function waLink(message: string) {
+  return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
+}
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, I want to book a taxi from Ambikapur. Please share availability and booking details.";
-
-/* =========================================================
-   AMBIKAPUR POPULAR ROUTES
-========================================================= */
-
-const ROUTES = [
-  {
-    from: "Ambikapur",
-    to: "Korba",
-    slug: "ambikapur-to-korba-taxi",
-    distance: "Approx. 185 KM",
-    type: "One Way Cab",
-    badge: "Most Booked",
-  },
-  {
-    from: "Ambikapur",
-    to: "Raipur",
-    slug: "ambikapur-to-raipur-taxi",
-    distance: "Approx. 330 KM",
-    type: "One Way Cab",
-    badge: "Popular",
-  },
-  {
-    from: "Ambikapur",
-    to: "Bilaspur",
-    slug: "ambikapur-to-bilaspur-taxi",
-    distance: "Intercity Route",
-    type: "One Way Cab",
-    badge: "Popular",
-  },
-  {
-    from: "Ambikapur",
-    to: "Raigarh",
-    slug: "ambikapur-to-raigarh-taxi",
-    distance: "Intercity Route",
-    type: "One Way Cab",
-    badge: "Popular",
-  },
-  {
-    from: "Ambikapur",
-    to: "Jashpur",
-    slug: "ambikapur-to-jashpur-taxi",
-    distance: "Regional Route",
-    type: "One Way Cab",
-    badge: "Regional",
-  },
-  {
-    from: "Ambikapur",
-    to: "Manendragarh",
-    slug: "ambikapur-to-manendragarh-taxi",
-    distance: "Regional Route",
-    type: "One Way Cab",
-    badge: "Regional",
-  },
-  {
-    from: "Ambikapur",
-    to: "Surajpur",
-    slug: "ambikapur-to-surajpur-taxi",
-    distance: "Nearby Route",
-    type: "Local / Outstation",
-    badge: "Nearby",
-  },
-  {
-    from: "Ambikapur",
-    to: "Koriya",
-    slug: "ambikapur-to-koriya-taxi",
-    distance: "Regional Route",
-    type: "Outstation Cab",
-    badge: "Regional",
-  },
-];
-
-/* =========================================================
-   AIRPORT / RAILWAY TRANSFERS
-========================================================= */
-
-const TRANSFERS = [
-  {
-    icon: Plane,
-    title: "Ambikapur to Raipur Airport",
-    description:
-      "Pre-book a comfortable intercity cab from Ambikapur for scheduled airport travel.",
-    href: "/routes/ambikapur-to-raipur-airport-cab",
-  },
-  {
-    icon: TrainFront,
-    title: "Ambikapur Railway Transfer",
-    description:
-      "Book a cab for railway station pickup, drop and connecting journeys from Ambikapur.",
-    href: "/routes/ambikapur-to-railway-station-cab",
-  },
-  {
-    icon: Navigation,
-    title: "Ambikapur Outstation Cab",
-    description:
-      "Plan long-distance travel from Ambikapur with sedan, MUV and premium vehicle options.",
-    href: "/services/outstation-cab",
-  },
-];
-
-/* =========================================================
-   SERVICES
-========================================================= */
-
-const SERVICES = [
-  {
-    icon: Navigation,
-    title: "One Way Taxi",
-    text: "Book a direct one-way cab from Ambikapur to major cities, towns and nearby destinations.",
-  },
-  {
-    icon: Car,
-    title: "Round Trip Cab",
-    text: "Comfortable round-trip taxi service for family visits, business travel and personal journeys.",
-  },
-  {
-    icon: Plane,
-    title: "Airport Transfer",
-    text: "Pre-booked airport cab service for customers travelling from Ambikapur towards major airports.",
-  },
-  {
-    icon: Users,
-    title: "Family & Group Travel",
-    text: "Spacious vehicles for families, groups and passengers travelling with luggage.",
-  },
-  {
-    icon: TrainFront,
-    title: "Railway Transfer",
-    text: "Convenient cab booking for railway station pickup, drop and connecting travel.",
-  },
-  {
-    icon: Clock3,
-    title: "Outstation Cab",
-    text: "Reliable long-distance cab options from Ambikapur for business and personal travel.",
-  },
-];
-
-/* =========================================================
-   FLEET
-========================================================= */
-
-const FLEET = [
-  {
-    name: "Maruti Suzuki Dzire",
-    type: "Premium Sedan",
-    image: "/dezire.png",
-    passengers: "4 Passengers",
-    luggage: "2 Bags",
-    bestFor: ["Couples", "Small Family", "Business"],
-    description:
-      "A comfortable sedan for one-way journeys, business travel, airport transfers and regular outstation trips.",
-  },
-  {
-    name: "Maruti Suzuki Ertiga",
-    type: "Family MUV",
-    image: "/ertiga.png",
-    passengers: "6+1 Seater",
-    luggage: "4 Bags",
-    bestFor: ["Families", "Groups", "Long Trips"],
-    description:
-      "A spacious MUV for family travel, group journeys and longer routes from Ambikapur.",
-  },
-  {
-    name: "Toyota Innova Crysta",
-    type: "Premium SUV",
-    image: "/crysta.png",
-    passengers: "7 Passengers",
-    luggage: "Large Luggage",
-    bestFor: ["Premium Travel", "Families", "Corporate"],
-    description:
-      "Premium SUV comfort for long-distance journeys, family travel and executive requirements.",
-  },
-];
-
-/* =========================================================
-   AMBIKAPUR LOCAL AREAS
-========================================================= */
-
-const LOCAL_AREAS = [
-  "Ambikapur City",
-  "Gandhinagar",
-  "Manendragarh Road",
-  "Bilaspur Road",
-  "Raigarh Road",
-  "Darri Para",
-  "Sadar Road",
-  "Banaras Road",
-  "Namnakala",
-  "Bishunpur",
-];
-
-/* =========================================================
-   FAQ
-========================================================= */
-
-const FAQS = [
-  {
-    question: "How can I book a taxi from Ambikapur?",
-    answer:
-      "You can contact Khatu Rides Travels directly through the Call Now or WhatsApp buttons on this page. Share your pickup location, destination, travel date and preferred vehicle to discuss availability.",
-  },
-  {
-    question: "Can I book an Ambikapur to Korba taxi?",
-    answer:
-      "Yes. Ambikapur to Korba cab booking is available for one-way and return travel requirements, subject to vehicle availability.",
-  },
-  {
-    question: "Is Ambikapur to Raipur cab service available?",
-    answer:
-      "Yes. Customers can enquire about Ambikapur to Raipur one-way and round-trip cab requirements. Airport and other connecting travel can also be discussed during booking.",
-  },
-  {
-    question: "Can I book an airport taxi from Ambikapur?",
-    answer:
-      "Yes. Airport transfer requirements can be pre-booked from Ambikapur. Share your flight schedule and pickup details with the booking team.",
-  },
-  {
-    question: "Which cab is suitable for family travel from Ambikapur?",
-    answer:
-      "The Dzire is suitable for smaller groups, while the Ertiga and Innova Crysta provide additional passenger and luggage space for larger families and groups.",
-  },
-  {
-    question: "Does Khatu Rides provide outstation cab service from Ambikapur?",
-    answer:
-      "Yes. Outstation taxi enquiries are accepted from Ambikapur for intercity and long-distance travel, subject to route and vehicle availability.",
-  },
-];
+  "Namaste Khatu Rides Travels, I want to book a taxi from Ambikapur. Please share available vehicles and one-way/round-trip fare.";
 
 /* =========================================================
    WHATSAPP ICON
 ========================================================= */
 
-function WhatsAppIcon({ size = 22 }: { size?: number }) {
+function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
     <svg
+      viewBox="0 0 32 32"
       width={size}
       height={size}
-      viewBox="0 0 32 32"
       fill="none"
       aria-hidden="true"
     >
       <path
-        d="M27.2 4.7A15.1 15.1 0 0 0 16.1.1C7.8.1 1.1 6.8 1.1 15.1c0 2.6.7 5.1 1.9 7.3L.9 31.9l9.8-2.6a15 15 0 0 0 5.4 1c8.3 0 15-6.7 15-15 0-4-1.5-7.7-3.9-10.6Z"
+        d="M16 3.25C9.04 3.25 3.4 8.89 3.4 15.85c0 2.22.58 4.31 1.69 6.14L3.25 28.75l6.94-1.8a12.5 12.5 0 0 0 5.81 1.43h.01c6.95 0 12.59-5.64 12.59-12.6C28.6 8.89 22.96 3.25 16 3.25Z"
         fill="currentColor"
       />
-
       <path
-        d="M23.5 18.7c-.4-.2-2.4-1.2-2.8-1.3-.4-.1-.6-.2-.9.2-.3.4-1 1.3-1.2 1.5-.2.3-.5.3-.9.1-.4-.2-1.6-.6-3-1.9-1.1-1-1.9-2.2-2.1-2.6-.2-.4 0-.6.2-.8.2-.2.4-.5.6-.7.2-.2.3-.4.4-.7.1-.3 0-.5 0-.7-.1-.2-.9-2.2-1.2-3-.3-.7-.7-.6-.9-.6h-.8c-.3 0-.7.1-1 .5-.3.4-1.3 1.3-1.3 3.2s1.3 3.7 1.5 4c.2.3 2.5 3.8 6 5.3.8.4 1.6.6 2.1.8.9.3 1.7.2 2.3.1.7-.1 2.4-1 2.7-2 .3-1 .3-1.8.2-2-.1-.2-.4-.3-.8-.5Z"
+        d="M11.05 9.85c.25-.28.53-.3.77-.3.2 0 .42 0 .61.01.2.01.46-.08.72.47.26.56.9 2.19.98 2.35.08.16.13.35.02.56-.1.2-.15.35-.3.54-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.07 1.3 2.37 1.45.3.15.48.13.66-.08.18-.2.76-.89.96-1.2.2-.31.4-.25.67-.15.28.1 1.75.83 2.05.98.3.15.5.23.57.36.08.13.08.77-.18 1.5-.25.72-1.47 1.38-2.03 1.46-.52.08-1.18.12-1.9-.12-.44-.15-1-.32-1.72-.64-3.03-1.3-5-4.33-5.15-4.53-.15-.2-1.23-1.64-1.23-3.13 0-1.48.77-2.2 1.05-2.5Z"
         fill="white"
       />
     </svg>
@@ -291,1335 +80,1493 @@ function WhatsAppIcon({ size = 22 }: { size?: number }) {
 }
 
 /* =========================================================
-   METADATA
+   MAJOR CHHATTISGARH & INTERSTATE HUBS CONNECTED FROM AMBIKAPUR
+========================================================= */
+
+const MAJOR_HUBS = [
+  {
+    name: "Korba",
+    slug: "korba",
+    distance: "185 km • ~4 hrs",
+    highway: "via NH-130 (Udaipur & Katghora)",
+    region: "Power & Coal Hub of CG",
+    routeHref: "/cab-service/ambikapur-to-korba",
+    description:
+      "Most booked Ambikapur to Korba one-way cab with zero return fare for Bus Stand Road, BALCO Township, NTPC Jamnipali, Dipka, Gevra & Kusmunda.",
+    subHubs: [
+      { label: "Katghora", href: "/taxi-service-in-katghora" },
+      { label: "Dipka", href: "/taxi-service-in-dipka" },
+      { label: "Gevra", href: "/taxi-service-in-gevra" },
+      { label: "Kusmunda", href: "/taxi-service-in-kusmunda" },
+      { label: "BALCO", href: "/taxi-service-in-balco" },
+      { label: "Champa", href: "/taxi-service-in-champa" },
+    ],
+  },
+  {
+    name: "Raipur & Mana Airport",
+    slug: "raipur",
+    distance: "340 km • ~6.5 hrs",
+    highway: "via NH-130 (Katghora & Bilaspur)",
+    region: "Capital & Airport Corridor",
+    routeHref: "/cab-service/ambikapur-to-raipur",
+    description:
+      "Direct 24/7 Ambikapur to Raipur & Swami Vivekananda Airport (Mana) cab service for early-morning flights, AIIMS visits, Mantralaya & business trips.",
+    subHubs: [
+      { label: "Raipur Airport", href: "/airport-taxi/ambikapur-to-raipur-airport" },
+      { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
+      { label: "Bhilai", href: "/taxi-service-in-bhilai" },
+      { label: "Durg", href: "/taxi-service-in-durg" },
+      { label: "Rajnandgaon", href: "/taxi-service-in-rajnandgaon" },
+    ],
+  },
+  {
+    name: "Bilaspur",
+    slug: "bilaspur",
+    distance: "225 km • ~4.5 hrs",
+    highway: "via NH-130 (Udaipur & Pali)",
+    region: "High Court & Railway Hub",
+    routeHref: "/cab-service/ambikapur-to-bilaspur",
+    description:
+      "Punctual Ambikapur to Bilaspur one-way & round-trip taxi for Bilaspur Junction, Uslapur Station, Chhattisgarh High Court (Bodri) & Apollo Hospital.",
+    subHubs: [
+      { label: "Bilaspur City", href: "/taxi-service-in-bilaspur" },
+      { label: "Uslapur Station", href: "/taxi-service-in-uslapur" },
+      { label: "Ratanpur", href: "/taxi-service-in-ratanpur" },
+      { label: "Pendra", href: "/taxi-service-in-pendra" },
+      { label: "Amarkantak", href: "/taxi-service-in-amarkantak" },
+    ],
+  },
+  {
+    name: "Mainpat Hill Station",
+    slug: "mainpat",
+    distance: "50 - 55 km • ~1.2 hrs",
+    highway: "via Darima & Kamleshwarpur",
+    region: "Shimla of Chhattisgarh",
+    routeHref: "/tour-packages/ambikapur-to-mainpat-tour",
+    description:
+      "Same-day sightseeing & 2-3 day weekend tour cabs from Ambikapur to Mainpat covering Ulta Pani, Tiger Point, Fish Point, Jaljali & Buddhist Monastery.",
+    subHubs: [
+      { label: "Mainpat Taxi", href: "/taxi-service-in-mainpat" },
+      { label: "Lakhanpur", href: "/taxi-service-in-lakhanpur" },
+      { label: "Korba to Mainpat", href: "/tour-packages/korba-to-mainpat-tour" },
+    ],
+  },
+  {
+    name: "Raigarh & Jharsuguda",
+    slug: "raigarh",
+    distance: "215 km • ~4.5 hrs",
+    highway: "via Sitapur & Pathalgaon",
+    region: "Eastern Industrial & Odisha Belt",
+    routeHref: "/cab-service/ambikapur-to-raigarh",
+    description:
+      "Reliable Ambikapur to Raigarh cab for JSPL Jindal Nagar, Pathalgaon, Gharghoda, and onward Veer Surendra Sai Airport (Jharsuguda) transfers.",
+    subHubs: [
+      { label: "Pathalgaon", href: "/taxi-service-in-pathalgaon" },
+      { label: "Jashpur", href: "/taxi-service-in-jashpur" },
+      { label: "Gharghoda", href: "/taxi-service-in-gharghoda" },
+      { label: "Jharsuguda Airport", href: "/airport-taxi/ambikapur-to-jharsuguda-airport" },
+      { label: "Sambalpur", href: "/taxi-service-in-sambalpur" },
+    ],
+  },
+  {
+    name: "Varanasi, Prayagraj & Ayodhya",
+    slug: "varanasi",
+    distance: "335 km • ~7.5 hrs",
+    highway: "via Wadrafnagar & Renukoot",
+    region: "UP Pilgrimage & Airport Corridor",
+    routeHref: "/outstation-cabs/ambikapur-to-varanasi",
+    description:
+      "Direct interstate AC cabs from Ambikapur to Varanasi (Babatpur Airport & Kashi Vishwanath), Renukoot, Sonbhadra, Prayagraj & Ayodhya Ram Mandir.",
+    subHubs: [
+      { label: "Wadrafnagar", href: "/taxi-service-in-wadrafnagar" },
+      { label: "Renukoot", href: "/taxi-service-in-renukoot" },
+      { label: "Sonbhadra", href: "/taxi-service-in-sonbhadra" },
+      { label: "Prayagraj", href: "/outstation-cabs/ambikapur-to-prayagraj" },
+      { label: "Ayodhya", href: "/outstation-cabs/ambikapur-to-ayodhya" },
+    ],
+  },
+  {
+    name: "Ranchi, Garhwa & Patna",
+    slug: "ranchi",
+    distance: "150 - 315 km • ~3.5 - 7 hrs",
+    highway: "via Ramanujganj / Gumla NH-43",
+    region: "Jharkhand & Bihar Corridor",
+    routeHref: "/outstation-cabs/ambikapur-to-ranchi",
+    description:
+      "Interstate one-way & round-trip cabs from Ambikapur to Ramanujganj, Garhwa, Daltonganj, Birsa Munda Airport (Ranchi), Sasaram, Gaya & Patna.",
+    subHubs: [
+      { label: "Balrampur", href: "/taxi-service-in-balrampur" },
+      { label: "Ramanujganj", href: "/taxi-service-in-ramanujganj" },
+      { label: "Garhwa", href: "/outstation-cabs/ambikapur-to-garhwa" },
+      { label: "Daltonganj", href: "/outstation-cabs/ambikapur-to-daltonganj" },
+      { label: "Patna", href: "/outstation-cabs/ambikapur-to-patna" },
+    ],
+  },
+  {
+    name: "Surajpur, Bishrampur & Koriya",
+    slug: "surajpur",
+    distance: "35 - 110 km • ~1 - 2.5 hrs",
+    highway: "via NH-43 Surguja Belt",
+    region: "Surguja & SECL Coal Belt",
+    routeHref: "/cab-service/ambikapur-to-surajpur",
+    description:
+      "Quick local & outstation cabs from Ambikapur to Surajpur, SECL Bishrampur, Baikunthpur (Koriya), and Manendragarh.",
+    subHubs: [
+      { label: "Surajpur", href: "/taxi-service-in-surajpur" },
+      { label: "Bishrampur", href: "/taxi-service-in-bishrampur" },
+      { label: "Baikunthpur", href: "/taxi-service-in-baikunthpur" },
+      { label: "Manendragarh", href: "/taxi-service-in-manendragarh" },
+    ],
+  },
+  {
+    name: "Amarkantak Pilgrimage",
+    slug: "amarkantak",
+    distance: "215 km • ~4.5 hrs",
+    highway: "via Manendragarh / Pendra",
+    region: "Narmada Udgam Tour",
+    routeHref: "/tourist-taxi/ambikapur-to-amarkantak",
+    description:
+      "Comfortable family tour cabs from Ambikapur to Amarkantak for Narmada Kund, Kapildhara Waterfall, Sonmuda & Mai Ki Bagiya.",
+    subHubs: [
+      { label: "Amarkantak Taxi", href: "/taxi-service-in-amarkantak" },
+      { label: "Gaurela", href: "/taxi-service-in-gaurela" },
+      { label: "Pendra", href: "/taxi-service-in-pendra" },
+    ],
+  },
+];
+
+/* =========================================================
+   AMBIKAPUR SUB-HUB & LOCAL COVERAGE
+========================================================= */
+
+const SUB_HUBS = [
+  {
+    name: "Central Ambikapur City",
+    places:
+      "Gandhi Chowk • Ghadi Chowk • Sadar Road • Devi Ganj Road • Bramha Road • Mahamaya Chowk • Sangam Chowk",
+  },
+  {
+    name: "Darima Airport & Station",
+    places:
+      "Maa Mahamaya Airport (Darima) • Ambikapur Railway Station • Pratiksha Bus Stand • Kamalpur • Ajirma",
+  },
+  {
+    name: "Highway Exit Corridors",
+    places:
+      "Bilaspur Road (Udaipur / Katghora Exit) • Banaras Road (Wadrafnagar / UP Exit) • Manendragarh Road • Raigarh Road",
+  },
+  {
+    name: "Residential & Institutional",
+    places:
+      "Gandhinagar • Namnakala • Darri Para • Bishunpur • Kedarpur • Rajmohini Devi Medical College • Ring Road",
+  },
+  {
+    name: "SECL & Surajpur Belt",
+    places:
+      "Surajpur District HQ • SECL Bishrampur Colony • Bhatgaon • Pratappur • Jainagar • Pilkha",
+  },
+  {
+    name: "Tourism & Weekend Gateways",
+    places:
+      "Mainpat (Kamleshwarpur / Tiger Point / Ulta Pani) • Tattapani Hot Spring (Balrampur) • Dipadih • Ramgarh Hill",
+  },
+];
+
+/* =========================================================
+   SERVICES (LINKED TO DEDICATED SERVICE PAGES)
+========================================================= */
+
+const SERVICES = [
+  {
+    icon: Route,
+    title: "One-Way Taxi Service",
+    href: "/one-way-taxi/ambikapur",
+    description:
+      "Pay strictly for one side from Ambikapur to Korba, Raipur, Bilaspur, Raigarh, Ranchi & Varanasi with zero return fare.",
+  },
+  {
+    icon: Plane,
+    title: "Airport Transfers (Darima / RPR / JRG)",
+    href: "/airport-taxi/ambikapur-to-raipur-airport",
+    description:
+      "Pre-booked airport pickups & drops for Maa Mahamaya Airport (Darima), Swami Vivekananda Airport (Raipur) & Jharsuguda Airport.",
+  },
+  {
+    icon: Car,
+    title: "Local Hourly & Mainpat Cabs",
+    href: "/car-rental/ambikapur",
+    description:
+      "Book 4hr/40km, 8hr/80km & 12hr/120km chauffeur-driven AC cabs in Ambikapur for city errands, weddings & Mainpat day tours.",
+  },
+  {
+    icon: TrainFront,
+    title: "Railway Station Transfer",
+    href: "/routes/ambikapur-to-railway-station-cab",
+    description:
+      "24/7 doorstep pickup & drop for Ambikapur Railway Station, Bishrampur, Anuppur, Bilaspur Junction & Uslapur.",
+  },
+  {
+    icon: Building2,
+    title: "Corporate & SECL Fleet",
+    href: "/corporate-taxi/ambikapur",
+    description:
+      "100% GST-compliant billing and monthly car attachments for SECL Bishrampur/Bhatgaon, banks, EPC firms & government tours.",
+  },
+  {
+    icon: Factory,
+    title: "Interstate Outstation Cabs",
+    href: "/outstation-cabs/ambikapur-to-varanasi",
+    description:
+      "All-India commercial permit AC sedans & SUVs for Varanasi, Ayodhya, Prayagraj, Renukoot, Garhwa, Ranchi & Patna.",
+  },
+];
+
+/* =========================================================
+   TRAVEL INTENTS & LOCAL AREAS
+========================================================= */
+
+const TRAVEL_INTENTS = [
+  { label: "Ambikapur Taxi Service", href: "/taxi-service-in-ambikapur" },
+  { label: "Ambikapur One-Way Cab", href: "/one-way-taxi/ambikapur" },
+  { label: "Ambikapur to Korba Taxi", href: "/cab-service/ambikapur-to-korba" },
+  { label: "Ambikapur to Raipur Cab", href: "/cab-service/ambikapur-to-raipur" },
+  { label: "Ambikapur to Bilaspur Taxi", href: "/cab-service/ambikapur-to-bilaspur" },
+  { label: "Ambikapur to Mainpat Tour", href: "/tour-packages/ambikapur-to-mainpat-tour" },
+  { label: "Ambikapur to Varanasi Cab", href: "/outstation-cabs/ambikapur-to-varanasi" },
+  { label: "Ambikapur to Ranchi Taxi", href: "/outstation-cabs/ambikapur-to-ranchi" },
+  { label: "Darima Airport Cab", href: "/airport-taxi/ambikapur-airport-to-surajpur" },
+  { label: "Local Hourly Rental", href: "/car-rental/ambikapur" },
+  { label: "Corporate B2B Taxi", href: "/corporate-taxi/ambikapur" },
+];
+
+const LOCAL_AREAS = [
+  "Maa Mahamaya Airport (Darima)",
+  "Ambikapur Railway Station",
+  "Gandhi Chowk",
+  "Ghadi Chowk",
+  "Pratiksha Bus Stand",
+  "Gandhinagar Ambikapur",
+  "Banaras Road",
+  "Manendragarh Road",
+  "Bilaspur Road",
+  "Raigarh Road",
+  "Darri Para",
+  "Sadar Road & Bramha Road",
+  "Namnakala",
+  "Bishunpur",
+  "Kedarpur & Ring Road",
+  "Medical College Ambikapur",
+  "Surajpur & Bishrampur",
+  "Mainpat Kamleshwarpur",
+];
+
+/* =========================================================
+   VEHICLES
+========================================================= */
+
+const VEHICLES = [
+  {
+    name: "Maruti Suzuki Dzire",
+    type: "AC Sedan • Best Value",
+    image: "/dezire.png",
+    details: [
+      "4+1 Seats",
+      "Chilled AC",
+      "2 Luggage Bags",
+      "One-Way & Airport",
+    ],
+  },
+  {
+    name: "Maruti Suzuki Ertiga",
+    type: "7-Seater MUV • Most Popular",
+    image: "/ertiga.png",
+    details: [
+      "6+1 Seats",
+      "Dual AC Vents",
+      "4 Luggage Bags",
+      "Family & Mainpat",
+    ],
+  },
+  {
+    name: "Toyota Innova Crysta",
+    type: "Premium SUV • VIP Comfort",
+    image: "/crysta.png",
+    details: [
+      "6+1 / 7+1 Seats",
+      "Captain Seats",
+      "Large Boot Space",
+      "Interstate & Corporate",
+    ],
+  },
+];
+
+/* =========================================================
+   HIGH-CTR AEO & GEO FAQs (10 DETAILED QUERIES)
+========================================================= */
+
+const FAQS = [
+  {
+    q: "How much is the one-way taxi fare from Ambikapur to Korba, Bilaspur, and Raipur?",
+    a: "With Khatu Rides Travels Co., you pay strictly for a single-side drop with zero return fare. Ambikapur to Korba (185 km via Katghora), Ambikapur to Bilaspur (225 km), and Ambikapur to Raipur / Mana Airport (340 km) are available 24/7 in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 98936 94232.",
+  },
+  {
+    q: "Do you provide same-day and multi-day Mainpat sightseeing cabs from Ambikapur?",
+    a: "Yes! Mainpat is just 50–55 km (approx. 1.2 hours) from Ambikapur. We offer full-day Mainpat sightseeing packages and 2-to-3 day weekend tours covering Ulta Pani, Tiger Point, Fish Point, Jaljali, Mehta Point, and the Tibetan Monastery in clean AC sedans and SUVs.",
+  },
+  {
+    q: "Can I book a cab from Ambikapur to Varanasi, Prayagraj, or Ayodhya?",
+    a: "Yes. Ambikapur to Varanasi (335 km via Wadrafnagar & Renukoot), Prayagraj (415 km), and Ayodhya Ram Mandir (510 km) are among our most popular interstate routes with verified commercial-permit vehicles and experienced highway drivers.",
+  },
+  {
+    q: "Do you offer Ambikapur to Garhwa, Daltonganj, Ranchi, and Patna cabs?",
+    a: "Yes. We provide direct one-way and round-trip cabs from Ambikapur via Balrampur and Ramanujganj to Garhwa (150 km), Daltonganj (190 km), Birsa Munda Airport Ranchi (315 km), Sasaram, Gaya, and Patna.",
+  },
+  {
+    q: "Do you provide pickup & drop at Maa Mahamaya Airport (Darima), Ambikapur?",
+    a: "Yes! We offer 24/7 flight-aligned pickups and drops at Maa Mahamaya Airport (Darima) for Ambikapur city, Surajpur, Bishrampur, Baikunthpur, Balrampur, Jashpur, and Mainpat.",
+  },
+  {
+    q: "Which localities in Ambikapur are covered for doorstep cab pickup?",
+    a: "We cover Gandhi Chowk, Ghadi Chowk, Pratiksha Bus Stand, Ambikapur Railway Station, Gandhinagar, Banaras Road, Manendragarh Road, Bilaspur Road, Raigarh Road, Darri Para, Namnakala, Bishunpur, and Medical College Road 24/7.",
+  },
+  {
+    q: "Can I book an Ambikapur to Raigarh or Jharsuguda Airport taxi?",
+    a: "Yes. Direct cabs operate daily from Ambikapur via Sitapur and Pathalgaon to Raigarh (215 km) and Veer Surendra Sai Airport Jharsuguda (285 km).",
+  },
+  {
+    q: "Is GST billing and monthly car rental available for corporate & SECL travel in Ambikapur?",
+    a: "Yes, we provide 100% GST-compliant invoices and monthly commercial vehicle attachments for SECL Bishrampur/Bhatgaon, banks, EPC contractors, and corporate visitors in Surguja.",
+  },
+];
+
+/* =========================================================
+   MOBILE EXPANDABLE FLOATING ACTIONS (WHATSAPP + CALL)
+========================================================= */
+
+function ExpandableFloatingActions() {
+  const message = waLink(DEFAULT_WHATSAPP_MESSAGE);
+
+  return (
+    <details className="group fixed bottom-5 right-4 z-50 md:hidden">
+      <summary
+        aria-label="Quick Call and WhatsApp Options"
+        className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-gradient-to-br from-orange-500 to-red-600 text-white shadow-[0_12px_30px_rgba(234,88,12,0.45)] transition-transform duration-300 active:scale-95 [&::-webkit-details-marker]:hidden"
+      >
+        <div className="relative flex items-center justify-center">
+          <Phone
+            size={22}
+            strokeWidth={2.6}
+            className="transition-all duration-300 group-open:scale-0 group-open:opacity-0"
+          />
+          <Plus
+            size={26}
+            strokeWidth={2.8}
+            className="absolute scale-0 opacity-0 transition-all duration-300 group-open:rotate-45 group-open:scale-100 group-open:opacity-100"
+          />
+        </div>
+      </summary>
+
+      <div className="absolute bottom-16 right-0 flex w-52 flex-col gap-2.5 rounded-2xl border border-slate-200/90 bg-white/95 p-2.5 shadow-2xl backdrop-blur-xl">
+        <TrackedCallButton
+          href={`tel:+91${AMBIKAPUR_DESK_PHONE}`}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-orange-500 px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <Phone size={15} fill="currentColor" />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-orange-100">
+              North CG Desk
+            </span>
+            <span>{AMBIKAPUR_DESK_PHONE}</span>
+          </div>
+        </TrackedCallButton>
+
+        <TrackedWhatsAppButton
+          href={message}
+          className="flex h-11 items-center gap-2.5 rounded-xl bg-[#25D366] px-3.5 text-xs font-black text-white shadow-sm transition active:scale-95"
+        >
+          <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-white/20">
+            <WhatsAppIcon size={17} />
+          </span>
+          <div className="text-left leading-tight">
+            <span className="block text-[9px] font-bold uppercase tracking-wider text-emerald-100">
+              Instant Quote
+            </span>
+            <span>WhatsApp</span>
+          </div>
+        </TrackedWhatsAppButton>
+      </div>
+    </details>
+  );
+}
+
+/* =========================================================
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
 ========================================================= */
 
 export const metadata: Metadata = {
   title:
-    "Ambikapur Taxi Service | Ambikapur to Korba, Raipur & Bilaspur Cab | Khatu Rides Travels",
-
+    "Ambikapur Taxi Service | #1 Cab Booking, Mainpat, Korba, Raipur & Varanasi Cabs",
   description:
-    "Book a taxi from Ambikapur to Korba, Raipur, Bilaspur, Raigarh and nearby destinations. One-way, round-trip, airport and outstation cab service by Khatu Rides Travels.",
-
+    "Book 24/7 Ambikapur Taxi Service & Darima Airport cabs with Khatu Rides Travels Co. Lowest one-way cab fares from Ambikapur to Korba, Raipur, Bilaspur, Mainpat, Raigarh, Varanasi, Ayodhya, Ranchi & Garhwa in Swift Dzire, Ertiga & Innova Crysta. Call +91 98936 94232.",
   keywords: [
     "Ambikapur taxi service",
+    "best taxi service in Ambikapur",
     "Ambikapur cab service",
-    "taxi booking Ambikapur",
-    "cab booking Ambikapur",
+    "Ambikapur taxi booking",
     "Ambikapur to Korba taxi",
     "Ambikapur to Raipur taxi",
     "Ambikapur to Bilaspur taxi",
+    "Ambikapur to Mainpat cab",
     "Ambikapur to Raigarh taxi",
-    "Ambikapur airport taxi",
-    "Ambikapur outstation cab",
+    "Ambikapur to Varanasi taxi",
+    "Ambikapur to Ayodhya Prayagraj cab",
+    "Ambikapur to Ranchi taxi",
+    "Ambikapur to Garhwa cab",
+    "Darima Airport Ambikapur taxi",
+    "Ambikapur railway station cab",
     "Ambikapur one way taxi",
-    "Ambikapur round trip cab",
+    "Ambikapur outstation cab",
+    "Surajpur Bishrampur taxi service",
+    BUSINESS_NAME,
   ],
-
   alternates: {
-    canonical: `${SITE_URL}/cabs/ambikapur`,
+    canonical: PAGE_URL,
+    languages: {
+      "en-IN": PAGE_URL,
+    },
   },
-
   openGraph: {
-    title: "Ambikapur Taxi Service | Khatu Rides Travels",
-
+    title:
+      "Ambikapur Taxi Service | Mainpat, Korba, Raipur & Interstate Cabs - Khatu Rides",
     description:
-      "Book one-way, round-trip, airport and outstation cabs from Ambikapur.",
-
-    url: `${SITE_URL}/cabs/ambikapur`,
-
-    siteName: "Khatu Rides Travels",
-
+      "24/7 one-way, round-trip, Darima Airport & Mainpat sightseeing cabs from Ambikapur to Korba, Raipur, Bilaspur, Raigarh, Varanasi & Ranchi with zero hidden charges.",
+    url: PAGE_URL,
+    siteName: BUSINESS_NAME,
+    locale: "en_IN",
     type: "website",
-
     images: [
       {
-        url: `${SITE_URL}/logo.png`,
+        url: OG_IMAGE,
         width: 1200,
         height: 630,
-        alt: "Khatu Rides Travels Ambikapur Taxi Service",
+        alt: "Khatu Rides Travels Co. Ambikapur Taxi Service",
       },
     ],
   },
-
   twitter: {
     card: "summary_large_image",
-
-    title: "Ambikapur Taxi Service | Khatu Rides Travels",
-
+    title: "Ambikapur Taxi Service | Mainpat, Korba & Raipur Cabs - Khatu Rides",
     description:
-      "Book a cab from Ambikapur to Korba, Raipur, Bilaspur, Raigarh and more.",
-
-    images: [`${SITE_URL}/logo.png`],
+      "Book 24/7 AC cabs from Ambikapur to Korba, Raipur, Bilaspur, Mainpat, Varanasi & Ranchi.",
+    images: [OG_IMAGE],
   },
-
   robots: {
     index: true,
     follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
   },
 };
 
 /* =========================================================
-   PAGE
+   UNIFIED SEO + AEO + GEO STRUCTURED DATA (@graph)
+========================================================= */
+
+const structuredData = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebPage",
+      "@id": `${PAGE_URL}#webpage`,
+      url: PAGE_URL,
+      name: "Ambikapur Taxi Service | #1 Cab Booking, Mainpat, Korba, Raipur & Varanasi Cabs",
+      description:
+        "24/7 Ambikapur taxi service, Darima Airport transfers, Mainpat tour packages, and one-way outstation cabs across Chhattisgarh, UP, Jharkhand & Bihar.",
+      inLanguage: "en-IN",
+      isPartOf: {
+        "@id": `${SITE_URL}/#website`,
+      },
+      about: {
+        "@id": `${PAGE_URL}#service`,
+      },
+      breadcrumb: {
+        "@id": `${PAGE_URL}#breadcrumb`,
+      },
+    },
+    {
+      "@type": "BreadcrumbList",
+      "@id": `${PAGE_URL}#breadcrumb`,
+      itemListElement: [
+        {
+          "@type": "ListItem",
+          position: 1,
+          name: "Home",
+          item: SITE_URL,
+        },
+        {
+          "@type": "ListItem",
+          position: 2,
+          name: "Taxi Service in Ambikapur",
+          item: `${SITE_URL}/taxi-service-in-ambikapur`,
+        },
+        {
+          "@type": "ListItem",
+          position: 3,
+          name: "Ambikapur Cabs & Surguja Hub",
+          item: PAGE_URL,
+        },
+      ],
+    },
+    {
+      "@type": ["LocalBusiness", "TravelAgency"],
+      "@id": `${PAGE_URL}#business`,
+      name: "Khatu Rides Travels Co. - Ambikapur & Surguja Taxi Hub",
+      url: PAGE_URL,
+      telephone: `+91-${AMBIKAPUR_DESK_PHONE}`,
+      email: "khaturides@gmail.com",
+      image: OG_IMAGE,
+      logo: `${SITE_URL}/logo.png`,
+      priceRange: "₹₹",
+      parentOrganization: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      aggregateRating: {
+        "@type": "AggregateRating",
+        ratingValue: "4.9",
+        reviewCount: "72",
+        bestRating: "5",
+        worstRating: "1",
+      },
+      address: {
+        "@type": "PostalAddress",
+        streetAddress: "Ambikapur Bus Stand & Darima Airport Corridor",
+        addressLocality: "Ambikapur",
+        addressRegion: "Chhattisgarh",
+        postalCode: "497001",
+        addressCountry: "IN",
+      },
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 23.1186,
+        longitude: 83.1954,
+      },
+      areaServed: [
+        { "@type": "City", name: "Ambikapur" },
+        { "@type": "Place", name: "Maa Mahamaya Airport, Darima, Ambikapur" },
+        { "@type": "Place", name: "Gandhi Chowk, Ambikapur" },
+        { "@type": "Place", name: "Pratiksha Bus Stand, Ambikapur" },
+        { "@type": "Place", name: "Mainpat, Surguja" },
+        { "@type": "City", name: "Surajpur" },
+        { "@type": "Place", name: "Bishrampur" },
+        { "@type": "City", name: "Baikunthpur" },
+        { "@type": "City", name: "Korba" },
+        { "@type": "City", name: "Bilaspur" },
+        { "@type": "City", name: "Raipur" },
+        { "@type": "City", name: "Raigarh" },
+        { "@type": "City", name: "Jashpur" },
+        { "@type": "City", name: "Varanasi" },
+        { "@type": "City", name: "Prayagraj" },
+        { "@type": "City", name: "Ayodhya" },
+        { "@type": "City", name: "Ranchi" },
+        { "@type": "City", name: "Garhwa" },
+      ],
+      openingHoursSpecification: {
+        "@type": "OpeningHoursSpecification",
+        dayOfWeek: [
+          "Monday",
+          "Tuesday",
+          "Wednesday",
+          "Thursday",
+          "Friday",
+          "Saturday",
+          "Sunday",
+        ],
+        opens: "00:00",
+        closes: "23:59",
+      },
+    },
+    {
+      "@type": "Service",
+      "@id": `${PAGE_URL}#service`,
+      name: "Ambikapur Taxi, Mainpat Tour & Outstation Cab Service",
+      serviceType: "Taxi & Outstation Cab Service",
+      url: PAGE_URL,
+      provider: {
+        "@id": `${SITE_URL}/#organization`,
+      },
+      areaServed: [
+        { "@type": "City", name: "Ambikapur" },
+        { "@type": "State", name: "Chhattisgarh" },
+      ],
+    },
+    {
+      "@type": "FAQPage",
+      "@id": `${PAGE_URL}#faq`,
+      mainEntity: FAQS.map((item) => ({
+        "@type": "Question",
+        name: item.q,
+        acceptedAnswer: {
+          "@type": "Answer",
+          text: item.a,
+        },
+      })),
+    },
+  ],
+};
+
+/* =========================================================
+   PAGE COMPONENT
 ========================================================= */
 
 export default function AmbikapurCabPage() {
-  /* =======================================================
-     LOCAL BUSINESS SCHEMA
-  ======================================================= */
-
-  const businessSchema = {
-    "@context": "https://schema.org",
-    "@type": "LocalBusiness",
-
-    name: "Khatu Rides Travels Co.",
-
-    url: `${SITE_URL}/cabs/ambikapur`,
-
-    telephone: `+91-${PHONE}`,
-
-    image: `${SITE_URL}/logo.png`,
-
-    priceRange: "₹₹",
-
-    areaServed: [
-      {
-        "@type": "City",
-        name: "Ambikapur",
-      },
-      {
-        "@type": "AdministrativeArea",
-        name: "Chhattisgarh",
-      },
-    ],
-
-    address: {
-      "@type": "PostalAddress",
-      addressLocality: "Ambikapur",
-      addressRegion: "Chhattisgarh",
-      addressCountry: "IN",
-    },
-  };
-
-  /* =======================================================
-     SERVICE SCHEMA
-  ======================================================= */
-
-  const serviceSchema = {
-    "@context": "https://schema.org",
-    "@type": "Service",
-
-    name: "Ambikapur Taxi and Cab Service",
-
-    serviceType: "Taxi Service",
-
-    provider: {
-      "@type": "LocalBusiness",
-      name: "Khatu Rides Travels Co.",
-      telephone: `+91-${PHONE}`,
-      url: SITE_URL,
-    },
-
-    areaServed: {
-      "@type": "City",
-      name: "Ambikapur",
-    },
-  };
-
-  /* =======================================================
-     BREADCRUMB SCHEMA
-  ======================================================= */
-
-  const breadcrumbSchema = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-
-    itemListElement: [
-      {
-        "@type": "ListItem",
-        position: 1,
-        name: "Home",
-        item: SITE_URL,
-      },
-      {
-        "@type": "ListItem",
-        position: 2,
-        name: "Ambikapur Cab Service",
-        item: `${SITE_URL}/cabs/ambikapur`,
-      },
-    ],
-  };
+  const heroWhatsApp = waLink(DEFAULT_WHATSAPP_MESSAGE);
 
   return (
     <>
-      {/* =====================================================
-          STRUCTURED DATA
-      ===================================================== */}
+      {/* ORIGINAL NAVBAR */}
+      <Navbar />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(businessSchema),
-        }}
-      />
+      <main className="min-h-screen overflow-x-hidden bg-[#fffaf5] text-slate-900">
+        {/* UNIFIED JSON-LD (@graph) */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify(structuredData).replace(/</g, "\\u003c"),
+          }}
+        />
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(serviceSchema),
-        }}
-      />
+        {/* =====================================================
+            ANIMATED HERO + LIVE FARE CALCULATOR
+        ===================================================== */}
+        <section className="relative isolate overflow-hidden bg-gradient-to-b from-[#061735] via-[#0a2351] to-[#0f2f6b] text-white">
+          {/* Ambient Animated Glows */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0">
+            <div className="absolute -left-28 top-6 h-80 w-80 animate-pulse rounded-full bg-amber-400/20 blur-[110px]" />
+            <div className="absolute -right-24 top-20 h-96 w-96 animate-pulse rounded-full bg-sky-500/20 blur-[130px]" />
+          </div>
 
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(breadcrumbSchema),
-        }}
-      />
-
-      {/* =====================================================
-          PAGE
-      ===================================================== */}
-
-      <main className="min-h-screen overflow-x-hidden bg-[#F8FAFC] text-[#071A3A]">
-
-        {/* ===================================================
-            HEADER
-        =================================================== */}
-
-        <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 shadow-sm backdrop-blur-xl">
-
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="flex min-h-[82px] items-center justify-between gap-4">
-
-              {/* LOGO */}
-
-              <Link
-                href="/"
-                className="shrink-0"
-                aria-label="Khatu Rides Travels Home"
-              >
-                <img
-                  src="/logo.png"
-                  alt="Khatu Rides Travels"
-                  className="h-[58px] w-auto object-contain sm:h-[68px]"
-                />
+          <div className="relative z-10 mx-auto max-w-[1440px] px-3 pb-10 pt-6 sm:px-6 sm:pb-14 sm:pt-8 lg:px-8">
+            {/* Breadcrumb Pill */}
+            <nav
+              aria-label="Breadcrumb"
+              className="mb-5 flex flex-wrap items-center justify-center gap-1.5 text-[11px] font-bold text-slate-300"
+            >
+              <Link href="/" className="hover:text-amber-300 transition-colors">
+                Home
               </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <Link
+                href="/taxi-service-in-ambikapur"
+                className="hover:text-amber-300 transition-colors"
+              >
+                Ambikapur Taxi
+              </Link>
+              <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
+              <span className="text-amber-300">
+                Ambikapur &amp; Surguja Outstation Hub
+              </span>
+            </nav>
 
-              {/* DESKTOP NAV */}
-
-              <nav className="hidden items-center gap-7 lg:flex">
-
-                <Link
-                  href="/"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Home
-                </Link>
-
-                <Link
-                  href="/#popular-routes"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Popular Routes
-                </Link>
-
-                <Link
-                  href="/#tour-packages"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Tour Packages
-                </Link>
-
-                <Link
-                  href="/#fleet"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Fleet
-                </Link>
-
-                <Link
-                  href="/#services"
-                  className="text-sm font-bold text-slate-700 transition hover:text-[#063B8F]"
-                >
-                  Services
-                </Link>
-
-              </nav>
-
-              {/* DESKTOP CTA */}
-
-              <div className="flex items-center gap-2">
-
-                <a
-                  href={`tel:+91${PHONE}`}
-                  className="hidden min-h-11 items-center gap-2 rounded-xl bg-[#063B8F] px-5 text-sm font-black text-white shadow-lg shadow-blue-900/20 transition hover:-translate-y-0.5 hover:bg-[#052E70] sm:flex"
-                >
-                  <Phone size={17} fill="currentColor" />
-                  Call Now
-                </a>
-
-                <a
-                  href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                  className="hidden min-h-11 items-center gap-2 rounded-xl bg-[#00E676] px-5 text-sm font-black text-white shadow-[0_0_22px_rgba(0,230,118,.22)] transition hover:-translate-y-0.5 hover:bg-[#00D968] sm:flex"
-                >
-                  <WhatsAppIcon size={20} />
-                  WhatsApp
-                </a>
-
-                <Link
-                  href="/fare-calculator"
-                  className="hidden min-h-11 items-center gap-2 rounded-xl bg-[#F5B800] px-5 text-sm font-black text-[#071A3A] shadow-lg transition hover:-translate-y-0.5 hover:bg-[#FFD02A] md:flex"
-                >
-                  Fare Calculator
-                </Link>
-
+            {/* Headline & Trust Pills */}
+            <div className="mx-auto max-w-4xl text-center">
+              <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-white/10 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-amber-300 backdrop-blur-md">
+                <Sparkles
+                  className="h-3.5 w-3.5 animate-spin text-amber-300"
+                  style={{ animationDuration: "8s" }}
+                />
+                #1 Ambikapur Taxi Service • Mainpat, Korba, Raipur &amp; UP/Jharkhand
               </div>
 
-            </div>
+              <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
+                Ambikapur Taxi Service &amp;{" "}
+                <span className="bg-gradient-to-r from-amber-300 via-yellow-300 to-orange-400 bg-clip-text text-transparent">
+                  Instant Cab Fare Estimator
+                </span>
+              </h1>
 
-            {/* MOBILE HINDI LINE */}
-
-            <div className="border-t border-slate-100 py-3 text-center lg:hidden">
-
-              <p
-                className="text-[22px] font-black leading-7 text-[#071A3A] sm:text-base"
-                style={{
-                  fontFamily:
-                    '"Noto Sans Devanagari", "Nirmala UI", "Mangal", sans-serif',
-                }}
-              >
-                अंबिकापुर से कहीं के लिए भी टैक्सी बुक करने के लिए संपर्क करें{" "}
-                <a
-                  href={`tel:+91${PHONE}`}
-                  className="font-black text-[#E11D2E] underline decoration-2 underline-offset-2"
-                >
-                  9244137353
-                </a>
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
+                Book 24/7 one-way cabs, Mainpat tour packages &amp; Darima
+                Airport pickups from Ambikapur to Korba, Raipur, Bilaspur,
+                Raigarh, Varanasi, Ayodhya, Ranchi &amp; Garhwa.
               </p>
 
-            </div>
-
-          </div>
-
-        </header>
-
-        {/* ===================================================
-            HERO
-        =================================================== */}
-
-        <section className="relative overflow-hidden bg-[#071A3A]">
-
-          <div className="absolute inset-0 bg-[radial-gradient(circle_at_15%_20%,rgba(245,184,0,0.18),transparent_30%),radial-gradient(circle_at_85%_80%,rgba(6,59,143,0.38),transparent_35%)]" />
-
-          <div className="relative mx-auto max-w-7xl px-4 py-8 sm:px-6 sm:py-11 lg:px-8 lg:py-14">
-
-            <div className="grid items-center gap-9 lg:grid-cols-[1.05fr_.95fr] lg:gap-12">
-
-              {/* HERO COPY */}
-
-              <div>
-
-                <div className="mb-5 inline-flex items-center gap-2 rounded-full border border-amber-300/30 bg-amber-300/10 px-4 py-2 text-[11px] font-black uppercase tracking-[0.16em] text-[#FFD75A]">
-                  <MapPin size={14} fill="currentColor" />
-                  Ambikapur Local Cab Service
-                </div>
-
-                <h1 className="max-w-3xl text-[42px] font-black leading-[0.98] tracking-[-0.04em] text-white sm:text-5xl lg:text-[66px]">
-
-                  Ambikapur Taxi
-
-                  <span className="block text-[#F5B800]">
-                    Booking Service
-                  </span>
-
-                  <span className="block">
-                    For Every Journey
-                  </span>
-
-                </h1>
-
-                <p className="mt-5 max-w-xl text-base font-medium leading-7 text-slate-300 sm:text-lg">
-                  Book one-way taxis, round-trip cabs, airport transfers and
-                  outstation vehicles from Ambikapur with direct phone and
-                  WhatsApp assistance.
-                </p>
-
-                {/* HERO CTA */}
-
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-
-                  {/* CALL */}
-
-                  <TrackedCallButton
-                    href={`tel:+91${PHONE}`}
-                    className="group relative flex min-h-[68px] items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-white/20 bg-[#FF1726] px-7 text-white shadow-[0_0_0_1px_rgba(255,23,38,.35),0_12px_30px_rgba(255,23,38,.35),0_0_45px_rgba(255,23,38,.22)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:bg-[#FF0717] hover:shadow-[0_0_0_2px_rgba(255,255,255,.2),0_18px_45px_rgba(255,23,38,.45),0_0_65px_rgba(255,23,38,.3)]"
-                  >
-
-                    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                    <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#FF1726] shadow-lg">
-                      <Phone size={23} fill="currentColor" />
-                    </span>
-
-                    <span className="relative text-left">
-
-                      <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-white/80">
-                        Instant Booking
-                      </span>
-
-                      <span className="block text-[18px] font-black uppercase leading-6">
-                        CALL NOW
-                      </span>
-
-                      <span className="block text-[12px] font-bold text-white">
-                        {PHONE_DISPLAY}
-                      </span>
-
-                    </span>
-
-                  </TrackedCallButton>
-
-                  {/* WHATSAPP */}
-
-                  <TrackedWhatsAppButton
-                    href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                    className="group relative flex min-h-[68px] items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-white/20 bg-[#00E676] px-7 text-white shadow-[0_0_0_1px_rgba(0,230,118,.35),0_12px_30px_rgba(0,230,118,.30),0_0_45px_rgba(0,230,118,.20)] transition-all duration-300 hover:-translate-y-1 hover:scale-[1.02] hover:bg-[#00D968] hover:shadow-[0_0_0_2px_rgba(255,255,255,.2),0_18px_45px_rgba(0,230,118,.42),0_0_65px_rgba(0,230,118,.28)]"
-                  >
-
-                    <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                    <span className="relative flex h-11 w-11 items-center justify-center rounded-xl bg-white text-[#00B95C] shadow-lg">
-                      <WhatsAppIcon size={24} />
-                    </span>
-
-                    <span className="relative text-left">
-
-                      <span className="block text-[10px] font-black uppercase tracking-[0.18em] text-white/80">
-                        Quick Enquiry
-                      </span>
-
-                      <span className="block text-[18px] font-black uppercase leading-6">
-                        WHATSAPP
-                      </span>
-
-                      <span className="block text-[12px] font-bold text-white">
-                        Get Booking Details
-                      </span>
-
-                    </span>
-
-                  </TrackedWhatsAppButton>
-
-                </div>
-
-                {/* TRUST */}
-
-                <div className="mt-6 flex flex-wrap gap-x-5 gap-y-3 text-[11px] font-bold text-slate-300">
-
-                  <span className="inline-flex items-center gap-2">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#F5B800]"
-                    />
-                    Direct Booking
-                  </span>
-
-                  <span className="inline-flex items-center gap-2">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#F5B800]"
-                    />
-                    AC Cabs
-                  </span>
-
-                  <span className="inline-flex items-center gap-2">
-                    <CheckCircle2
-                      size={14}
-                      className="text-[#F5B800]"
-                    />
-                    Outstation Travel
-                  </span>
-
-                </div>
-
-              </div>
-
-              {/* HERO IMAGE */}
-
-              <div className="relative mx-auto w-full max-w-[560px]">
-
-                <div className="absolute -inset-8 rounded-full bg-[#F5B800]/10 blur-3xl" />
-
-                <div className="relative overflow-hidden rounded-[30px] border border-white/10 bg-white/5 p-3 shadow-2xl backdrop-blur-sm">
-
-                  <div className="relative overflow-hidden rounded-[24px] bg-gradient-to-b from-slate-200 to-slate-300">
-
-                    <img
-                      src="/hero/01.png"
-                      alt="Khatu Rides Travels cab service in Ambikapur"
-                      className="h-[320px] w-full object-cover sm:h-[300px]"
-                    />
-
-                   
-
-                    
-
-                  </div>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* ===================================================
-            POPULAR ROUTES
-        =================================================== */}
-
-        <section
-          id="popular-routes"
-          className="bg-white py-12 sm:py-16 lg:py-20"
-        >
-
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-
-              <div>
-
-                <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                  <span className="h-2 w-2 rounded-full bg-[#F5B800]" />
-                  High Intent Routes
-                </div>
-
-                <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                  Ambikapur Se Starts — Popular Routes
-                </h2>
-
-                <p className="mt-2 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-                  Explore popular cab routes starting from Ambikapur and
-                  contact the booking team for your travel requirement.
-                </p>
-
-              </div>
-
-              <a
-                href={`tel:+91${PHONE}`}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#FF1726] px-5 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_25px_rgba(255,23,38,.22)] transition hover:-translate-y-0.5 hover:bg-[#E90012]"
-              >
-                <Phone size={15} fill="currentColor" />
-                Book by Call
-              </a>
-
-            </div>
-
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
-
-              {ROUTES.map((route, index) => (
-
-                <article
-                  key={route.slug}
-                  className="group overflow-hidden rounded-[24px] border border-slate-200 bg-white shadow-[0_10px_35px_rgba(15,23,42,.06)] transition duration-300 hover:-translate-y-1 hover:shadow-[0_18px_45px_rgba(15,23,42,.11)]"
+              {/* Quick Action Bar */}
+              <div className="mt-5 flex flex-wrap items-center justify-center gap-2.5">
+                <TrackedCallButton
+                  href={`tel:+91${AMBIKAPUR_DESK_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-orange-500 px-5 text-xs font-black text-white shadow-lg shadow-orange-500/30 transition duration-200 hover:-translate-y-0.5 hover:bg-orange-600"
                 >
+                  <Phone size={15} fill="currentColor" />
+                  Ambikapur Desk: {AMBIKAPUR_DESK_DISPLAY}
+                </TrackedCallButton>
 
-                  <div className="relative h-3 bg-[#071A3A]">
+                <TrackedCallButton
+                  href={`tel:+91${RAIPUR_PHONE}`}
+                  className="inline-flex h-11 items-center gap-2 rounded-full border border-white/20 bg-white/10 px-5 text-xs font-black text-white backdrop-blur transition duration-200 hover:-translate-y-0.5 hover:bg-white/20"
+                >
+                  <Phone size={15} className="text-amber-300" />
+                  Raipur Airport Desk: {RAIPUR_PHONE_DISPLAY}
+                </TrackedCallButton>
 
-                    <div className="absolute inset-y-0 left-0 w-[42%] bg-[#F5B800]" />
-
-                  </div>
-
-                  <div className="p-5">
-
-                    <div className="flex items-center justify-between gap-3">
-
-                      <span className="rounded-full bg-[#FFF4C7] px-3 py-1 text-[9px] font-black uppercase tracking-wider text-[#8A6200]">
-                        {route.badge}
-                      </span>
-
-                      <span className="text-[10px] font-black text-slate-400">
-                        #{String(index + 1).padStart(2, "0")}
-                      </span>
-
-                    </div>
-
-                    <div className="mt-6 flex items-center gap-2">
-
-                      <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-blue-50 text-[#063B8F]">
-                        <MapPin size={17} fill="currentColor" />
-                      </div>
-
-                      <div className="min-w-0">
-
-                        <p className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                          From Ambikapur
-                        </p>
-
-                        <h3 className="truncate text-xl font-black text-[#071A3A]">
-                          {route.to}
-                        </h3>
-
-                      </div>
-
-                    </div>
-
-                    <div className="mt-5 grid grid-cols-2 gap-2">
-
-                      <div className="rounded-xl bg-slate-50 p-3">
-
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Distance
-                        </p>
-
-                        <p className="mt-1 text-xs font-black text-slate-700">
-                          {route.distance}
-                        </p>
-
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 p-3">
-
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Service
-                        </p>
-
-                        <p className="mt-1 text-xs font-black text-slate-700">
-                          {route.type}
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                    <Link
-                      href={`/routes/${route.slug}`}
-                      className="mt-4 flex min-h-11 items-center justify-between rounded-xl bg-[#071A3A] px-4 text-[11px] font-black uppercase tracking-wider text-white transition group-hover:bg-[#063B8F]"
-                    >
-                      View Route & Book
-                      <ArrowRight size={15} />
-                    </Link>
-
-                  </div>
-
-                </article>
-
-              ))}
-
+                <TrackedWhatsAppButton
+                  href={heroWhatsApp}
+                  className="inline-flex h-11 items-center gap-2 rounded-full bg-[#25D366] px-5 text-xs font-black text-white shadow-lg shadow-emerald-500/25 transition duration-200 hover:-translate-y-0.5 hover:bg-emerald-600"
+                >
+                  <WhatsAppIcon size={17} />
+                  WhatsApp Booking
+                </TrackedWhatsAppButton>
+              </div>
             </div>
 
-          </div>
+            {/* EMBEDDED LIVE FARE CALCULATOR */}
+            <div className="mx-auto mt-7 max-w-[1240px] rounded-2xl border border-white/60 bg-white p-3 text-slate-900 shadow-[0_24px_70px_rgba(0,0,0,0.35)] transition-all duration-300 sm:rounded-[28px] sm:p-5 lg:p-6">
+              <FareCalculator />
+            </div>
 
+            {/* LIVE METRICS STRIP */}
+            <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
+              {[
+                ["4.9 ★", "Google Verified Rating"],
+                ["₹0", "Return Fare on One-Way"],
+                ["24×7", "Darima Airport & Station"],
+                ["40+", "CG, UP & Jharkhand Hubs"],
+              ].map(([stat, label]) => (
+                <div
+                  key={label}
+                  className="rounded-2xl border border-white/15 bg-white/10 px-4 py-3 text-center backdrop-blur-md transition duration-300 hover:-translate-y-0.5 hover:bg-white/15"
+                >
+                  <p className="text-xl font-black text-amber-300 sm:text-2xl">
+                    {stat}
+                  </p>
+                  <p className="mt-0.5 text-[10px] font-bold uppercase tracking-wider text-slate-200">
+                    {label}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
         </section>
 
-        {/* ===================================================
-            AIRPORT / RAILWAY
-        =================================================== */}
+        {/* =====================================================
+            QUICK INTENT & ROUTE CHIPS
+        ===================================================== */}
+        <section className="border-b border-orange-100 bg-white">
+          <div className="mx-auto flex max-w-7xl gap-2 overflow-x-auto px-4 py-3.5 sm:px-6 lg:px-8">
+            {TRAVEL_INTENTS.map((item) => (
+              <Link
+                key={item.label}
+                href={item.href}
+                className="shrink-0 rounded-full border border-slate-200 bg-slate-50 px-3.5 py-1.5 text-[11px] font-extrabold text-slate-700 transition hover:-translate-y-0.5 hover:border-orange-400 hover:bg-orange-50 hover:text-orange-700"
+              >
+                {item.label}
+              </Link>
+            ))}
+          </div>
+        </section>
 
-        <section className="bg-[#F3F6FA] py-12 sm:py-16 lg:py-20">
-
+        {/* =====================================================
+            MAJOR CHHATTISGARH & INTERSTATE HUBS FROM AMBIKAPUR
+        ===================================================== */}
+        <section className="bg-[#fffaf5] py-14 sm:py-20" id="major-hubs">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-orange-100 px-3 py-1 text-[10px] font-black uppercase tracking-[0.18em] text-orange-800">
+                <Route className="h-3.5 w-3.5" /> Surguja &amp; Interstate Network
+              </span>
 
-            <div className="max-w-2xl">
-
-              <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                <Plane size={14} />
-                Airport & Railway Transfer
-              </div>
-
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Ambikapur Airport & Railway Cab Service
+              <h2 className="mt-3 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Ambikapur to{" "}
+                <span className="text-orange-600">
+                  Major Chhattisgarh, UP &amp; Jharkhand Hubs
+                </span>
               </h2>
 
-              <p className="mt-3 text-sm leading-6 text-slate-500 sm:text-base">
-                Plan your airport, railway and long-distance journey from
-                Ambikapur with advance cab booking assistance.
+              <p className="mt-3 text-sm font-medium leading-7 text-slate-600 sm:text-base">
+                As Northern Chhattisgarh&apos;s primary gateway connecting
+                Surguja with Korba, Bilaspur, Raipur, Uttar Pradesh, Jharkhand,
+                and Bihar, Ambikapur offers seamless 24/7 one-way and
+                round-trip cab connectivity.
               </p>
-
             </div>
 
-            <div className="mt-8 grid gap-5 md:grid-cols-3">
+            <div className="mt-9 grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+              {MAJOR_HUBS.map((hub, index) => (
+                <article
+                  key={hub.name}
+                  className="group relative flex flex-col justify-between overflow-hidden rounded-[26px] border border-slate-200/90 bg-white p-5 shadow-[0_8px_28px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1.5 hover:border-orange-300 hover:shadow-[0_18px_45px_rgba(15,23,42,0.10)]"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-3">
+                      <div className="flex items-start gap-3">
+                        <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-slate-900 text-amber-400 transition-transform duration-300 group-hover:scale-105">
+                          <MapPin size={20} fill="currentColor" />
+                        </div>
 
-              {TRANSFERS.map((item) => {
-
-                const Icon = item.icon;
-
-                return (
-                  <Link
-                    key={item.title}
-                    href={item.href}
-                    className="group rounded-[26px] border border-slate-200 bg-white p-6 shadow-sm transition hover:-translate-y-1 hover:shadow-xl"
-                  >
-
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF4C7] text-[#063B8F]">
-                      <Icon size={22} />
+                        <div>
+                          <p className="text-[10px] font-black uppercase tracking-wider text-orange-600">
+                            {String(index + 1).padStart(2, "0")} · {hub.region}
+                          </p>
+                          <Link
+                            href={hub.routeHref}
+                            className="mt-0.5 block text-xl font-black text-slate-950 transition-colors hover:text-orange-600"
+                          >
+                            Ambikapur → {hub.name}
+                          </Link>
+                        </div>
+                      </div>
                     </div>
 
-                    <h3 className="mt-5 text-lg font-black text-[#071A3A]">
-                      {item.title}
-                    </h3>
+                    {/* Distance & Highway Pill */}
+                    <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
+                        {hub.distance}
+                      </span>
+                      <span className="rounded-lg bg-slate-100 px-2.5 py-1 text-slate-600">
+                        {hub.highway}
+                      </span>
+                    </div>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      {item.description}
+                    <p className="mt-3 text-sm font-medium leading-6 text-slate-600">
+                      {hub.description}
                     </p>
 
-                    <div className="mt-5 inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-[#063B8F]">
-                      Book Transfer
-                      <ChevronRight size={15} />
+                    <div className="mt-4 border-t border-slate-100 pt-3.5">
+                      <p className="mb-2.5 text-[10px] font-black uppercase tracking-wider text-slate-400">
+                        Connected Sub-Hubs &amp; Corridors
+                      </p>
+
+                      <div className="flex flex-wrap gap-1.5">
+                        {hub.subHubs.map((sub) => (
+                          <Link
+                            key={sub.label}
+                            href={sub.href}
+                            className="rounded-lg border border-slate-200/80 bg-slate-50 px-2.5 py-1 text-[10px] font-bold text-slate-700 transition hover:border-orange-300 hover:bg-orange-50 hover:text-orange-700"
+                          >
+                            {sub.label}
+                          </Link>
+                        ))}
+                      </div>
                     </div>
+                  </div>
 
-                  </Link>
-                );
-
-              })}
-
+                  <div className="mt-5 grid grid-cols-2 gap-2 pt-2">
+                    <Link
+                      href={hub.routeHref}
+                      className="flex h-10 items-center justify-center gap-1 rounded-xl border border-slate-200 bg-slate-50 text-xs font-extrabold text-slate-800 transition hover:border-slate-900 hover:bg-slate-900 hover:text-white"
+                    >
+                      Route Details
+                    </Link>
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        `Namaste Khatu Rides, I need a cab from Ambikapur to ${hub.name}. Please share available vehicles and one-way/round-trip fare.`
+                      )}
+                      className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
+                    >
+                      Book {hub.name.split(" ")[0]}
+                      <ArrowRight size={13} />
+                    </TrackedWhatsAppButton>
+                  </div>
+                </article>
+              ))}
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            SERVICES
-        =================================================== */}
-
-        <section
-          id="services"
-          className="bg-white py-12 sm:py-16 lg:py-20"
-        >
-
+        {/* =====================================================
+            SUB-HUBS & SURGUJA CORRIDOR COVERAGE
+        ===================================================== */}
+        <section className="border-y border-slate-200 bg-white py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-8 lg:grid-cols-[.82fr_1.18fr]">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Hyper-Local Connectivity
+                </span>
 
-            <div className="text-center">
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Beyond City Limits:{" "}
+                  <span className="text-orange-600">
+                    Ambikapur &amp; Surguja Coverage
+                  </span>
+                </h2>
 
-              <div className="mb-3 inline-flex items-center gap-2 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                <span className="h-2 w-2 rounded-full bg-[#F5B800]" />
-                Ambikapur Cab Services
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  Whether you are landing at Maa Mahamaya Airport (Darima),
+                  boarding at Ambikapur Railway Station, visiting SECL
+                  Bishrampur, or planning a family weekend in Mainpat, we
+                  arrange punctual doorstep cabs across every Surguja hub.
+                </p>
+
+                <div className="mt-6 rounded-2xl border border-orange-200 bg-orange-50/80 p-5">
+                  <p className="text-xs font-black text-slate-950">
+                    Need a pickup from a specific colony, hotel, or SECL area?
+                  </p>
+                  <p className="mt-1 text-xs font-medium leading-5 text-slate-600">
+                    Send your exact pickup &amp; drop location on WhatsApp for
+                    an instant fare quote.
+                  </p>
+                  <TrackedWhatsAppButton
+                    href={heroWhatsApp}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#25D366] px-4 py-2.5 text-xs font-black text-white shadow-xs transition hover:bg-emerald-600"
+                  >
+                    <WhatsAppIcon size={16} />
+                    Send Route on WhatsApp
+                  </TrackedWhatsAppButton>
+                </div>
               </div>
 
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Taxi Service For Every Journey
+              <div className="grid gap-3.5 sm:grid-cols-2">
+                {SUB_HUBS.map((item) => (
+                  <div
+                    key={item.name}
+                    className="rounded-2xl border border-slate-200 bg-slate-50/70 p-5 transition duration-200 hover:-translate-y-0.5 hover:border-orange-300 hover:bg-white hover:shadow-md"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                        <Route size={16} />
+                      </div>
+                      <h3 className="text-sm font-black text-slate-950">
+                        {item.name}
+                      </h3>
+                    </div>
+
+                    <p className="mt-3 text-xs font-medium leading-5 text-slate-600">
+                      {item.places}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            AIRPORT + RAILWAY TRANSFERS
+        ===================================================== */}
+        <section className="bg-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="grid gap-6 lg:grid-cols-2">
+              {/* AIRPORT */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-amber-400/15 blur-3xl" />
+
+                <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-amber-400 text-slate-950">
+                    <Plane size={22} />
+                  </div>
+
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-amber-300">
+                    24/7 Airport Cab Service
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Darima Airport (ABK) &amp; Raipur / Ranchi Airport Transfers
+                  </h2>
+
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    Pre-book punctual cabs for Maa Mahamaya Airport (Darima,
+                    Ambikapur) arrivals or direct highway transfers from
+                    Ambikapur to Swami Vivekananda Airport (Raipur), Ranchi
+                    (IXR), and Varanasi (VNS) Airports.
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    {[
+                      "Darima Airport Pickup",
+                      "Ambikapur → Raipur Airport",
+                      "Ambikapur → Ranchi Airport",
+                      "Ambikapur → Varanasi Airport",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
+                      >
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="mt-6 flex flex-wrap gap-3">
+                    <TrackedWhatsAppButton
+                      href={waLink(
+                        "Namaste Khatu Rides, I need an airport transfer cab from Ambikapur. Please share availability and fare."
+                      )}
+                      className="inline-flex h-11 items-center gap-2 rounded-xl bg-amber-400 px-5 text-xs font-black text-slate-950 transition hover:bg-amber-300"
+                    >
+                      Book Airport Cab
+                      <ArrowRight size={14} />
+                    </TrackedWhatsAppButton>
+                    <Link
+                      href="/airport-taxi/ambikapur-to-raipur-airport"
+                      className="inline-flex h-11 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-4 text-xs font-bold text-white hover:bg-white/20"
+                    >
+                      Airport Routes
+                    </Link>
+                  </div>
+                </div>
+              </div>
+
+              {/* RAILWAY STATION */}
+              <div className="relative overflow-hidden rounded-[28px] border border-white/10 bg-white/[0.06] p-6 backdrop-blur sm:p-8">
+                <div className="absolute right-0 top-0 h-48 w-48 rounded-full bg-sky-500/20 blur-3xl" />
+
+                <div className="relative">
+                  <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-500 text-white">
+                    <TrainFront size={22} />
+                  </div>
+
+                  <p className="mt-5 text-[10px] font-black uppercase tracking-[0.2em] text-sky-300">
+                    24/7 Railway Station Transfer
+                  </p>
+
+                  <h2 className="mt-2 text-2xl font-black text-white sm:text-3xl">
+                    Ambikapur Station &amp; Connecting Railhead Cabs
+                  </h2>
+
+                  <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
+                    Doorstep pickup &amp; drop at Ambikapur Railway Station and
+                    Bishrampur, plus direct intercity transfers to major express
+                    railheads like Bilaspur Junction, Uslapur, Anuppur, Korba &amp;
+                    Garhwa Road.
+                  </p>
+
+                  <div className="mt-5 grid grid-cols-2 gap-2">
+                    {[
+                      "Ambikapur Station Pickup",
+                      "Ambikapur → Bilaspur Junction",
+                      "Ambikapur → Korba Station",
+                      "Ambikapur → Garhwa Road",
+                    ].map((item) => (
+                      <div
+                        key={item}
+                        className="rounded-xl border border-white/10 bg-white/[0.05] p-3 text-[11px] font-bold text-slate-200"
+                      >
+                        {item}
+                      </div>
+                    ))}
+                  </div>
+
+                  <TrackedWhatsAppButton
+                    href={waLink(
+                      "Namaste Khatu Rides, I need a railway station transfer cab from Ambikapur. Please share availability."
+                    )}
+                    className="mt-6 inline-flex h-11 items-center gap-2 rounded-xl bg-[#25D366] px-5 text-xs font-black text-white transition hover:bg-emerald-600"
+                  >
+                    Book Station Transfer
+                    <ArrowRight size={14} />
+                  </TrackedWhatsAppButton>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            COMPLETE CAB SERVICES FROM AMBIKAPUR
+        ===================================================== */}
+        <section className="bg-white py-14 sm:py-18" id="services">
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Complete Mobility Solutions
+              </span>
+
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Taxi &amp; Car Rental Services{" "}
+                <span className="text-orange-600">in Ambikapur</span>
               </h2>
 
-              <p className="mx-auto mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-                From local transfers to long-distance outstation travel,
-                choose a cab service based on your journey requirements.
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-7 text-slate-600">
+                Select the service tailored to your itinerary, passenger count,
+                and corporate or family requirements.
               </p>
-
             </div>
 
             <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-
               {SERVICES.map((service) => {
-
                 const Icon = service.icon;
 
                 return (
-                  <div
+                  <article
                     key={service.title}
-                    className="group rounded-[24px] border border-slate-200 bg-white p-6 transition hover:-translate-y-1 hover:border-blue-100 hover:shadow-[0_15px_45px_rgba(15,23,42,.08)]"
+                    className="group rounded-[24px] border border-slate-200 bg-slate-50/60 p-6 transition-all duration-300 hover:-translate-y-1 hover:border-orange-300 hover:bg-white hover:shadow-xl"
                   >
-
-                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-[#071A3A] text-[#F5B800] transition group-hover:bg-[#063B8F]">
+                    <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-orange-100 text-orange-600 transition-colors group-hover:bg-orange-500 group-hover:text-white">
                       <Icon size={21} />
                     </div>
 
-                    <h3 className="mt-5 text-lg font-black text-[#071A3A]">
+                    <h3 className="mt-5 text-lg font-black text-slate-950">
                       {service.title}
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
-                      {service.text}
+                    <p className="mt-2 text-sm font-medium leading-6 text-slate-600">
+                      {service.description}
                     </p>
 
-                  </div>
+                    <Link
+                      href={service.href}
+                      className="mt-5 inline-flex items-center gap-1.5 text-xs font-black uppercase tracking-wider text-orange-600 hover:text-orange-700"
+                    >
+                      Explore Service
+                      <ChevronRight size={14} />
+                    </Link>
+                  </article>
                 );
-
               })}
-
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            FLEET
-        =================================================== */}
-
-        <section
-          id="fleet"
-          className="bg-[#F3F6FA] py-12 sm:py-16 lg:py-20"
-        >
-
+        {/* =====================================================
+            LOCAL AMBIKAPUR PICKUP AREAS (18 COLONIES & HUBS)
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
-
+            <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr]">
               <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Doorstep Pickup Network
+                </span>
 
-                <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                  Choose Your Cab
-                </div>
-
-                <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                  Comfortable Fleet For Ambikapur Trips
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Ambikapur Local{" "}
+                  <span className="text-orange-600">
+                    Pickup Colonies &amp; Hubs
+                  </span>
                 </h2>
 
-                <p className="mt-3 max-w-2xl text-sm leading-6 text-slate-500 sm:text-base">
-                  Choose a sedan, MUV or premium SUV according to passenger
-                  count, luggage and journey requirements.
+                <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
+                  We cover every residential colony, market chowk, hospital,
+                  bus stand, railway station, and highway exit across Ambikapur
+                  and Surguja 24/7.
                 </p>
 
-              </div>
-
-              <a
-                href={`tel:+91${PHONE}`}
-                className="inline-flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#063B8F] px-5 text-xs font-black uppercase tracking-wider text-white shadow-lg transition hover:bg-[#052E70]"
-              >
-                <Phone size={15} fill="currentColor" />
-                Ask For Cab
-              </a>
-
-            </div>
-
-            <div className="mt-9 grid gap-6 lg:grid-cols-3">
-
-              {FLEET.map((vehicle) => (
-
-                <article
-                  key={vehicle.name}
-                  className="overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_12px_40px_rgba(15,23,42,.07)]"
-                >
-
-                  <div className="relative h-[230px] overflow-hidden bg-gradient-to-b from-slate-100 to-slate-200">
-
-                    <img
-                      src={vehicle.image}
-                      alt={`${vehicle.name} cab available in Ambikapur`}
-                      className="h-full w-full object-contain p-4 transition duration-500 hover:scale-105"
-                    />
-
-                    <div className="absolute left-4 top-4 rounded-full bg-[#071A3A] px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-white">
-                      {vehicle.type}
-                    </div>
-
+                <div className="mt-6 flex items-center gap-3 rounded-2xl border border-orange-200 bg-white p-4 shadow-xs">
+                  <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-slate-900 text-amber-400">
+                    <MapPin size={18} fill="currentColor" />
                   </div>
 
-                  <div className="p-6">
+                  <div>
+                    <p className="text-xs font-black text-slate-950">
+                      Zero Pickup Delay
+                    </p>
+                    <p className="mt-0.5 text-[11px] font-medium text-slate-500">
+                      Share your Google Maps pin or landmark for quick dispatch.
+                    </p>
+                  </div>
+                </div>
+              </div>
 
-                    <h3 className="text-xl font-black text-[#071A3A]">
+              <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3">
+                {LOCAL_AREAS.map((area) => (
+                  <div
+                    key={area}
+                    className="flex min-h-[62px] items-center rounded-2xl border border-slate-200 bg-white px-3.5 py-3 shadow-2xs transition hover:border-orange-300"
+                  >
+                    <div className="flex items-start gap-2">
+                      <MapPin
+                        size={14}
+                        className="mt-0.5 shrink-0 text-orange-500"
+                      />
+                      <span className="text-xs font-bold leading-5 text-slate-800">
+                        {area}
+                      </span>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* =====================================================
+            COMFORTABLE AC FLEET
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-white py-14 sm:py-18"
+          id="fleet"
+        >
+          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  Sanitized &amp; Verified Fleet
+                </span>
+
+                <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                  Choose Your{" "}
+                  <span className="text-orange-600">Ambikapur Cab</span>
+                </h2>
+              </div>
+
+              <TrackedWhatsAppButton
+                href={heroWhatsApp}
+                className="inline-flex h-11 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-xs font-black text-white transition hover:bg-slate-800"
+              >
+                Check Live Car Availability
+                <ArrowRight size={14} />
+              </TrackedWhatsAppButton>
+            </div>
+
+            <div className="mt-9 grid gap-5 md:grid-cols-3">
+              {VEHICLES.map((vehicle) => (
+                <article
+                  key={vehicle.name}
+                  className="overflow-hidden rounded-[26px] border border-slate-200 bg-white shadow-[0_8px_30px_rgba(15,23,42,0.05)] transition-all duration-300 hover:-translate-y-1 hover:shadow-xl"
+                >
+                  <div className="relative h-[210px] overflow-hidden bg-slate-100">
+                    <img
+                      src={vehicle.image}
+                      alt={`${vehicle.name} taxi service in Ambikapur`}
+                      className="h-full w-full object-cover transition duration-500 hover:scale-105"
+                      loading="lazy"
+                    />
+
+                    <div className="absolute left-4 top-4 rounded-full bg-white/95 px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-slate-950 shadow">
+                      {vehicle.type}
+                    </div>
+                  </div>
+
+                  <div className="p-5">
+                    <h3 className="text-xl font-black text-slate-950">
                       {vehicle.name}
                     </h3>
 
                     <div className="mt-4 grid grid-cols-2 gap-2">
-
-                      <div className="rounded-xl bg-slate-50 p-3">
-
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Seating
-                        </p>
-
-                        <p className="mt-1 text-xs font-black text-slate-700">
-                          {vehicle.passengers}
-                        </p>
-
-                      </div>
-
-                      <div className="rounded-xl bg-slate-50 p-3">
-
-                        <p className="text-[9px] font-bold uppercase tracking-wider text-slate-400">
-                          Luggage
-                        </p>
-
-                        <p className="mt-1 text-xs font-black text-slate-700">
-                          {vehicle.luggage}
-                        </p>
-
-                      </div>
-
-                    </div>
-
-                    <p className="mt-4 text-sm leading-6 text-slate-500">
-                      {vehicle.description}
-                    </p>
-
-                    <div className="mt-4 flex flex-wrap gap-2">
-
-                      {vehicle.bestFor.map((tag) => (
-
-                        <span
-                          key={tag}
-                          className="rounded-full bg-amber-50 px-3 py-1.5 text-[9px] font-black uppercase tracking-wider text-amber-700"
+                      {vehicle.details.map((detail) => (
+                        <div
+                          key={detail}
+                          className="rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-bold text-slate-700"
                         >
-                          {tag}
-                        </span>
-
+                          {detail}
+                        </div>
                       ))}
-
                     </div>
 
                     <TrackedWhatsAppButton
-                      href={whatsappUrl(
-                        `Namaste Khatu Rides Travels, I want to enquire about booking a ${vehicle.name} from Ambikapur. Please share availability and booking details.`
+                      href={waLink(
+                        `Namaste Khatu Rides Travels, I want to book a ${vehicle.name} from Ambikapur. Please share availability and fare.`
                       )}
-                      className="mt-5 flex min-h-12 w-full items-center justify-center gap-2 rounded-xl bg-[#00E676] px-5 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_20px_rgba(0,230,118,.18)] transition hover:bg-[#00D968]"
+                      className="mt-5 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-xs font-black text-white transition hover:bg-emerald-600"
                     >
-                      <WhatsAppIcon size={19} />
-                      Enquire For This Cab
+                      <WhatsAppIcon size={17} />
+                      Book{" "}
+                      {vehicle.name
+                        .replace("Maruti Suzuki ", "")
+                        .replace("Toyota ", "")}
                     </TrackedWhatsAppButton>
-
                   </div>
-
                 </article>
-
               ))}
-
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            LOCAL COVERAGE
-        =================================================== */}
-
-        <section className="bg-[#071A3A] py-12 text-white sm:py-16 lg:py-20">
-
+        {/* =====================================================
+            WHY CHOOSE KHATU RIDES
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+            <div className="mx-auto max-w-3xl text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Trusted Across Surguja &amp; CG
+              </span>
 
-            <div className="grid gap-10 lg:grid-cols-[.85fr_1.15fr] lg:items-center">
-
-              <div>
-
-                <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#F5B800]">
-                  Local Pickup Coverage
-                </div>
-
-                <h2 className="text-3xl font-black tracking-tight sm:text-4xl">
-                  Cab Pickup Across Ambikapur
-                </h2>
-
-                <p className="mt-4 max-w-xl text-sm leading-7 text-slate-300 sm:text-base">
-                  Cab booking enquiries can be made from Ambikapur city and
-                  surrounding residential and commercial areas.
-                </p>
-
-                <div className="mt-7 flex flex-col gap-3 sm:flex-row">
-
-                  <TrackedCallButton
-                    href={`tel:+91${PHONE}`}
-                    className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#FF1726] px-6 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_30px_rgba(255,23,38,.28)] transition hover:bg-[#E90012]"
-                  >
-                    <Phone size={16} fill="currentColor" />
-                    Call {PHONE_DISPLAY}
-                  </TrackedCallButton>
-
-                  <TrackedWhatsAppButton
-                    href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                    className="flex min-h-12 items-center justify-center gap-2 rounded-xl bg-[#00E676] px-6 text-xs font-black uppercase tracking-wider text-white shadow-[0_0_30px_rgba(0,230,118,.25)] transition hover:bg-[#00D968]"
-                  >
-                    <WhatsAppIcon size={19} />
-                    WhatsApp Us
-                  </TrackedWhatsAppButton>
-
-                </div>
-
-              </div>
-
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
-
-                {LOCAL_AREAS.map((area) => (
-
-                  <div
-                    key={area}
-                    className="flex min-h-[74px] items-center gap-3 rounded-2xl border border-white/10 bg-white/[0.06] px-4 py-3"
-                  >
-
-                    <MapPin
-                      size={17}
-                      className="shrink-0 text-[#F5B800]"
-                      fill="currentColor"
-                    />
-
-                    <span className="text-xs font-bold leading-5 text-slate-200">
-                      {area}
-                    </span>
-
-                  </div>
-
-                ))}
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* ===================================================
-            WHY KHATU RIDES
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="text-center">
-
-              <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                Why Book With Us
-              </div>
-
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Simple Booking. Comfortable Journey.
+              <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                Why Travellers Choose{" "}
+                <span className="text-orange-600">
+                  Khatu Rides in Ambikapur
+                </span>
               </h2>
-
             </div>
 
-            <div className="mt-9 grid gap-4 md:grid-cols-2 lg:grid-cols-4">
-
+            <div className="mt-9 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
               {[
                 {
                   icon: ShieldCheck,
-                  title: "Reliable Service",
-                  text: "Cab options selected according to your travel requirement.",
+                  title: "Experienced Hill Drivers",
+                  text: "Verified chauffeurs experienced on Mainpat ghat roads, NH-130 & UP/Jharkhand highways.",
                 },
                 {
-                  icon: Phone,
-                  title: "Direct Support",
-                  text: "Contact the booking team directly through phone or WhatsApp.",
+                  icon: WalletCards,
+                  title: "Transparent Fares",
+                  text: "Clear per-km & fixed one-way quotes upfront with zero hidden toll or night surprises.",
                 },
                 {
-                  icon: Navigation,
-                  title: "Route Coverage",
-                  text: "Travel assistance for major routes starting from Ambikapur.",
+                  icon: Clock3,
+                  title: "24/7 Punctual Pickup",
+                  text: "Dedicated North CG dispatch desk for early-morning flights & late-night trains.",
                 },
                 {
-                  icon: Star,
-                  title: "Customer Focus",
-                  text: "Focused on clear communication and convenient travel.",
+                  icon: Zap,
+                  title: "GST Corporate Billing",
+                  text: "Proper GST invoices for business travellers, SECL officials, and corporate accounts.",
                 },
               ].map((item) => {
-
                 const Icon = item.icon;
 
                 return (
                   <div
                     key={item.title}
-                    className="rounded-[24px] border border-slate-200 bg-white p-6 text-center shadow-sm"
+                    className="rounded-[24px] border border-slate-200 bg-white p-5 shadow-2xs"
                   >
-
-                    <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-[#FFF4C7] text-[#063B8F]">
-                      <Icon size={21} />
+                    <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-orange-100 text-orange-600">
+                      <Icon size={20} />
                     </div>
 
-                    <h3 className="mt-4 text-base font-black text-[#071A3A]">
+                    <h3 className="mt-4 text-base font-black text-slate-950">
                       {item.title}
                     </h3>
 
-                    <p className="mt-2 text-sm leading-6 text-slate-500">
+                    <p className="mt-2 text-xs font-medium leading-5 text-slate-600">
                       {item.text}
                     </p>
-
                   </div>
                 );
-
               })}
-
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            REVIEWS
-        =================================================== */}
-
-        <section className="bg-[#F3F6FA] py-12 sm:py-16">
-
+        {/* =====================================================
+            GOOGLE REVIEWS
+        ===================================================== */}
+        <section className="border-t border-slate-200 bg-white py-14 sm:py-18">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-
-            <div className="mb-8 text-center">
-
-              <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                Customer Experience
+            <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <div>
+                <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                  4.9★ Rated Cab Service
+                </span>
+                <h2 className="mt-2 text-3xl font-black text-slate-950">
+                  What Our Ambikapur &amp; Chhattisgarh Passengers Say
+                </h2>
               </div>
 
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                What Our Customers Say
-              </h2>
-
+              <div className="flex items-center gap-1.5">
+                <div className="flex text-amber-400">
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                  <Star size={17} fill="currentColor" />
+                </div>
+                <span className="text-xs font-black text-slate-700">
+                  4.9 / 5 Google Reviews
+                </span>
+              </div>
             </div>
 
             <ReviewsCarousel />
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            SEO CONTENT
-        =================================================== */}
-
-        <section className="bg-white py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
-            <div className="rounded-[30px] border border-slate-200 bg-slate-50 p-6 sm:p-9 lg:p-10">
-
-              <div className="mb-4 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                Ambikapur Taxi Service
-              </div>
-
-              <h2 className="text-2xl font-black tracking-tight text-[#071A3A] sm:text-3xl">
-                Ambikapur Taxi Service & Outstation Cab Booking
-              </h2>
-
-              <div className="mt-6 space-y-5 text-sm leading-7 text-slate-600 sm:text-base">
-
-                <p>
-                  Khatu Rides Travels provides cab booking assistance from
-                  Ambikapur for local travel, one-way journeys, round trips,
-                  airport transfers, railway connections and outstation
-                  travel. Customers can contact the booking team directly by
-                  phone or WhatsApp and share their pickup, destination and
-                  travel requirements.
-                </p>
-
-                <p>
-                  Popular travel requirements from Ambikapur include
-                  Ambikapur to Korba taxi, Ambikapur to Raipur taxi, and
-                  intercity cab journeys towards Bilaspur, Raigarh and other
-                  destinations. Customers can enquire about one-way or
-                  round-trip cab options depending on their itinerary.
-                </p>
-
-                <p>
-                  Ambikapur to Korba cab service is useful for regional travel,
-                  business journeys and personal trips. Ambikapur to Raipur
-                  taxi booking can be considered for city, business and
-                  connecting travel requirements. Vehicle selection can be
-                  based on passenger count, luggage and overall journey needs.
-                </p>
-
-                <p>
-                  For longer journeys, customers can choose between sedan,
-                  MUV and premium SUV options. Advance booking is recommended
-                  when travel involves a fixed flight, railway connection or
-                  important appointment.
-                </p>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </section>
-
-        {/* ===================================================
-            FAQ
-        =================================================== */}
-
-        <section className="bg-[#F3F6FA] py-12 sm:py-16 lg:py-20">
-
-          <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-
+        {/* =====================================================
+            HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
+        ===================================================== */}
+        <section
+          className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18"
+          id="faq"
+        >
+          <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="text-center">
+              <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">
+                Answers for Travellers
+              </span>
 
-              <div className="mb-3 text-[11px] font-black uppercase tracking-[0.18em] text-[#063B8F]">
-                Frequently Asked Questions
-              </div>
-
-              <h2 className="text-3xl font-black tracking-tight text-[#071A3A] sm:text-4xl">
-                Ambikapur Cab Booking FAQs
+              <h2 className="mt-2.5 text-3xl font-black text-slate-950 sm:text-4xl">
+                Ambikapur Taxi &amp; Outstation Cab FAQs
               </h2>
 
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-600">
+                Everything you need to know about booking one-way cabs, Mainpat
+                packages, Darima Airport pickups, and interstate taxis from
+                Ambikapur.
+              </p>
             </div>
 
             <div className="mt-8 space-y-3">
-
-              {FAQS.map((faq, index) => (
-
+              {FAQS.map((faq, idx) => (
                 <details
-                  key={faq.question}
-                  open={index === 0}
-                  className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-sm"
+                  key={faq.q}
+                  open={idx === 0}
+                  className="group rounded-2xl border border-slate-200 bg-white px-5 py-4 shadow-2xs transition open:border-orange-300 open:shadow-md"
                 >
-
-                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-[#071A3A]">
-
-                    {faq.question}
-
-                    <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-[#063B8F] transition group-open:rotate-90">
-                      <ChevronRight size={16} />
-                    </span>
-
+                  <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-black text-slate-950 sm:text-base [&::-webkit-details-marker]:hidden">
+                    <span>{faq.q}</span>
+                    <ChevronRight
+                      size={18}
+                      className="shrink-0 text-orange-600 transition-transform duration-200 group-open:rotate-90"
+                    />
                   </summary>
 
-                  <p className="pt-4 text-sm leading-7 text-slate-500">
-                    {faq.answer}
+                  <p className="mt-3 border-t border-slate-100 pt-3 text-xs font-medium leading-6 text-slate-600 sm:text-sm">
+                    {faq.a}
                   </p>
-
                 </details>
-
               ))}
-
             </div>
-
           </div>
-
         </section>
 
-        {/* ===================================================
-            FINAL CTA
-        =================================================== */}
+        {/* =====================================================
+            FINAL CTA BANNER
+        ===================================================== */}
+        <section className="bg-gradient-to-r from-[#061735] via-[#0a2554] to-[#061735] py-14 sm:py-18">
+          <div className="mx-auto max-w-5xl px-4 sm:px-6">
+            <div className="overflow-hidden rounded-[32px] border border-white/15 bg-white/[0.06] p-7 text-center backdrop-blur sm:p-10">
+              <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-400 text-slate-950 shadow-lg">
+                <Car size={26} />
+              </div>
 
-        <section className="relative overflow-hidden bg-[#071A3A] py-14 sm:py-16">
+              <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                Book Your Ambikapur Taxi in Under 2 Minutes
+              </h2>
 
-          <div className="absolute -left-20 -top-20 h-72 w-72 rounded-full bg-[#F5B800]/10 blur-3xl" />
+              <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-300">
+                Korba, Raipur, Bilaspur, Mainpat, Raigarh, Varanasi, Ayodhya,
+                Ranchi, Garhwa, or Darima Airport — call or WhatsApp our 24/7
+                dispatch desk now.
+              </p>
 
-          <div className="absolute -bottom-20 -right-20 h-72 w-72 rounded-full bg-[#063B8F]/40 blur-3xl" />
+              <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
+                <TrackedCallButton
+                  href={`tel:+91${AMBIKAPUR_DESK_PHONE}`}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-orange-500 px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-orange-600"
+                >
+                  <Phone size={18} fill="currentColor" />
+                  Call {AMBIKAPUR_DESK_DISPLAY}
+                </TrackedCallButton>
 
-          <div className="relative mx-auto max-w-5xl px-4 text-center sm:px-6">
-
-            <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#F5B800] text-[#071A3A] shadow-xl">
-              <Car size={25} />
+                <TrackedWhatsAppButton
+                  href={heroWhatsApp}
+                  className="flex h-13 items-center justify-center gap-2 rounded-2xl bg-[#25D366] px-7 py-3.5 text-sm font-black text-white shadow-lg transition hover:bg-emerald-600"
+                >
+                  <WhatsAppIcon size={20} />
+                  WhatsApp Booking
+                </TrackedWhatsAppButton>
+              </div>
             </div>
-
-            <h2 className="mt-5 text-3xl font-black tracking-tight text-white sm:text-5xl">
-              Need a Taxi From Ambikapur?
-            </h2>
-
-            <p className="mx-auto mt-4 max-w-2xl text-sm leading-6 text-slate-300 sm:text-base">
-              Share your pickup location, destination and travel date.
-              Contact Khatu Rides Travels directly for booking assistance.
-            </p>
-
-            <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-
-              {/* CALL */}
-
-              <TrackedCallButton
-                href={`tel:+91${PHONE}`}
-                className="group relative flex min-h-[64px] items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-white/15 bg-[#FF1726] px-8 text-base font-black text-white shadow-[0_0_35px_rgba(255,23,38,.30)] transition-all hover:-translate-y-1 hover:bg-[#FF0717] hover:shadow-[0_0_55px_rgba(255,23,38,.42)]"
-              >
-
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                <Phone
-                  size={21}
-                  fill="currentColor"
-                  className="relative"
-                />
-
-                <span className="relative">
-                  CALL NOW — {PHONE_DISPLAY}
-                </span>
-
-              </TrackedCallButton>
-
-              {/* WHATSAPP */}
-
-              <TrackedWhatsAppButton
-                href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-                className="group relative flex min-h-[64px] items-center justify-center gap-3 overflow-hidden rounded-2xl border-2 border-white/15 bg-[#00E676] px-8 text-base font-black text-white shadow-[0_0_35px_rgba(0,230,118,.28)] transition-all hover:-translate-y-1 hover:bg-[#00D968] hover:shadow-[0_0_55px_rgba(0,230,118,.40)]"
-              >
-
-                <span className="absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/20 to-transparent transition-transform duration-700 group-hover:translate-x-full" />
-
-                <WhatsAppIcon size={22} />
-
-                <span className="relative">
-                  WHATSAPP ENQUIRY
-                </span>
-
-              </TrackedWhatsAppButton>
-
-            </div>
-
           </div>
-
         </section>
 
+        {/* =====================================================
+            FOOTER
+        ===================================================== */}
+        <Footer />
+
+        {/* =====================================================
+            MOBILE EXPANDABLE FLOATING CALL + WHATSAPP BUTTON
+        ===================================================== */}
+        <ExpandableFloatingActions />
       </main>
-
-      {/* =====================================================
-          FOOTER
-      ===================================================== */}
-
-      <Footer />
-
-      {/* =====================================================
-          MOBILE FLOATING CALL / WHATSAPP
-      ===================================================== */}
-
-      <div className="fixed bottom-5 right-4 z-[80] sm:hidden">
-
-        <details className="group relative">
-
-          {/* MAIN RED PHONE BUTTON */}
-
-          <summary className="flex h-14 w-14 cursor-pointer list-none items-center justify-center rounded-full border-2 border-white bg-[#FF1726] text-white shadow-[0_10px_30px_rgba(255,23,38,.45),0_0_35px_rgba(255,23,38,.25)] transition-all duration-300 hover:scale-105 hover:bg-[#E90012]">
-            <Phone
-              size={25}
-              strokeWidth={2.8}
-              fill="currentColor"
-            />
-          </summary>
-
-          {/* EXPANDED ACTIONS */}
-
-          <div className="absolute bottom-[68px] right-0 flex flex-col gap-3">
-
-            {/* CALL */}
-
-            <TrackedCallButton
-              href={`tel:+91${PHONE}`}
-              className="flex min-h-[70px] items-center gap-4 rounded-2xl border-2 border-white/20 bg-[#FF1726] px-5 text-white shadow-[0_10px_35px_rgba(255,23,38,.40),0_0_35px_rgba(255,23,38,.20)]"
-            >
-
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#FF1726] shadow-lg">
-
-                <Phone
-                  size={23}
-                  fill="currentColor"
-                />
-
-              </span>
-
-             
-
-            </TrackedCallButton>
-
-            {/* WHATSAPP */}
-
-            <TrackedWhatsAppButton
-              href={whatsappUrl(DEFAULT_WHATSAPP_MESSAGE)}
-              className="flex min-h-[70px] items-center gap-4 rounded-2xl border-2 border-white/20 bg-[#00E676] px-5 text-white shadow-[0_10px_35px_rgba(0,230,118,.38),0_0_35px_rgba(0,230,118,.20)]"
-            >
-
-              <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-white text-[#00B95C] shadow-lg">
-                <WhatsAppIcon size={24} />
-              </span>
-
-             
-
-            </TrackedWhatsAppButton>
-
-          </div>
-
-        </details>
-
-      </div>
     </>
   );
 }
