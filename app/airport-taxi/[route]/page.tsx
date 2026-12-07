@@ -1,6 +1,7 @@
 // app/airport-taxi/[route]/page.tsx
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import RouteHero from "@/components/RouteHero";
@@ -35,16 +36,27 @@ const WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
 /* =========================================================
-   SLUG UTILITIES
+   SLUG UTILITIES & LEGACY TYPO ALIASES (301 REDIRECTS)
 ========================================================= */
 
+const SLUG_ALIASES: Record<string, string> = {
+  aourangabad: "aurangabad",
+  "nava-raipur": "naya-raipur",
+  "atal-nagar": "naya-raipur",
+  "korba-city": "korba",
+  "bilaspur-city": "bilaspur",
+  "raipur-city": "raipur",
+};
+
 function slugify(value: string) {
-  return value
+  const normalized = value
     .toLowerCase()
     .trim()
     .replace(/&/g, "and")
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+  return SLUG_ALIASES[normalized] ?? normalized;
 }
 
 function buildRouteSlug(originSlug: string, destinationSlug: string) {
@@ -62,12 +74,13 @@ const AIRPORTS = [
     shortName: "Raipur Airport",
     city: "Raipur",
     state: "Chhattisgarh",
+    code: "RPR",
     context:
-      "Plan your pickup or drop around your scheduled flight time, terminal requirements and preferred vehicle.",
+      "Plan your pickup or drop around your scheduled flight time, terminal requirements and preferred vehicle at Swami Vivekananda Airport (Mana), Raipur.",
     pickupTip:
-      "For Raipur Airport arrivals, share your flight number, arrival time and contact details when requesting your cab.",
+      "For Raipur Airport (RPR) arrivals, share your flight number, landing time and contact number so our driver coordinates smoothly at the arrival gate.",
     dropTip:
-      "For Raipur Airport departures, share your reporting time and preferred pickup location so the journey can be planned accordingly.",
+      "For Raipur Airport (RPR) departures, share your flight reporting time and exact pickup address so we schedule an on-time doorstep pickup.",
   },
   {
     slug: "bilaspur-airport",
@@ -75,12 +88,13 @@ const AIRPORTS = [
     shortName: "Bilaspur Airport",
     city: "Bilaspur",
     state: "Chhattisgarh",
+    code: "PAB",
     context:
-      "Arrange a point-to-point cab between Bilaspur Airport (Chakarbhata) and your selected city or destination.",
+      "Arrange a point-to-point cab between Bilaspur Airport (Chakarbhata) and your selected city, industrial township or district headquarters.",
     pickupTip:
-      "For Bilaspur Airport arrivals, confirm your flight schedule and pickup coordination requirements before the journey.",
+      "For Bilaspur Airport (Chakarbhata) arrivals, confirm your flight schedule and exact drop address before the journey.",
     dropTip:
-      "For Bilaspur Airport departures, confirm your flight reporting time and pickup point before requesting a fare quote.",
+      "For Bilaspur Airport (Chakarbhata) departures, share your flight reporting time and pickup point for a timely transfer.",
   },
   {
     slug: "jharsuguda-airport",
@@ -88,12 +102,13 @@ const AIRPORTS = [
     shortName: "Jharsuguda Airport",
     city: "Jharsuguda",
     state: "Odisha",
+    code: "JRG",
     context:
-      "Plan an intercity airport transfer between Jharsuguda Airport (JRG) and your chosen destination across Odisha and Chhattisgarh.",
+      "Plan a direct intercity airport transfer between Veer Surendra Sai Airport (Jharsuguda) and major hubs across Odisha and Chhattisgarh.",
     pickupTip:
-      "Share your arrival schedule, flight number and destination address to coordinate your Jharsuguda Airport pickup.",
+      "Share your arrival schedule, flight number and destination address to coordinate your Jharsuguda Airport (JRG) pickup.",
     dropTip:
-      "Share your departure schedule and pickup address to receive a suitable Jharsuguda Airport transfer quotation.",
+      "Share your departure schedule, pickup address and state-border requirements to receive a transparent Jharsuguda Airport transfer quote.",
   },
   {
     slug: "ambikapur-airport",
@@ -101,12 +116,13 @@ const AIRPORTS = [
     shortName: "Ambikapur Airport",
     city: "Ambikapur",
     state: "Chhattisgarh",
+    code: "ABK",
     context:
-      "Arrange a reliable point-to-point cab between Maa Mahamaya Airport (Darima, Ambikapur) and Surguja or nearby districts.",
+      "Arrange a reliable point-to-point cab between Maa Mahamaya Airport (Darima, Ambikapur) and Surguja, Koriya, Balrampur or Jashpur.",
     pickupTip:
       "For Darima Airport arrivals, share your arrival timing and destination address in advance for smooth pickup coordination.",
     dropTip:
-      "For Darima Airport departures, share your reporting time and pickup point so your cab can reach on schedule.",
+      "For Darima Airport departures, share your reporting time and pickup point so your cab reaches on schedule.",
   },
   {
     slug: "ranchi-airport",
@@ -114,17 +130,18 @@ const AIRPORTS = [
     shortName: "Ranchi Airport",
     city: "Ranchi",
     state: "Jharkhand",
+    code: "IXR",
     context:
-      "Plan a direct interstate airport transfer between Birsa Munda Airport (Ranchi) and major cities across Jharkhand and Chhattisgarh.",
+      "Plan a direct interstate airport transfer between Birsa Munda Airport (Ranchi) and major cities across Jharkhand, Bihar and Chhattisgarh.",
     pickupTip:
-      "For Ranchi Airport arrivals, share your flight number, landing time and final drop city when requesting your cab.",
+      "For Ranchi Airport (IXR) arrivals, share your flight number, landing time and final drop city when requesting your cab.",
     dropTip:
-      "For Ranchi Airport departures, share your pickup address and flight reporting time to plan a comfortable highway transfer.",
+      "For Ranchi Airport (IXR) departures, share your pickup address and flight reporting time to plan a comfortable highway transfer.",
   },
 ] as const;
 
 /* =========================================================
-   HUB MASTER DATA (84 VERIFIED REGIONAL & INTERSTATE HUBS)
+   HUB MASTER DATA (85 VERIFIED REGIONAL & INTERSTATE HUBS)
 ========================================================= */
 
 type HubCategory =
@@ -139,6 +156,7 @@ type Hub = {
   slug: string;
   category: HubCategory;
   region: string;
+  corridorNote: string;
   context: string;
 };
 
@@ -149,38 +167,43 @@ const HUBS: Hub[] = [
     slug: "raipur",
     category: "major-city",
     region: "Central Chhattisgarh",
+    corridorNote: "VIP Road, Station Road, Telibandha, Tatibandh & Shankar Nagar",
     context:
-      "Raipur serves as an important commercial and travel hub for people travelling across Chhattisgarh.",
+      "Raipur serves as the primary commercial, medical and administrative hub for travellers across Chhattisgarh.",
   },
   {
     name: "Naya Raipur",
     slug: "naya-raipur",
     category: "major-city",
     region: "Central Chhattisgarh",
+    corridorNote: "Atal Nagar, Mantralaya, IIIT, Jungle Safari & Sector Blocks",
     context:
-      "Naya Raipur (Atal Nagar) is an important destination for institutional, Mantralaya, business and planned-city travel.",
+      "Naya Raipur (Atal Nagar) is an important destination for institutional, Mantralaya, corporate and planned-city travel.",
   },
   {
     name: "Bilaspur",
     slug: "bilaspur",
     category: "major-city",
     region: "North-Central Chhattisgarh",
+    corridorNote: "NH-130 Highway, High Court, Uslapur, Vyapar Vihar & Nehru Chowk",
     context:
-      "Bilaspur has regular High Court, medical, business, family and intercity travel requirements connecting it with major regional hubs.",
+      "Bilaspur has regular High Court, SECR railway, medical, business and intercity travel requirements connecting it with major regional hubs.",
   },
   {
     name: "Durg",
     slug: "durg",
     category: "major-city",
     region: "Central Chhattisgarh",
+    corridorNote: "NH-53 Corridor, Durg Junction, Pulgaon & Padmanabhpur",
     context:
-      "Durg is an important regional travel destination connected with the wider Raipur and Bhilai corridor.",
+      "Durg is an important regional travel destination connected directly with the Raipur–Bhilai NH-53 corridor.",
   },
   {
     name: "Bhilai",
     slug: "bhilai",
     category: "major-city",
     region: "Central Chhattisgarh",
+    corridorNote: "Supela, Civic Centre, Power House, Nehru Nagar & BSP Township",
     context:
       "Bhilai has regular Bhilai Steel Plant (BSP), corporate, educational and family travel requirements across the state.",
   },
@@ -189,22 +212,25 @@ const HUBS: Hub[] = [
     slug: "korba",
     category: "major-city",
     region: "North Chhattisgarh",
+    corridorNote: "Korba–Champa–Bilaspur Highway, Bus Stand Road, Kosabadi & Transport Nagar",
     context:
-      "Korba is Chhattisgarh's power and industrial hub (NTPC, BALCO, SECL) with 24/7 intercity and airport transfer needs.",
+      "Korba is Chhattisgarh's power and industrial capital (NTPC, BALCO, SECL) with 24/7 intercity and airport transfer requirements.",
   },
   {
     name: "Raigarh",
     slug: "raigarh",
     category: "major-city",
     region: "Eastern Chhattisgarh",
+    corridorNote: "NH-49 Corridor, JSPL Patrapali, Kotra Road & Raigarh Station",
     context:
-      "Raigarh connects JSPL industrial, commercial and personal travel across eastern Chhattisgarh and Odisha.",
+      "Raigarh connects JSPL industrial, commercial and personal travel across eastern Chhattisgarh and western Odisha.",
   },
   {
     name: "Ambikapur",
     slug: "ambikapur",
     category: "major-city",
     region: "Northern Chhattisgarh",
+    corridorNote: "NH-130 Katghora–Udaipur–Ambikapur Highway & Surguja Hub",
     context:
       "Ambikapur serves as the primary Surguja hub connecting northern Chhattisgarh with Raipur, Bilaspur, UP, Jharkhand and Bihar.",
   },
@@ -213,16 +239,18 @@ const HUBS: Hub[] = [
     slug: "jagdalpur",
     category: "major-city",
     region: "Southern Chhattisgarh",
+    corridorNote: "NH-30 Keshkal Ghat Corridor & Bastar Divisional Headquarters",
     context:
-      "Jagdalpur is an important destination for regional, tourism and personal travel in the Bastar region.",
+      "Jagdalpur is the primary gateway for administrative, tourism and personal travel across the Bastar region.",
   },
   {
     name: "Rajnandgaon",
     slug: "rajnandgaon",
     category: "major-city",
     region: "Western Chhattisgarh",
+    corridorNote: "NH-53 Mumbai–Kolkata Highway Corridor",
     context:
-      "Rajnandgaon connects western Chhattisgarh with major commercial and transport hubs.",
+      "Rajnandgaon connects western Chhattisgarh with Raipur, Durg-Bhilai and Maharashtra border hubs.",
   },
 
   // Industrial & Transit Hubs
@@ -250,8 +278,9 @@ const HUBS: Hub[] = [
     name,
     slug: slugify(name),
     category: "industrial" as const,
-    region: "Chhattisgarh Industrial & Transit Region",
-    context: `${name} is included in the regional travel network for corporate, industrial, railway and personal cab enquiries. Confirm the exact pickup point and destination while booking.`,
+    region: "Chhattisgarh Industrial & Transit Belt",
+    corridorNote: `${name} PSU Township, Plant Gate & Railway Transit Pickup`,
+    context: `${name} is covered under our dedicated industrial, corporate PSU and railway transit cab network. Share your colony, plant gate or station pickup point while booking.`,
   })),
 
   // District Headquarters and Towns
@@ -284,8 +313,9 @@ const HUBS: Hub[] = [
     name,
     slug: slugify(name),
     category: "district" as const,
-    region: "Chhattisgarh Regional Network",
-    context: `${name} is part of the wider regional travel coverage. Share your exact pickup and drop locations to confirm cab availability and the applicable fare.`,
+    region: "Chhattisgarh District Network",
+    corridorNote: `${name} District Headquarters, Bus Stand & Residential Pickup`,
+    context: `${name} is part of our 24/7 district-to-airport coverage across Chhattisgarh. Share your exact pickup and drop locations to confirm vehicle availability and fixed fare.`,
   })),
 
   // Tourism Destinations
@@ -304,8 +334,9 @@ const HUBS: Hub[] = [
     name,
     slug: slugify(name),
     category: "tourism" as const,
-    region: "Tourism and Outstation Network",
-    context: `${name} is included in the wider tourism and outstation enquiry network. Confirm your travel dates, itinerary and return requirements before booking.`,
+    region: "Chhattisgarh & Border Tourism Circuit",
+    corridorNote: `${name} Resort, Temple & Sightseeing Drop/Pickup`,
+    context: `${name} is covered for direct airport-to-resort drops and multi-day sightseeing packages with experienced hill and highway drivers.`,
   })),
 
   // Interstate Hubs (Odisha, Maharashtra, MP, Jharkhand, UP & Bihar)
@@ -323,6 +354,7 @@ const HUBS: Hub[] = [
     "Patna",
     "Gaya",
     "Sasaram",
+    "Aurangabad",
     "Varanasi",
     "Renukoot",
     "Shaktinagar",
@@ -335,8 +367,9 @@ const HUBS: Hub[] = [
     name,
     slug: slugify(name),
     category: "interstate" as const,
-    region: "Interstate Travel Network",
-    context: `${name} is included in the wider interstate travel enquiry network. Vehicle availability, route conditions and applicable interstate charges should be confirmed before booking.`,
+    region: "Interstate Highway Network",
+    corridorNote: `${name} Interstate Highway Transfer with Commercial Permit`,
+    context: `${name} is included in our interstate airport transfer network with commercial All-India/state-permit vehicles and transparent toll/tax details.`,
   })),
 ];
 
@@ -372,7 +405,7 @@ function resolveRoute(route: string): RouteInfo | null {
   const firstHub = HUBS.find((hub) => hub.slug === firstSlug);
   const secondHub = HUBS.find((hub) => hub.slug === secondSlug);
 
-  // Airport → Hub
+  // Airport -> Hub
   if (firstAirport && secondHub) {
     return {
       origin: firstAirport.shortName,
@@ -387,7 +420,7 @@ function resolveRoute(route: string): RouteInfo | null {
     };
   }
 
-  // Hub → Airport
+  // Hub -> Airport
   if (firstHub && secondAirport) {
     return {
       origin: firstHub.name,
@@ -406,7 +439,7 @@ function resolveRoute(route: string): RouteInfo | null {
 }
 
 /* =========================================================
-   STATIC PARAMS (84 hubs × 5 airports × 2 directions)
+   STATIC PARAMS (85 hubs x 5 airports x 2 directions)
 ========================================================= */
 
 export const dynamicParams = true;
@@ -455,80 +488,88 @@ function getRouteKeywords(route: RouteInfo) {
 }
 
 /* =========================================================
-   ROUTE-SPECIFIC PAGE COPY
+   ROUTE-SPECIFIC PAGE COPY (UNIQUE PER HUB & DIRECTION)
 ========================================================= */
 
 function getRouteContent(route: RouteInfo) {
   const { origin, destination, airport, hub, isAirportPickup } = route;
 
+  const categoryGuidance: Record<HubCategory, string> = {
+    "major-city": `Doorstep pickup and drop across all colonies, hotels, railway stations and commercial zones in ${hub.name} (${hub.corridorNote}).`,
+    industrial: `Dedicated shift-friendly transfers covering ${hub.corridorNote} with GST invoice support for corporate and PSU travellers.`,
+    district: `Direct highway connectivity linking ${hub.name} (${hub.region}) with ${airport.name} without waiting for connecting buses or trains.`,
+    tourism: `Comfortable point-to-point transfer via ${hub.corridorNote}, ideal for family holidays, temple visits and weekend trips.`,
+    interstate: `Verified commercial-permit cabs operating across ${hub.corridorNote} with clear state-tax and toll breakup before dispatch.`,
+  };
+
   if (isAirportPickup) {
     return {
-      eyebrow: "24/7 Airport Pickup Service",
+      eyebrow: `24/7 ${airport.code} Airport Pickup`,
       h1: `Airport Taxi from ${origin} to ${destination}`,
-      intro: `Planning your journey from ${origin} to ${destination}? ${BUSINESS_NAME} provides 24/7 point-to-point cabs for airport arrivals. Share your flight schedule, pickup requirements and destination details to receive a transparent vehicle quotation.`,
-      routeDescription: `This journey connects ${airport.name} with ${hub.name}. Your pickup arrangement is planned around your actual flight arrival schedule, luggage requirements and exact drop address.`,
-      planningTitle: `Plan Your ${origin} Arrival Transfer`,
+      intro: `Arriving at ${airport.name} (${airport.code}) and travelling to ${destination}? ${BUSINESS_NAME} provides 24/7 private one-way cabs for ${origin} to ${destination}. ${categoryGuidance[hub.category]}`,
+      routeDescription: `This route connects ${airport.name} (${airport.city}, ${airport.state}) directly with ${hub.name} (${hub.region}). Route coverage includes ${hub.corridorNote}.`,
+      planningTitle: `Plan Your ${origin} (${airport.code}) Arrival Transfer`,
       planningDescription: airport.pickupTip,
       travelTitle: `Travelling from ${origin} to ${destination}`,
-      travelDescription: `${hub.context} Before confirming your airport transfer, share your arrival time, number of passengers, luggage details and exact drop location.`,
-      pickupLabel: "Airport Pickup",
-      dropLabel: "Final Destination",
+      travelDescription: `${hub.context} ${categoryGuidance[hub.category]}`,
+      pickupLabel: `Airport Arrival (${airport.code})`,
+      dropLabel: `Drop in ${destination}`,
       faq: [
         {
-          question: `Can I book a taxi from ${origin} to ${destination}?`,
-          answer: `Yes. You can contact ${BUSINESS_NAME} at ${PHONE_DISPLAY} with your arrival date, flight schedule, passenger count and drop address to check 24/7 vehicle availability and receive a fixed quotation.`,
+          question: `How can I book a one-way taxi from ${origin} to ${destination}?`,
+          answer: `Call or WhatsApp ${BUSINESS_NAME} at ${PHONE_DISPLAY} with your flight number, landing time at ${airport.name}, passenger count and drop address in ${destination} for instant cab confirmation.`,
         },
         {
-          question: `How should I arrange my ${origin} pickup?`,
-          answer: `Share your flight number, expected arrival time, contact number and final destination in ${destination}. Confirm the meeting point and pickup coordination with our dispatch team before travelling.`,
+          question: `Where will the driver meet me at ${origin}?`,
+          answer: `Your assigned driver coordinates via call/WhatsApp prior to landing and meets you outside the ${airport.name} arrival terminal exit gate for quick boarding.`,
         },
         {
-          question: `Which car can I book from ${origin} to ${destination}?`,
-          answer: `Clean AC Sedan (Swift Dzire), 7-seater SUV (Maruti Ertiga) and Toyota Innova Crysta options are available. Share your passenger count and luggage details so the best vehicle can be suggested.`,
+          question: `Which cabs are available from ${origin} to ${destination}?`,
+          answer: `You can choose between a 4-seater AC Sedan (Maruti Swift Dzire), 7-seater SUV (Maruti Ertiga) or Toyota Innova Crysta depending on your family size and luggage.`,
         },
         {
-          question: `Are early morning or late-night pickups available at ${origin}?`,
-          answer: `Yes, ${BUSINESS_NAME} operates 24/7 including early morning and late-night flight arrivals. Pre-booking in advance ensures timely driver assignment.`,
+          question: `Do you provide late-night or early-morning pickups from ${origin} to ${destination}?`,
+          answer: `Yes, our dispatch operates 24/7 for early-morning and late-night flights landing at ${airport.shortName} (${airport.code}) with verified commercial drivers.`,
         },
         {
-          question: `How can I get the taxi fare from ${origin} to ${destination}?`,
-          answer: `Call or WhatsApp our booking desk with your pickup date, time, exact drop address in ${destination} and preferred vehicle. We will share a transparent fare with complete inclusions.`,
+          question: `Are toll and airport parking charges included in the ${origin} to ${destination} fare?`,
+          answer: `We share a transparent all-inclusive or itemized fare quote (covering base fare, highway tolls, parking and applicable state permit for ${hub.region}) before trip confirmation.`,
         },
       ],
     };
   }
 
   return {
-    eyebrow: "24/7 Airport Drop Service",
+    eyebrow: `24/7 ${airport.code} Airport Drop`,
     h1: `Taxi from ${origin} to ${destination}`,
-    intro: `Need a reliable cab from ${origin} to ${destination}? ${BUSINESS_NAME} provides 24/7 point-to-point airport drops. Share your departure schedule, pickup address, passenger count and preferred vehicle to receive a transparent travel quotation.`,
-    routeDescription: `This journey connects ${hub.name} with ${airport.name}. Plan your pickup according to your flight reporting time, exact pickup address and preferred arrival buffer.`,
-    planningTitle: `Plan Your ${destination} Drop`,
+    intro: `Need a punctual cab from ${origin} to ${airport.name} (${airport.code})? ${BUSINESS_NAME} operates 24/7 doorstep airport drops from ${origin} to ${destination}. ${categoryGuidance[hub.category]}`,
+    routeDescription: `This transfer connects ${hub.name} (${hub.region}) directly with ${airport.name} (${airport.city}, ${airport.state}), covering pickups across ${hub.corridorNote}.`,
+    planningTitle: `Plan Your ${destination} (${airport.code}) Drop`,
     planningDescription: airport.dropTip,
     travelTitle: `Travelling from ${origin} to ${destination}`,
-    travelDescription: `${hub.context} For an airport drop, confirm your flight reporting time, pickup location, passenger count and luggage requirements before finalising your cab.`,
-    pickupLabel: "Pickup Location",
-    dropLabel: "Airport Drop",
+    travelDescription: `${hub.context} ${categoryGuidance[hub.category]}`,
+    pickupLabel: `Doorstep Pickup in ${origin}`,
+    dropLabel: `Airport Departure (${airport.code})`,
     faq: [
       {
-        question: `Can I book a one-way taxi from ${origin} to ${destination}?`,
-        answer: `Yes. Share your travel date, pickup address in ${origin}, flight reporting time and passenger details with ${BUSINESS_NAME} at ${PHONE_DISPLAY} to book a one-way or round-trip airport drop.`,
+        question: `Can I book a one-way airport drop cab from ${origin} to ${destination}?`,
+        answer: `Yes. ${BUSINESS_NAME} offers dedicated one-way cabs from ${origin} to ${airport.name} where you pay only for the drop without return-fare penalties. Call ${PHONE_DISPLAY}.`,
       },
       {
-        question: `How early should I book my ${origin} to ${destination} cab?`,
-        answer: `It is advisable to share your travel details in advance so vehicle availability and doorstep pickup timing can be coordinated smoothly with sufficient buffer for airport reporting.`,
+        question: `How much in advance should I schedule my ${origin} to ${destination} taxi?`,
+        answer: `Booking at least 4–6 hours before departure (or the previous evening for early-morning flights) ensures timely doorstep pickup across ${hub.corridorNote} with comfortable check-in buffer.`,
       },
       {
-        question: `Which vehicle is suitable for ${origin} to ${destination}?`,
-        answer: `A Swift Dzire sedan suits up to 4 passengers with standard luggage, while a Maruti Ertiga or Toyota Innova Crysta is ideal for families, corporate teams or extra luggage.`,
+        question: `Which vehicle is best for ${origin} to ${destination} airport transfer?`,
+        answer: `Swift Dzire is ideal for 1–4 passengers with 2–3 bags, while Maruti Ertiga and Toyota Innova Crysta offer extra legroom and boot space for groups and long-haul luggage.`,
       },
       {
-        question: `Are early morning cabs available from ${origin} to ${destination}?`,
-        answer: `Yes, we operate 24/7 for early morning flights and late-night departures. Pre-booking confirms your driver and vehicle details ahead of pickup.`,
+        question: `Is GST billing available for corporate bookings from ${origin} to ${destination}?`,
+        answer: `Yes, valid GST invoices are provided for corporate, PSU and business travellers booking cabs between ${hub.name} and ${airport.shortName}.`,
       },
       {
-        question: `Are toll and parking charges included in the taxi fare?`,
-        answer: `Toll, airport parking and applicable interstate charges are clearly clarified in your booking quotation before trip confirmation, with zero hidden costs.`,
+        question: `How is the taxi fare calculated from ${origin} to ${destination}?`,
+        answer: `Fares depend on the selected vehicle category (Sedan/SUV/Innova), exact pickup point in ${origin}, highway tolls and any applicable interstate permit for ${airport.state}.`,
       },
     ],
   };
@@ -550,6 +591,20 @@ function getRelatedRoutes(route: RouteInfo) {
     },
   ];
 
+  // Also link the same hub to another major airport (e.g., Raipur or Bilaspur)
+  const alternateAirport =
+    AIRPORTS.find((a) => a.slug !== airport.slug) ?? AIRPORTS[0];
+  links.push({
+    name: isAirportPickup
+      ? `${alternateAirport.shortName} to ${hub.name} Taxi`
+      : `${hub.name} to ${alternateAirport.shortName} Taxi`,
+    href: `/airport-taxi/${
+      isAirportPickup
+        ? buildRouteSlug(alternateAirport.slug, hub.slug)
+        : buildRouteSlug(hub.slug, alternateAirport.slug)
+    }`,
+  });
+
   const currentIndex = HUBS.findIndex((h) => h.slug === hub.slug);
   const sameCategoryHubs = HUBS.filter(
     (h) => h.slug !== hub.slug && h.category === hub.category
@@ -562,7 +617,7 @@ function getRelatedRoutes(route: RouteInfo) {
   const pool = [...sameCategoryHubs, ...otherHubs];
   const offset = currentIndex >= 0 ? (currentIndex * 3) % pool.length : 0;
 
-  for (let i = 0; i < 5 && i < pool.length; i++) {
+  for (let i = 0; i < 4 && i < pool.length; i++) {
     const targetHub = pool[(offset + i) % pool.length];
     const slug = isAirportPickup
       ? buildRouteSlug(airport.slug, targetHub.slug)
@@ -619,6 +674,9 @@ export async function generateMetadata({
 
     alternates: {
       canonical,
+      languages: {
+        "en-IN": canonical,
+      },
     },
 
     robots: {
@@ -675,7 +733,7 @@ export default async function AirportRoutePage({
     notFound();
   }
 
-  // Redirect non-canonical URLs cleanly
+  // 301 Permanent Redirect for non-canonical URLs (typos, uppercase, aliases)
   if (routeParam !== route.canonicalSlug) {
     permanentRedirect(`/airport-taxi/${route.canonicalSlug}`);
   }
@@ -1335,7 +1393,7 @@ export default async function AirportRoutePage({
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {relatedRoutes.map((item) => (
-                <a
+                <Link
                   key={item.href}
                   href={item.href}
                   className="group flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 transition hover:border-blue-300 hover:bg-blue-50"
@@ -1345,7 +1403,7 @@ export default async function AirportRoutePage({
                   </span>
 
                   <ArrowRight className="h-4 w-4 text-blue-700 transition group-hover:translate-x-1" />
-                </a>
+                </Link>
               ))}
             </div>
           </div>

@@ -19,6 +19,10 @@ import {
   MapPin,
   ArrowRight,
   PhoneCall,
+  CarFront,
+  Building2,
+  ShieldCheck,
+  CheckCircle2,
 } from "lucide-react";
 
 /* =========================================================
@@ -27,8 +31,12 @@ import {
 
 const SITE_URL = "https://khaturidescg.in";
 const BUSINESS_NAME = "Khatu Rides Travels Co.";
-const PHONE_DISPLAY = "+91 92441 37353";
-const WHATSAPP = "919244137353";
+const KORBA_PHONE_DISPLAY = "+91 98936 94232";
+const KORBA_PHONE_TEL = "+919893694232";
+const KORBA_WHATSAPP = "919893694232";
+const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
+const RAIPUR_PHONE_TEL = "+919244137353";
+const RAIPUR_WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
 /* =========================================================
@@ -39,6 +47,8 @@ type CityInfo = {
   slug: string;
   name: string;
   state: string;
+  desk: "korba" | "raipur";
+  localHighlight: string;
   landmarks: string[];
 };
 
@@ -47,51 +57,70 @@ const CITIES: CityInfo[] = [
     slug: "korba",
     name: "Korba",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Headquartered at Bus Stand Road, Korba — providing instant 24/7 hourly cabs, PSU corporate monthly rentals (NTPC, BALCO, SECL), and local city sightseeing across Korba.",
     landmarks: [
-      "Bus Stand Road",
+      "Bus Stand Road Korba",
       "Transport Nagar",
-      "TP Nagar",
-      "CSEB Chowk",
-      "Niharika",
+      "Kosabadi",
+      "MP Nagar",
+      "Niharika Chowk",
       "Ghantaghar",
+      "Power House Road",
+      "Rampur",
+      "Korba Railway Station",
       "BALCO Township",
       "NTPC Jamnipali",
-      "Korba Railway Station",
+      "Darri",
+      "CSEB Colony",
+      "Satrenga & Sarvamangala",
     ],
   },
   {
     slug: "raipur",
     name: "Raipur",
     state: "Chhattisgarh",
+    desk: "raipur",
+    localHighlight:
+      "24/7 hourly car rentals from Swami Vivekananda Airport (Mana), Raipur Junction, VIP Road, Telibandha, and Nava Raipur Mantralaya for corporate meetings, hospital visits, and shopping.",
     landmarks: [
       "Swami Vivekananda Airport (Mana)",
       "Raipur Railway Station",
       "VIP Road",
-      "Telibandha",
-      "Pandri",
+      "Telibandha Marine Drive",
+      "Pandri Cloth Market",
       "Shankar Nagar",
-      "Tatibandh",
+      "Tatibandh Chowk",
+      "Bhatagaon ISBT",
       "AIIMS Raipur",
       "Nava Raipur Mantralaya",
+      "Saddu & Mowa",
     ],
   },
   {
     slug: "naya-raipur",
     name: "Naya Raipur",
     state: "Chhattisgarh",
+    desk: "raipur",
+    localHighlight:
+      "Dedicated half-day and full-day AC cabs for Mantralaya (Mahanadi & Indravati Bhawan), government delegations, IIIT, Jungle Safari, and Mana Airport transfers.",
     landmarks: [
       "Atal Nagar",
       "Mahanadi Bhawan (Mantralaya)",
       "Indravati Bhawan",
-      "Jungle Safari",
-      "Mana Airport",
-      "Sector 19 & 27",
+      "Nandanvan Jungle Safari",
+      "Mana Airport Road",
+      "Sector 15 to 29",
     ],
   },
   {
     slug: "bilaspur",
     name: "Bilaspur",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Chauffeur-driven hourly cabs for Chhattisgarh High Court (Bodri), Bilaspur Junction, Uslapur Station, Apollo Hospital, and Vyapar Vihar business visits.",
     landmarks: [
       "Bilaspur Junction",
       "Uslapur Railway Station",
@@ -99,13 +128,17 @@ const CITIES: CityInfo[] = [
       "Chhattisgarh High Court (Bodri)",
       "Apollo Hospital",
       "Vyapar Vihar",
-      "Seepat NTPC",
+      "Nehru Chowk & Sarkanda",
+      "NTPC Sipat",
     ],
   },
   {
     slug: "ambikapur",
     name: "Ambikapur",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Local city cabs and full-day packages in Ambikapur covering Darima Airport, Gandhi Chowk, Medical College, and nearby Mainpat sightseeing excursions.",
     landmarks: [
       "Ambikapur Railway Station",
       "Maa Mahamaya Airport (Darima)",
@@ -120,6 +153,9 @@ const CITIES: CityInfo[] = [
     slug: "raigarh",
     name: "Raigarh",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Executive hourly and corporate car rentals for JSPL Jindal Nagar, Punjipathra industrial belt, Tamnar, Gharghoda, and Raigarh Railway Station.",
     landmarks: [
       "Raigarh Railway Station",
       "JSPL Jindal Nagar",
@@ -133,6 +169,9 @@ const CITIES: CityInfo[] = [
     slug: "durg",
     name: "Durg",
     state: "Chhattisgarh",
+    desk: "raipur",
+    localHighlight:
+      "Punctual 4hr/40km and 8hr/80km local cabs across Durg Junction, Pulgaon, Padmanabhpur, and the Durg–Bhilai industrial corridor.",
     landmarks: [
       "Durg Junction",
       "Malviya Nagar",
@@ -145,6 +184,9 @@ const CITIES: CityInfo[] = [
     slug: "bhilai",
     name: "Bhilai",
     state: "Chhattisgarh",
+    desk: "raipur",
+    localHighlight:
+      "Hourly AC cabs for Bhilai Steel Plant (BSP) official visits, IIT Bhilai, Civic Centre, Supela, Nehru Nagar, and family functions.",
     landmarks: [
       "Bhilai Steel Plant (BSP)",
       "Civic Centre",
@@ -158,6 +200,9 @@ const CITIES: CityInfo[] = [
     slug: "jagdalpur",
     name: "Jagdalpur",
     state: "Chhattisgarh",
+    desk: "raipur",
+    localHighlight:
+      "Full-day AC cabs in Jagdalpur for Bastar administrative visits, Maa Danteshwari Temple, Dalpat Sagar, and Chitrakote Waterfall day tours.",
     landmarks: [
       "Jagdalpur Airport",
       "Jagdalpur Railway Station",
@@ -170,6 +215,9 @@ const CITIES: CityInfo[] = [
     slug: "rajnandgaon",
     name: "Rajnandgaon",
     state: "Chhattisgarh",
+    desk: "raipur",
+    localHighlight:
+      "Local hourly taxi service in Rajnandgaon for G.E. Road commercial visits, Medical College, and Dongargarh Bamleshwari Temple round trips.",
     landmarks: [
       "Rajnandgaon Railway Station",
       "Dongargarh Road",
@@ -181,6 +229,9 @@ const CITIES: CityInfo[] = [
     slug: "champa",
     name: "Champa",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Instant local cab rentals from Champa Junction for industrial visits, Janjgir-Naila court work, and Korba–Champa corridor travel.",
     landmarks: [
       "Champa Junction",
       "Naila Janjgir Road",
@@ -192,6 +243,9 @@ const CITIES: CityInfo[] = [
     slug: "janjgir",
     name: "Janjgir",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Half-day and full-day local taxis in Janjgir-Champa for district collectorate work, Naila Station pickups, and wedding guest transport.",
     landmarks: [
       "Naila Railway Station",
       "Kachahari Chowk",
@@ -203,66 +257,104 @@ const CITIES: CityInfo[] = [
     slug: "kharsia",
     name: "Kharsia",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Flexible hourly cab service in Kharsia for railway station transfers, local market errands, and Raigarh–Korba highway industrial visits.",
     landmarks: ["Kharsia Railway Station", "Main Market", "Raigarh Road"],
   },
   {
     slug: "katghora",
     name: "Katghora",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Local and semi-outstation hourly cabs in Katghora serving Korba–Ambikapur highway transit, Kendai Waterfall, and nearby SECL areas.",
     landmarks: ["Katghora Bus Stand", "Ambikapur Highway", "Korba Road"],
   },
   {
     slug: "dipka",
     name: "Dipka",
     state: "Chhattisgarh",
-    landmarks: ["SECL Dipka Colony", "Gevra Road", "Urja Nagar"],
+    desk: "korba",
+    localHighlight:
+      "Dedicated SECL Dipka corporate and family cab rentals for mine inspections, Pragati Nagar pickups, and Korba–Katghora local errands.",
+    landmarks: ["SECL Dipka Colony", "Pragati Nagar", "Gevra Road", "Urja Nagar"],
   },
   {
     slug: "gevra",
     name: "Gevra",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "24/7 hourly AC taxis for SECL Gevra project executives, Gevra Road Station pickups, and Dipka–Kusmunda industrial visits.",
     landmarks: ["SECL Gevra Area", "Gevra Road Station", "Dipka Chowk"],
   },
   {
     slug: "kusmunda",
     name: "Kusmunda",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Reliable half-day and full-day cabs in Kusmunda for SECL colliery visits, Vikas Nagar pickups, and Korba city shopping.",
     landmarks: ["SECL Kusmunda Colony", "Vikas Nagar", "Korba Bypass"],
   },
   {
     slug: "balco",
     name: "Balco",
     state: "Chhattisgarh",
-    landmarks: ["BALCO Plant Gate", "BALCO Township", "Sector 1 to 5", "Parsabhata"],
+    desk: "korba",
+    localHighlight:
+      "Direct hourly & monthly corporate car rentals for BALCO Plant gates, Sector 1–5 Township, Parsabhatha, and Korba Railway Station drops.",
+    landmarks: [
+      "BALCO Plant Main Gate",
+      "BALCO Township Sector 1 to 5",
+      "Parsabhatha",
+      "Risdi Chowk",
+    ],
   },
   {
     slug: "uslapur",
     name: "Uslapur",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Hourly waiting cabs and city transfers from Uslapur Railway Station across Bilaspur, Mungeli Road, and High Court Bodri.",
     landmarks: ["Uslapur Railway Station", "Mungeli Road", "Nehru Chowk"],
   },
   {
     slug: "sakti",
     name: "Sakti",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Local chauffeur-driven cabs in Sakti for district office visits, Sakti Railway Station pickups, and Champa–Raigarh highway travel.",
     landmarks: ["Sakti Railway Station", "Main Market", "Champa Road"],
   },
   {
     slug: "surajpur",
     name: "Surajpur",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Hourly car rentals in Surajpur for district administrative visits, Bishrampur SECL travel, and Ambikapur highway transfers.",
     landmarks: ["Surajpur Town", "Bishrampur Road", "Ambikapur Highway"],
   },
   {
     slug: "bishrampur",
     name: "Bishrampur",
     state: "Chhattisgarh",
+    desk: "korba",
+    localHighlight:
+      "Local AC cab service for SECL Bishrampur Colony, Bishrampur Railway Station, and Surajpur–Ambikapur corporate trips.",
     landmarks: ["SECL Bishrampur Colony", "Bishrampur Station", "Main Market"],
   },
   {
     slug: "garhwa",
     name: "Garhwa",
     state: "Jharkhand",
+    desk: "korba",
+    localHighlight:
+      "Hourly AC cabs in Garhwa covering Garhwa Road Junction, Ranka More, Majhiaon More, and Nagar Untari Banshidhar Temple visits.",
     landmarks: [
       "Garhwa Road Junction",
       "Ranka More",
@@ -276,6 +368,9 @@ const CITIES: CityInfo[] = [
     slug: "daltonganj",
     name: "Daltonganj",
     state: "Jharkhand",
+    desk: "korba",
+    localHighlight:
+      "Full-day and half-day cabs in Medininagar (Daltonganj) for railway station transfers, official work, and Betla National Park day trips.",
     landmarks: [
       "Daltonganj Railway Station",
       "Medininagar",
@@ -287,6 +382,9 @@ const CITIES: CityInfo[] = [
     slug: "ranchi",
     name: "Ranchi",
     state: "Jharkhand",
+    desk: "korba",
+    localHighlight:
+      "Hourly local cabs in Ranchi from Birsa Munda Airport (IXR), Ranchi & Hatia Stations, RIMS Hospital, Lalpur, and Kanke.",
     landmarks: [
       "Birsa Munda Airport (IXR)",
       "Ranchi Railway Station",
@@ -300,6 +398,9 @@ const CITIES: CityInfo[] = [
     slug: "jharsuguda",
     name: "Jharsuguda",
     state: "Odisha",
+    desk: "korba",
+    localHighlight:
+      "Executive hourly cabs in Jharsuguda for Veer Surendra Sai Airport (JRG), Vedanta Township, Brajrajnagar, and Belpahar industrial visits.",
     landmarks: [
       "Veer Surendra Sai Airport (JRG)",
       "Jharsuguda Junction",
@@ -313,6 +414,9 @@ const CITIES: CityInfo[] = [
     slug: "sambalpur",
     name: "Sambalpur",
     state: "Odisha",
+    desk: "raipur",
+    localHighlight:
+      "Local hourly car rentals in Sambalpur for Burla medical/university visits, Ainthapali, Hirakud Dam sightseeing, and station transfers.",
     landmarks: [
       "Sambalpur Junction",
       "Burla",
@@ -324,6 +428,9 @@ const CITIES: CityInfo[] = [
     slug: "varanasi",
     name: "Varanasi",
     state: "Uttar Pradesh",
+    desk: "korba",
+    localHighlight:
+      "Full-day and half-day AC cabs in Varanasi for Kashi Vishwanath Darshan, Babatpur Airport (VNS), Cantt & DDU Station, and BHU Hospital.",
     landmarks: [
       "Babatpur Airport (VNS)",
       "Varanasi Cantt Station",
@@ -335,15 +442,25 @@ const CITIES: CityInfo[] = [
 ];
 
 /* =========================================================
-   UTILITIES & CITY RESOLUTION
+   UTILITIES & CITY RESOLUTION (WITH LEGACY ALIASES)
 ========================================================= */
 
+const CITY_ALIASES: Record<string, string> = {
+  "nava-raipur": "naya-raipur",
+  "atal-nagar": "naya-raipur",
+  "korba-chhattisgarh": "korba",
+  "raipur-chhattisgarh": "raipur",
+  medininagar: "daltonganj",
+};
+
 function slugify(value: string) {
-  return value
+  const clean = value
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+  return CITY_ALIASES[clean] ?? clean;
 }
 
 function resolveCity(cityParam: string): CityInfo | null {
@@ -395,24 +512,28 @@ export async function generateMetadata({
   }
 
   const cityName = cityInfo.name;
+  const phoneDisplay =
+    cityInfo.desk === "korba" ? KORBA_PHONE_DISPLAY : RAIPUR_PHONE_DISPLAY;
+
   // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `Local Car Rental & Hourly Cab Service in ${cityName}`;
+  const title = `Local Car Rental & Hourly Cab Service in ${cityName}, ${cityInfo.state}`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
-  const description = `Book 4hr/40km, 8hr/80km & 12hr/120km local car rental with driver in ${cityName}, ${cityInfo.state}. Clean AC Swift Dzire, Ertiga & Innova Crysta for city tours, corporate meetings, hospital visits & shopping.`;
+  const description = `Book 4hr/40km, 8hr/80km & 12hr/120km local car rental with driver in ${cityName}, ${cityInfo.state}. Clean AC Swift Dzire, Ertiga & Innova Crysta for city tours, corporate PSU visits, hospitals & weddings. Call ${phoneDisplay}.`;
   const canonical = `${SITE_URL}/car-rental/${cityInfo.slug}`;
 
   const keywords = [
     `car rental ${cityName}`,
+    `car rental in ${cityName} ${cityInfo.state}`,
     `car rental with driver in ${cityName}`,
     `local taxi in ${cityName}`,
     `local cab service ${cityName}`,
     `hourly cab ${cityName}`,
     `8 hours 80 km taxi ${cityName}`,
     `4 hours 40 km cab ${cityName}`,
+    `12 hours 120 km car rental ${cityName}`,
     `full day cab ${cityName}`,
     `half day taxi ${cityName}`,
-    `rent a car ${cityName}`,
-    `corporate cab rental ${cityName}`,
+    `monthly corporate car rental ${cityName}`,
     `Swift Dzire rental ${cityName}`,
     `Ertiga 7 seater rental ${cityName}`,
     `Innova Crysta on rent in ${cityName}`,
@@ -425,6 +546,9 @@ export async function generateMetadata({
     keywords,
     alternates: {
       canonical,
+      languages: {
+        "en-IN": canonical,
+      },
     },
     robots: {
       index: true,
@@ -478,7 +602,7 @@ export default async function CarRentalPage({
     notFound();
   }
 
-  // Redirect uppercase or non-canonical slugs cleanly
+  // 301 Permanent Redirect for uppercase or alias slugs cleanly
   if (cityParam !== cityInfo.slug) {
     permanentRedirect(`/car-rental/${cityInfo.slug}`);
   }
@@ -487,10 +611,21 @@ export default async function CarRentalPage({
   const canonical = `${SITE_URL}/car-rental/${cityInfo.slug}`;
   const nearbyCities = getNearbyCities(cityInfo);
 
+  const activePhoneDisplay =
+    cityInfo.desk === "korba" ? KORBA_PHONE_DISPLAY : RAIPUR_PHONE_DISPLAY;
+  const activePhoneTel =
+    cityInfo.desk === "korba" ? KORBA_PHONE_TEL : RAIPUR_PHONE_TEL;
+  const activeWhatsapp =
+    cityInfo.desk === "korba" ? KORBA_WHATSAPP : RAIPUR_WHATSAPP;
+
   const faqs = [
     {
-      question: `What local hourly cab packages are available in ${cityName}?`,
+      question: `What local hourly cab packages are available in ${cityName}, ${cityInfo.state}?`,
       answer: `${BUSINESS_NAME} offers 3 flexible chauffeur-driven local car rental packages in ${cityName}: Half Day (4 Hours / 40 Kms), Full Day (8 Hours / 80 Kms), and Extended Day (12 Hours / 120 Kms) in AC Swift Dzire, Maruti Ertiga, and Toyota Innova Crysta.`,
+    },
+    {
+      question: `Which areas in ${cityName} are covered for doorstep pickup?`,
+      answer: `We provide 24/7 doorstep pickup across ${cityInfo.landmarks.join(", ")} and all surrounding residential and industrial colonies in ${cityName}. Call ${activePhoneDisplay} for quick dispatch.`,
     },
     {
       question: `What happens if I exceed the 8 Hours / 80 Kms limit in ${cityName}?`,
@@ -501,13 +636,12 @@ export default async function CarRentalPage({
       answer: `Hourly packages (4hr/40km, 8hr/80km, 12hr/120km) are designed for travel within ${cityName} city limits. For intercity or interstate travel, you can book our dedicated one-way or round-trip outstation cab service.`,
     },
     {
-      question: `Do you provide local corporate & monthly car rentals with driver in ${cityName}?`,
-      answer: `Yes, we provide daily hourly cabs as well as monthly corporate car rentals with verified drivers for offices, industrial plants, hospital visits, and family events across ${cityName}.`,
+      question: `Do you provide monthly corporate car rentals with GST billing in ${cityName}?`,
+      answer: `Yes! We supply verified commercial sedans and SUVs on daily hourly packages as well as monthly corporate contracts with proper GST invoices for offices, PSU plants, hospital visits, and weddings in ${cityName}.`,
     },
   ];
 
   // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Linked directly to layout.tsx #organization and #website
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -515,7 +649,7 @@ export default async function CarRentalPage({
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: `Local Car Rental & Hourly Cab Service in ${cityName} | ${BUSINESS_NAME}`,
+        name: `Local Car Rental & Hourly Cab Service in ${cityName}, ${cityInfo.state} | ${BUSINESS_NAME}`,
         description: `Book 4hr/40km, 8hr/80km, and 12hr/120km local car rental with driver in ${cityName}, ${cityInfo.state}.`,
         inLanguage: "en-IN",
         isPartOf: {
@@ -565,6 +699,10 @@ export default async function CarRentalPage({
         areaServed: [
           { "@type": "City", name: cityName },
           { "@type": "State", name: cityInfo.state },
+          ...cityInfo.landmarks.map((area) => ({
+            "@type": "Place",
+            name: `${area}, ${cityName}`,
+          })),
         ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
@@ -620,6 +758,7 @@ export default async function CarRentalPage({
     `City tour taxi ${cityName}`,
     `Hospital visit cab ${cityName}`,
     `Corporate hourly cab ${cityName}`,
+    `Monthly car rental ${cityName}`,
     `Swift Dzire rental ${cityName}`,
     `Ertiga full day fare ${cityName}`,
     `Innova Crysta rental ${cityName}`,
@@ -628,7 +767,7 @@ export default async function CarRentalPage({
   const whatsappMessage = encodeURIComponent(
     `Hello ${BUSINESS_NAME}, I want to book a local hourly car rental in ${cityName}.\n\nPackage: 4hr/40km, 8hr/80km, or 12hr/120km\n\nPlease share vehicle availability and package rates.`
   );
-  const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${whatsappMessage}`;
+  const whatsappUrl = `https://wa.me/${activeWhatsapp}?text=${whatsappMessage}`;
 
   return (
     <>
@@ -665,12 +804,14 @@ export default async function CarRentalPage({
         <section className="py-16 md:py-24 bg-white border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
+              <span className="inline-block px-3.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+                {cityName}, {cityInfo.state}
+              </span>
               <h2 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
                 Flexible Hourly Packages in {cityName}
               </h2>
               <p className="text-slate-600 mt-4 text-lg">
-                No more booking multiple rides. Keep a clean AC cab with driver
-                as long as you need across {cityName}.
+                {cityInfo.localHighlight}
               </p>
             </div>
 
@@ -692,7 +833,7 @@ export default async function CarRentalPage({
                 </p>
                 <div className="border-t border-slate-200 pt-6">
                   <a
-                    href={`tel:${PHONE}`}
+                    href={`tel:${activePhoneTel || PHONE}`}
                     className="text-pink-600 font-bold hover:text-pink-700 flex items-center justify-center gap-2"
                   >
                     Get Quote <ChevronRight className="w-4 h-4" />
@@ -721,7 +862,7 @@ export default async function CarRentalPage({
                 </p>
                 <div className="border-t border-rose-200 pt-6">
                   <a
-                    href={`tel:${PHONE}`}
+                    href={`tel:${activePhoneTel || PHONE}`}
                     className="bg-rose-500 text-white font-bold py-3 px-6 rounded-xl hover:bg-rose-600 transition-colors inline-block w-full"
                   >
                     Book Full Day Cab
@@ -746,7 +887,7 @@ export default async function CarRentalPage({
                 </p>
                 <div className="border-t border-slate-200 pt-6">
                   <a
-                    href={`tel:${PHONE}`}
+                    href={`tel:${activePhoneTel || PHONE}`}
                     className="text-indigo-600 font-bold hover:text-indigo-700 flex items-center justify-center gap-2"
                   >
                     Get Quote <ChevronRight className="w-4 h-4" />
@@ -755,13 +896,60 @@ export default async function CarRentalPage({
               </div>
             </div>
 
+            {/* AVAILABLE FLEET FOR HOURLY RENTAL */}
+            <div className="mt-14 grid md:grid-cols-3 gap-6">
+              {[
+                {
+                  car: "Maruti Swift Dzire (AC Sedan)",
+                  seats: "4 Passengers + 2 Bags",
+                  idealFor: `Executive meetings, station/airport errands & solo/couple city rides in ${cityName}`,
+                },
+                {
+                  car: "Maruti Ertiga (7-Seater AC MUV)",
+                  seats: "6+1 Passengers + 3 Bags",
+                  idealFor: `Family shopping, hospital visits & group sightseeing across ${cityName}`,
+                },
+                {
+                  car: "Toyota Innova Crysta (Premium SUV)",
+                  seats: "6/7 Passengers + 4 Bags",
+                  idealFor: `VIP delegations, PSU/corporate guests & wedding functions in ${cityName}`,
+                },
+              ].map((fleet) => (
+                <div
+                  key={fleet.car}
+                  className="rounded-2xl border border-slate-200 bg-slate-50 p-6 flex flex-col justify-between"
+                >
+                  <div>
+                    <div className="flex items-center gap-2 text-rose-600 font-bold text-xs uppercase tracking-wider mb-2">
+                      <CarFront className="w-4 h-4" /> {fleet.seats}
+                    </div>
+                    <h3 className="text-lg font-black text-slate-900">
+                      {fleet.car}
+                    </h3>
+                    <p className="text-sm text-slate-600 mt-2">
+                      {fleet.idealFor}
+                    </p>
+                  </div>
+                  <a
+                    href={whatsappUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 inline-flex items-center gap-1.5 text-xs font-black text-slate-900 hover:text-rose-600"
+                  >
+                    Check {fleet.car.split(" (")[0]} Rate{" "}
+                    <ArrowRight className="w-3.5 h-3.5" />
+                  </a>
+                </div>
+              ))}
+            </div>
+
             {/* HYPERLOCAL PICKUP ZONES (GEO SIGNAL) */}
             {cityInfo.landmarks.length > 0 && (
-              <div className="mt-14 rounded-3xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
+              <div className="mt-10 rounded-3xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="w-5 h-5 text-rose-500 shrink-0" />
                   <h3 className="text-lg font-black text-slate-900">
-                    24/7 Doorstep Pickup Areas in {cityName}
+                    24/7 Doorstep Pickup Areas in {cityName} ({cityInfo.state})
                   </h3>
                 </div>
                 <div className="flex flex-wrap gap-2">
@@ -789,32 +977,34 @@ export default async function CarRentalPage({
               </h2>
               <p className="text-slate-400 mt-4 text-lg">
                 Your personal chauffeur-driven AC car (Swift Dzire, Ertiga &amp;
-                Innova Crysta) for all local travel needs.
+                Innova Crysta) for all local &amp; corporate travel needs.
               </p>
             </div>
 
             <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-6">
               <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl">
                 <Briefcase className="w-10 h-10 text-pink-400 mb-4" />
-                <h3 className="text-xl font-bold mb-2">Business Meetings</h3>
+                <h3 className="text-xl font-bold mb-2">
+                  Corporate &amp; PSU Visits
+                </h3>
                 <p className="text-slate-400 text-sm">
-                  Attend multiple corporate and industrial visits across{" "}
-                  {cityName} without worrying about parking or waiting.
+                  Attend multiple corporate, plant, and government visits across{" "}
+                  {cityName} with GST billing and zero waiting hassle.
                 </p>
               </div>
               <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl">
                 <ShoppingBag className="w-10 h-10 text-pink-400 mb-4" />
-                <h3 className="text-xl font-bold mb-2">Shopping Spree</h3>
+                <h3 className="text-xl font-bold mb-2">Shopping &amp; Events</h3>
                 <p className="text-slate-400 text-sm">
                   Shop comfortably and keep all your bags safely in the car
-                  while visiting markets and malls in {cityName}.
+                  while visiting markets, malls, and weddings in {cityName}.
                 </p>
               </div>
               <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl">
                 <h3 className="text-xl font-bold mb-2">City Sightseeing</h3>
                 <p className="text-slate-400 text-sm">
                   Explore local temples, parks, and landmarks of {cityName} at
-                  your own pace with family and friends.
+                  your own pace with experienced local drivers.
                 </p>
               </div>
               <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl">
@@ -824,6 +1014,34 @@ export default async function CarRentalPage({
                   Comfortable, hygienic AC rides for senior citizens and
                   patients who need reliable waiting time at clinics.
                 </p>
+              </div>
+            </div>
+
+            {/* CORPORATE & MONTHLY CONTRACT STRIP */}
+            <div className="mt-12 rounded-3xl border border-white/10 bg-white/5 p-6 sm:p-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+              <div className="space-y-2">
+                <div className="inline-flex items-center gap-2 text-xs font-black uppercase tracking-wider text-pink-400">
+                  <Building2 className="w-4 h-4" /> Monthly &amp; Corporate Fleet
+                  Supply
+                </div>
+                <h3 className="text-xl sm:text-2xl font-black text-white">
+                  Need Monthly Car Rental or Corporate Cab Vendor in {cityName}?
+                </h3>
+                <p className="text-sm text-slate-300 max-w-2xl">
+                  We deploy commercial Dzire, Ertiga, Bolero, and Innova Crysta
+                  vehicles with uniformed drivers and proper GST invoicing for
+                  companies, contractors, and institutions in {cityName}.
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3 shrink-0">
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
+                  <ShieldCheck className="w-4 h-4 text-green-400" /> Verified
+                  Drivers
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
+                  <CheckCircle2 className="w-4 h-4 text-green-400" /> GST
+                  Billing
+                </span>
               </div>
             </div>
           </div>
@@ -860,15 +1078,16 @@ export default async function CarRentalPage({
                 Book Your Local Cab in {cityName} Today
               </h3>
               <p className="text-slate-600 mb-6">
-                Call or WhatsApp {BUSINESS_NAME} for instant hourly package
+                Call or WhatsApp {BUSINESS_NAME} at{" "}
+                <strong>{activePhoneDisplay}</strong> for instant hourly package
                 quotes and driver confirmation.
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-4">
                 <a
-                  href={`tel:${PHONE}`}
+                  href={`tel:${activePhoneTel || PHONE}`}
                   className="bg-slate-900 text-white font-bold py-4 px-8 rounded-xl hover:bg-slate-800 transition shadow-lg inline-flex justify-center items-center gap-2"
                 >
-                  <PhoneCall className="w-5 h-5" /> Call {PHONE_DISPLAY}
+                  <PhoneCall className="w-5 h-5" /> Call {activePhoneDisplay}
                 </a>
                 <a
                   href={whatsappUrl}
@@ -905,17 +1124,48 @@ export default async function CarRentalPage({
           </div>
         </section>
 
-        {/* INTERNAL LINKING: OTHER CITIES */}
+        {/* INTERNAL LINKING: OUTSTATION ROUTES & OTHER CITIES */}
         <section className="py-12 bg-slate-50 border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-black text-slate-900">
-              Explore Local Car Rental in Other Cities
+              Explore Cab Services &amp; Local Rentals in Other Cities
             </h2>
             <p className="mt-2 text-sm text-slate-500">
-              Book hourly &amp; full-day chauffeur-driven cabs across
-              Chhattisgarh, Jharkhand, Odisha &amp; UP.
+              Need an outstation one-way cab from {cityName} or hourly rental in
+              another hub? Explore below.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              {cityInfo.slug !== "raipur" && (
+                <Link
+                  href={`/cab-service/${cityInfo.slug}-to-raipur`}
+                  className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition hover:border-rose-400 hover:bg-rose-50"
+                >
+                  <span className="text-sm font-bold text-slate-800">
+                    {cityName} to Raipur One-Way Taxi
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-rose-600 transition group-hover:translate-x-1" />
+                </Link>
+              )}
+              {cityInfo.slug !== "korba" && (
+                <Link
+                  href={`/cab-service/${cityInfo.slug}-to-korba`}
+                  className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition hover:border-rose-400 hover:bg-rose-50"
+                >
+                  <span className="text-sm font-bold text-slate-800">
+                    {cityName} to Korba One-Way Taxi
+                  </span>
+                  <ArrowRight className="w-4 h-4 text-rose-600 transition group-hover:translate-x-1" />
+                </Link>
+              )}
+              <Link
+                href={`/airport-taxi/${cityInfo.slug}-to-raipur-airport`}
+                className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition hover:border-rose-400 hover:bg-rose-50"
+              >
+                <span className="text-sm font-bold text-slate-800">
+                  {cityName} to Raipur Airport Cab
+                </span>
+                <ArrowRight className="w-4 h-4 text-rose-600 transition group-hover:translate-x-1" />
+              </Link>
               {nearbyCities.map((other) => (
                 <Link
                   key={other.slug}

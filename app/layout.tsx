@@ -282,11 +282,12 @@ keywords: [
   "ambulance or medical emergency cab korba to raipur",
 ],
 
-  // NOTE: Do NOT hardcode canonical: siteUrl in root layout so dynamic route pages
-  // (/taxi-service-in-[city], /cab/[route]) keep their own self-referencing canonical URLs.
+  // Self-referencing canonical URL ("./") resolves cleanly per route via metadataBase
+  // without stripping dynamic route slugs (/taxi-service-in-[city], /cab/[route]).
   alternates: {
+    canonical: "./",
     languages: {
-      "en-IN": siteUrl,
+      "en-IN": "./",
     },
   },
 
@@ -767,7 +768,7 @@ export default function RootLayout({
       </head>
 
       <body className="antialiased bg-slate-50 text-slate-800 min-h-screen flex flex-col overflow-x-hidden">
-        <main className="flex-grow w-full flex flex-col">{children}</main>
+        <main className="grow w-full flex flex-col">{children}</main>
 
                    <PopularSearches/>
         {/* Public popup and footer are hidden automatically on every /admin route. */}

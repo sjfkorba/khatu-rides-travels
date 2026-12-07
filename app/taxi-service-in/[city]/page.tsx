@@ -1,4 +1,4 @@
-// app/taxi-service/[city]/page.tsx (routed via /taxi-service-in-[city])
+// app/taxi-service-in-[city]/page.tsx
 
 import type { Metadata } from "next";
 import { notFound, permanentRedirect } from "next/navigation";
@@ -22,6 +22,7 @@ import {
   PhoneCall,
   MessageCircle,
   ArrowRight,
+  Building2,
 } from "lucide-react";
 
 /* =========================================================
@@ -30,12 +31,43 @@ import {
 
 const SITE_URL = "https://khaturidescg.in";
 const BUSINESS_NAME = "Khatu Rides Travels Co.";
-const PHONE_DISPLAY = "+91 92441 37353";
-const WHATSAPP = "919244137353";
+const KORBA_PHONE_DISPLAY = "+91 98936 94232";
+const KORBA_PHONE_TEL = "+919893694232";
+const KORBA_WHATSAPP = "919893694232";
+const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
+const RAIPUR_PHONE_TEL = "+919244137353";
+const RAIPUR_WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
 /* =========================================================
-   HUB MASTER DATA (84 VERIFIED HUBS WITH ACCURATE STATES)
+   SLUG UTILITIES & LEGACY ALIASES (301 REDIRECTS)
+========================================================= */
+
+const SLUG_ALIASES: Record<string, string> = {
+  aourangabad: "aurangabad",
+  "nava-raipur": "naya-raipur",
+  "atal-nagar": "naya-raipur",
+  "korba-city": "korba",
+  "korba-chhattisgarh": "korba",
+  "raipur-city": "raipur",
+  "raipur-chhattisgarh": "raipur",
+  "bilaspur-city": "bilaspur",
+  medininagar: "daltonganj",
+};
+
+function slugify(value: string) {
+  const normalized = value
+    .toLowerCase()
+    .trim()
+    .replace(/&/g, "and")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+
+  return SLUG_ALIASES[normalized] ?? normalized;
+}
+
+/* =========================================================
+   HUB MASTER DATA (85 VERIFIED HUBS WITH ACCURATE STATES & LOCALITIES)
 ========================================================= */
 
 type HubCategory =
@@ -50,16 +82,132 @@ type CityHub = {
   slug: string;
   state: string;
   category: HubCategory;
+  localities: string[];
 };
 
-function slugify(value: string) {
-  return value
-    .toLowerCase()
-    .trim()
-    .replace(/&/g, "and")
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-|-$/g, "");
-}
+const HUB_LOCALITIES: Record<string, string[]> = {
+  korba: [
+    "Bus Stand Road Korba",
+    "Transport Nagar",
+    "Kosabadi",
+    "MP Nagar",
+    "Niharika Chowk",
+    "Ghantaghar",
+    "Power House Road",
+    "Rampur",
+    "Korba Railway Station",
+    "BALCO Township",
+    "NTPC Jamnipali",
+    "Darri & CSEB Colony",
+    "Urga & Sarvamangala",
+    "Satrenga & Bukka",
+  ],
+  raipur: [
+    "Swami Vivekananda Airport (Mana)",
+    "Raipur Railway Station",
+    "Telibandha Marine Drive",
+    "Tatibandh Chowk",
+    "Shankar Nagar",
+    "VIP Road",
+    "Pandri Bus Stand",
+    "Bhatagaon ISBT",
+    "AIIMS Raipur",
+    "Nava Raipur Atal Nagar",
+    "Saddu & Mowa",
+  ],
+  "naya-raipur": [
+    "Atal Nagar",
+    "Mahanadi Bhawan (Mantralaya)",
+    "Indravati Bhawan",
+    "Mana Airport Road",
+    "Sector 15 to 29",
+  ],
+  bilaspur: [
+    "Bilaspur Junction",
+    "Uslapur Railway Station",
+    "Chakarbhata Airport",
+    "Vyapar Vihar",
+    "Nehru Chowk & Sarkanda",
+    "High Court Bodri",
+  ],
+  bhilai: [
+    "Supela",
+    "Civic Centre",
+    "Power House Station",
+    "Nehru Nagar",
+    "Smriti Nagar",
+    "BSP Township Sectors",
+  ],
+  durg: [
+    "Durg Junction",
+    "Pulgaon Chowk",
+    "Padmanabhpur",
+    "Malviya Nagar",
+    "Borsi",
+  ],
+  raigarh: [
+    "Raigarh Railway Station",
+    "JSPL Jindal Nagar",
+    "Kotra Road",
+    "Chakradhar Nagar",
+    "Boirdadar",
+  ],
+  ambikapur: [
+    "Ambikapur Bus Stand",
+    "Darima Airport",
+    "Gandhi Chowk",
+    "Manendragarh Road",
+    "Banaras Road",
+  ],
+  balco: [
+    "BALCO Plant Main Gate",
+    "BALCO Township Sector 1 to 5",
+    "Parsabhatha",
+    "Risdi Chowk Korba",
+  ],
+  jamnipali: [
+    "NTPC Korba Main Gate",
+    "Jamnipali Township",
+    "Sada Colony",
+    "Darri Barrage Road",
+  ],
+  dipka: [
+    "SECL Dipka Colony",
+    "Pragati Nagar",
+    "Gevra Road",
+    "Katghora Road",
+  ],
+  gevra: [
+    "SECL Gevra Mines",
+    "Urja Nagar",
+    "Gevra Road Station",
+    "Dipka Chowk",
+  ],
+  kusmunda: [
+    "SECL Kusmunda Colony",
+    "Vikas Nagar",
+    "Korba Bypass",
+  ],
+};
+
+const enrichCity = (
+  name: string,
+  state: string,
+  category: HubCategory
+): CityHub => {
+  const slug = slugify(name);
+  return {
+    name,
+    slug,
+    state,
+    category,
+    localities: HUB_LOCALITIES[slug] ?? [
+      `${name} City Centre`,
+      `${name} Railway Station`,
+      `${name} Bus Stand`,
+    ],
+  };
+};
 
 const HUBS: CityHub[] = [
   // 1. Major Cities & Commercial Hubs (Chhattisgarh)
@@ -74,12 +222,7 @@ const HUBS: CityHub[] = [
     "Ambikapur",
     "Jagdalpur",
     "Rajnandgaon",
-  ].map((name) => ({
-    name,
-    slug: slugify(name),
-    state: "Chhattisgarh",
-    category: "major-city" as const,
-  })),
+  ].map((name) => enrichCity(name, "Chhattisgarh", "major-city")),
 
   // 2. Industrial, Mining & Transit Belts (Chhattisgarh)
   ...[
@@ -102,12 +245,7 @@ const HUBS: CityHub[] = [
     "Bishrampur",
     "Tamnar",
     "Gharghoda",
-  ].map((name) => ({
-    name,
-    slug: slugify(name),
-    state: "Chhattisgarh",
-    category: "industrial" as const,
-  })),
+  ].map((name) => enrichCity(name, "Chhattisgarh", "industrial")),
 
   // 3. District Headquarters & Regional Towns (Chhattisgarh)
   ...[
@@ -135,12 +273,7 @@ const HUBS: CityHub[] = [
     "Lakhanpur",
     "Ramanujganj",
     "Wadrafnagar",
-  ].map((name) => ({
-    name,
-    slug: slugify(name),
-    state: "Chhattisgarh",
-    category: "district" as const,
-  })),
+  ].map((name) => enrichCity(name, "Chhattisgarh", "district")),
 
   // 4. Tourist & Pilgrimage Spots
   ...[
@@ -154,12 +287,7 @@ const HUBS: CityHub[] = [
     { name: "Gangrel Dam", state: "Chhattisgarh" },
     { name: "Amarkantak", state: "Madhya Pradesh" },
     { name: "Bastar", state: "Chhattisgarh" },
-  ].map(({ name, state }) => ({
-    name,
-    slug: slugify(name),
-    state,
-    category: "tourism" as const,
-  })),
+  ].map(({ name, state }) => enrichCity(name, state, "tourism")),
 
   // 5. Inter-State Border & Outstation Hubs
   ...[
@@ -178,23 +306,54 @@ const HUBS: CityHub[] = [
     { name: "Patna", state: "Bihar" },
     { name: "Gaya", state: "Bihar" },
     { name: "Sasaram", state: "Bihar" },
+    { name: "Aurangabad", state: "Bihar" },
     { name: "Varanasi", state: "Uttar Pradesh" },
     { name: "Renukoot", state: "Uttar Pradesh" },
     { name: "Shaktinagar", state: "Uttar Pradesh" },
     { name: "Sonbhadra", state: "Uttar Pradesh" },
     { name: "Prayagraj", state: "Uttar Pradesh" },
     { name: "Ayodhya", state: "Uttar Pradesh" },
-  ].map(({ name, state }) => ({
-    name,
-    slug: slugify(name),
-    state,
-    category: "interstate" as const,
-  })),
+  ].map(({ name, state }) => enrichCity(name, state, "interstate")),
 ];
 
 /* =========================================================
-   CITY RESOLUTION & STATIC PARAMS
+   DESK ROUTING & CITY RESOLUTION
 ========================================================= */
+
+const KORBA_BELT_SLUGS = new Set([
+  "korba",
+  "balco",
+  "jamnipali",
+  "dipka",
+  "gevra",
+  "kusmunda",
+  "katghora",
+  "champa",
+  "bilaspur",
+  "ambikapur",
+  "raigarh",
+  "jharsuguda",
+  "ranchi",
+  "garhwa",
+  "varanasi",
+]);
+
+function getCityDesk(slug: string) {
+  const useKorbaDesk = KORBA_BELT_SLUGS.has(slug);
+  return {
+    isKorbaHub: slug === "korba" || KORBA_BELT_SLUGS.has(slug),
+    isRaipurHub:
+      slug === "raipur" ||
+      slug === "naya-raipur" ||
+      slug === "durg" ||
+      slug === "bhilai",
+    activePhoneDisplay: useKorbaDesk
+      ? KORBA_PHONE_DISPLAY
+      : RAIPUR_PHONE_DISPLAY,
+    activePhoneTel: useKorbaDesk ? KORBA_PHONE_TEL : RAIPUR_PHONE_TEL,
+    activeWhatsapp: useKorbaDesk ? KORBA_WHATSAPP : RAIPUR_WHATSAPP,
+  };
+}
 
 function resolveCity(rawCity: string): CityHub | null {
   const cleanSlug = slugify(decodeURIComponent(rawCity));
@@ -278,14 +437,27 @@ export async function generateMetadata({
   }
 
   const cityName = cityInfo.name;
+  const { isKorbaHub, isRaipurHub, activePhoneDisplay } = getCityDesk(
+    cityInfo.slug
+  );
+
   // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `Best Taxi Service in ${cityName} | 24/7 Local & Outstation Cabs`;
+  const title = `Best Taxi Service in ${cityName}, ${cityInfo.state} | 24/7 Local & Outstation Cabs`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
-  const description = `Book 24/7 taxi service in ${cityName}, ${cityInfo.state} with ${BUSINESS_NAME}. Clean AC Swift Dzire, 7-seater Ertiga & Innova Crysta for one-way drops, round trips, airport transfers & corporate travel.`;
+
+  const localSnippet =
+    cityInfo.slug === "korba"
+      ? " Doorstep pickup across Bus Stand Road, Transport Nagar, Kosabadi, MP Nagar, Niharika, BALCO & NTPC Jamnipali."
+      : cityInfo.slug === "raipur"
+      ? " Instant pickup from Swami Vivekananda Airport (Mana), Raipur Station, Telibandha, VIP Road & Nava Raipur."
+      : "";
+
+  const description = `Book 24/7 taxi service in ${cityName}, ${cityInfo.state} with ${BUSINESS_NAME}.${localSnippet} Clean AC Swift Dzire, 7-seater Ertiga & Innova Crysta for one-way drops, round trips & airport transfers. Call ${activePhoneDisplay}.`;
   const canonical = `${SITE_URL}/taxi-service-in-${cityInfo.slug}`;
 
   const keywords = [
     `taxi service in ${cityName}`,
+    `taxi service in ${cityName} ${cityInfo.state}`,
     `cab service in ${cityName}`,
     `best taxi service in ${cityName}`,
     `book taxi ${cityName}`,
@@ -294,7 +466,20 @@ export async function generateMetadata({
     `one way taxi ${cityName}`,
     `airport drop from ${cityName}`,
     `${cityName} taxi contact number`,
-    `car rental with driver in ${cityName}`,
+    ...(isKorbaHub
+      ? [
+          "taxi service in korba chhattisgarh",
+          "korba bus stand road taxi contact number",
+          "balco ntpc korba cab service",
+        ]
+      : []),
+    ...(isRaipurHub
+      ? [
+          "raipur taxi service",
+          "swami vivekananda airport mana taxi",
+          "one way cab raipur chhattisgarh",
+        ]
+      : []),
     `Swift Dzire taxi ${cityName}`,
     `Ertiga 7 seater cab ${cityName}`,
     `Innova Crysta hire ${cityName}`,
@@ -308,6 +493,9 @@ export async function generateMetadata({
     keywords,
     alternates: {
       canonical,
+      languages: {
+        "en-IN": canonical,
+      },
     },
     robots: {
       index: true,
@@ -361,7 +549,7 @@ export default async function CityTaxiPage({
     notFound();
   }
 
-  // Redirect legacy uppercase or space URLs cleanly
+  // 301 Permanent Redirect for legacy uppercase, alias, or typo URLs cleanly
   if (rawCity !== cityInfo.slug) {
     permanentRedirect(`/taxi-service-in-${cityInfo.slug}`);
   }
@@ -370,11 +558,18 @@ export default async function CityTaxiPage({
   const canonical = `${SITE_URL}/taxi-service-in-${cityInfo.slug}`;
   const popularRoutes = getPopularRoutesFromCity(cityInfo);
   const nearbyCities = getNearbyCityPages(cityInfo);
+  const { activePhoneDisplay, activePhoneTel, activeWhatsapp } = getCityDesk(
+    cityInfo.slug
+  );
 
   const faqs = [
     {
-      question: `How can I book a 24/7 taxi in ${cityName} with ${BUSINESS_NAME}?`,
-      answer: `You can book a cab in ${cityName} anytime by calling or WhatsApping ${PHONE_DISPLAY}, or submitting your pickup details online. We confirm driver and vehicle details quickly with transparent pricing.`,
+      question: `How can I book a 24/7 taxi in ${cityName}, ${cityInfo.state} with ${BUSINESS_NAME}?`,
+      answer: `You can book a cab in ${cityName} anytime by calling or WhatsApping ${activePhoneDisplay}, or submitting your pickup details online. We confirm driver and vehicle details quickly with transparent pricing.`,
+    },
+    {
+      question: `Which areas and localities in ${cityName} are covered for doorstep pickup?`,
+      answer: `We provide 24/7 doorstep pickup and drop across ${cityInfo.localities.join(", ")} and all surrounding areas in ${cityName}.`,
     },
     {
       question: `Do you provide one-way and round-trip outstation cabs from ${cityName}?`,
@@ -391,7 +586,6 @@ export default async function CityTaxiPage({
   ];
 
   // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Linked directly to layout.tsx #organization and #website
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -399,7 +593,7 @@ export default async function CityTaxiPage({
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: `Best Taxi Service in ${cityName} | ${BUSINESS_NAME}`,
+        name: `Best Taxi Service in ${cityName}, ${cityInfo.state} | ${BUSINESS_NAME}`,
         description: `24/7 local, one-way, airport, and outstation taxi service in ${cityName}, ${cityInfo.state}.`,
         inLanguage: "en-IN",
         isPartOf: {
@@ -443,6 +637,10 @@ export default async function CityTaxiPage({
         areaServed: [
           { "@type": "City", name: cityName },
           { "@type": "State", name: cityInfo.state },
+          ...cityInfo.localities.map((loc) => ({
+            "@type": "Place",
+            name: `${loc}, ${cityName}`,
+          })),
         ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
@@ -510,7 +708,7 @@ export default async function CityTaxiPage({
   const whatsappMessage = encodeURIComponent(
     `Hello ${BUSINESS_NAME}, I need a taxi in ${cityName}.\n\nPlease share cab availability and best fare details.`
   );
-  const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${whatsappMessage}`;
+  const whatsappUrl = `https://wa.me/${activeWhatsapp}?text=${whatsappMessage}`;
 
   return (
     <>
@@ -628,11 +826,11 @@ export default async function CityTaxiPage({
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
-                  href={`tel:${PHONE}`}
+                  href={`tel:${activePhoneTel || PHONE}`}
                   className="inline-flex items-center justify-center gap-2 bg-slate-900 text-white px-7 py-4 rounded-xl font-black text-sm hover:bg-slate-800 shadow-lg transition"
                 >
                   <PhoneCall className="w-4 h-4 text-amber-400" /> Call{" "}
-                  {PHONE_DISPLAY}
+                  {activePhoneDisplay}
                 </a>
                 <a
                   href={whatsappUrl}
@@ -648,14 +846,14 @@ export default async function CityTaxiPage({
             {/* Visual City Card */}
             <div className="lg:w-1/2 w-full">
               <div className="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-100 relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/10 rounded-bl-full -z-0" />
+                <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/10 rounded-bl-full z-0" />
                 <h2 className="text-2xl font-black text-slate-900 mb-8 relative z-10">
                   Start Your Journey from {cityName}
                 </h2>
 
                 <div className="relative border-l-4 border-dashed border-slate-200 ml-4 pl-8 space-y-10 py-2">
                   <div className="relative">
-                    <div className="absolute -left-[45px] top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-white shadow-lg">
+                    <div className="absolute -left-11.25 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-slate-900 flex items-center justify-center text-white shadow-lg">
                       <div className="w-2.5 h-2.5 rounded-full bg-amber-400" />
                     </div>
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
@@ -667,7 +865,7 @@ export default async function CityTaxiPage({
                   </div>
 
                   <div className="relative">
-                    <div className="absolute -left-[45px] top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-amber-400 flex items-center justify-center shadow-lg">
+                    <div className="absolute -left-11.25 top-1/2 -translate-y-1/2 w-8 h-8 rounded-full bg-amber-400 flex items-center justify-center shadow-lg">
                       <MapPin className="w-4 h-4 text-slate-900" />
                     </div>
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
@@ -694,6 +892,30 @@ export default async function CityTaxiPage({
             </div>
           </div>
         </section>
+
+        {/* HYPER-LOCAL PICKUP ZONES IN THIS CITY */}
+        {cityInfo.localities.length > 0 && (
+          <section className="bg-white py-12 border-y border-slate-200">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+              <div className="flex items-center gap-2 mb-4">
+                <Building2 className="w-5 h-5 text-amber-500 shrink-0" />
+                <h2 className="text-xl md:text-2xl font-black text-slate-900">
+                  24/7 Doorstep Pickup Areas in {cityName} ({cityInfo.state})
+                </h2>
+              </div>
+              <div className="flex flex-wrap gap-2.5">
+                {cityInfo.localities.map((loc) => (
+                  <span
+                    key={loc}
+                    className="px-3.5 py-1.5 rounded-full bg-slate-50 border border-slate-200 text-xs sm:text-sm font-semibold text-slate-700"
+                  >
+                    {loc}
+                  </span>
+                ))}
+              </div>
+            </div>
+          </section>
+        )}
 
         {/* FEATURES */}
         <section className="bg-slate-900 py-16 md:py-24 relative overflow-hidden">
@@ -750,16 +972,44 @@ export default async function CityTaxiPage({
           </div>
         </section>
 
-        {/* POPULAR OUTSTATION ROUTES FROM THIS CITY (INTERNAL LINKING) */}
+        {/* POPULAR OUTSTATION ROUTES & SERVICES FROM THIS CITY */}
         <section className="py-16 bg-slate-50 border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl md:text-3xl font-black text-slate-900">
-              Popular Outstation Taxi Routes from {cityName}
+              Popular Taxi Routes &amp; Services in {cityName}
             </h2>
             <p className="mt-2 text-sm text-slate-500">
-              Book direct one-way or round-trip AC cabs starting from {cityName}.
+              Book direct one-way cabs, hourly rentals, corporate cars, and
+              airport transfers starting from {cityName}.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <Link
+                href={`/one-way-taxi/${cityInfo.slug}`}
+                className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition hover:border-amber-400 hover:bg-amber-50"
+              >
+                <span className="text-sm font-bold text-slate-800">
+                  One-Way Drop Taxi from {cityName}
+                </span>
+                <ArrowRight className="w-4 h-4 text-amber-600 transition group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href={`/car-rental/${cityInfo.slug}`}
+                className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition hover:border-amber-400 hover:bg-amber-50"
+              >
+                <span className="text-sm font-bold text-slate-800">
+                  Local Hourly Car Rental in {cityName}
+                </span>
+                <ArrowRight className="w-4 h-4 text-amber-600 transition group-hover:translate-x-1" />
+              </Link>
+              <Link
+                href={`/corporate-taxi/${cityInfo.slug}`}
+                className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition hover:border-amber-400 hover:bg-amber-50"
+              >
+                <span className="text-sm font-bold text-slate-800">
+                  Corporate &amp; Monthly Taxi in {cityName}
+                </span>
+                <ArrowRight className="w-4 h-4 text-amber-600 transition group-hover:translate-x-1" />
+              </Link>
               {popularRoutes.map((item) => (
                 <Link
                   key={item.href}

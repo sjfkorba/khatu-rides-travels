@@ -25,6 +25,7 @@ import {
   PhoneCall,
   ArrowRight,
   MessageCircle,
+  Building2,
 } from "lucide-react";
 
 /* =========================================================
@@ -33,12 +34,16 @@ import {
 
 const SITE_URL = "https://khaturidescg.in";
 const BUSINESS_NAME = "Khatu Rides Travels Co.";
-const PHONE_DISPLAY = "+91 92441 37353";
-const WHATSAPP = "919244137353";
+const KORBA_PHONE_DISPLAY = "+91 98936 94232";
+const KORBA_PHONE_TEL = "+919893694232";
+const KORBA_WHATSAPP = "919893694232";
+const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
+const RAIPUR_PHONE_TEL = "+919244137353";
+const RAIPUR_WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
 /* =========================================================
-   MASTER HUB LISTS (CHHATTISGARH + INTERSTATE HUBS)
+   MASTER HUB LISTS (CHHATTISGARH + INTERSTATE HUBS + LOCALITIES)
 ========================================================= */
 
 type HubInfo = {
@@ -46,9 +51,106 @@ type HubInfo = {
   name: string;
   state: string;
   isInterstate: boolean;
+  localities: string[];
 };
 
-const CG_HUBS: HubInfo[] = [
+const HUB_LOCALITIES: Record<string, string[]> = {
+  korba: [
+    "Bus Stand Road Korba",
+    "Transport Nagar",
+    "Kosabadi",
+    "MP Nagar",
+    "Niharika Chowk",
+    "Ghantaghar",
+    "Power House Road",
+    "Rampur",
+    "Korba Railway Station",
+    "BALCO Township",
+    "NTPC Jamnipali",
+    "Darri & CSEB Colony",
+    "Urga & Sarvamangala",
+  ],
+  raipur: [
+    "Swami Vivekananda Airport (Mana)",
+    "Raipur Railway Station",
+    "Telibandha Marine Drive",
+    "Tatibandh Chowk",
+    "Shankar Nagar",
+    "VIP Road",
+    "Pandri Bus Stand",
+    "Bhatagaon ISBT",
+    "AIIMS Raipur",
+    "Nava Raipur Atal Nagar",
+  ],
+  "naya-raipur": [
+    "Atal Nagar",
+    "Mahanadi Bhawan (Mantralaya)",
+    "Indravati Bhawan",
+    "Mana Airport Road",
+    "Sector 15 to 29",
+  ],
+  bilaspur: [
+    "Bilaspur Junction",
+    "Uslapur Railway Station",
+    "Chakarbhata Airport",
+    "Vyapar Vihar",
+    "Nehru Chowk & Sarkanda",
+    "High Court Bodri",
+  ],
+  bhilai: [
+    "Supela",
+    "Civic Centre",
+    "Power House Station",
+    "Nehru Nagar",
+    "BSP Township Sectors",
+  ],
+  durg: [
+    "Durg Junction",
+    "Pulgaon Chowk",
+    "Padmanabhpur",
+    "Malviya Nagar",
+    "Borsi",
+  ],
+  raigarh: [
+    "Raigarh Railway Station",
+    "JSPL Jindal Nagar",
+    "Kotra Road",
+    "Chakradhar Nagar",
+    "Boirdadar",
+  ],
+  ambikapur: [
+    "Ambikapur Bus Stand",
+    "Darima Airport",
+    "Gandhi Chowk",
+    "Manendragarh Road",
+    "Banaras Road",
+  ],
+  balco: [
+    "BALCO Plant Main Gate",
+    "BALCO Township Sector 1 to 5",
+    "Parsabhatha",
+    "Risdi Chowk Korba",
+  ],
+  dipka: [
+    "SECL Dipka Colony",
+    "Pragati Nagar",
+    "Gevra Road",
+    "Katghora Road",
+  ],
+  gevra: [
+    "SECL Gevra Mines",
+    "Urja Nagar",
+    "Gevra Road Station",
+    "Dipka Chowk",
+  ],
+  kusmunda: [
+    "SECL Kusmunda Colony",
+    "Vikas Nagar",
+    "Korba Bypass",
+  ],
+};
+
+const RAW_CG_HUBS = [
   { slug: "raipur", name: "Raipur", state: "Chhattisgarh", isInterstate: false },
   { slug: "naya-raipur", name: "Naya Raipur", state: "Chhattisgarh", isInterstate: false },
   { slug: "korba", name: "Korba", state: "Chhattisgarh", isInterstate: false },
@@ -71,7 +173,7 @@ const CG_HUBS: HubInfo[] = [
   { slug: "ramanujganj", name: "Ramanujganj", state: "Chhattisgarh", isInterstate: false },
 ];
 
-const INTERSTATE_HUBS: HubInfo[] = [
+const RAW_INTERSTATE_HUBS = [
   { slug: "nagpur", name: "Nagpur", state: "Maharashtra", isInterstate: true },
   { slug: "gondia", name: "Gondia", state: "Maharashtra", isInterstate: true },
   { slug: "jabalpur", name: "Jabalpur", state: "Madhya Pradesh", isInterstate: true },
@@ -95,6 +197,22 @@ const INTERSTATE_HUBS: HubInfo[] = [
   { slug: "sasaram", name: "Sasaram", state: "Bihar", isInterstate: true },
 ];
 
+const enrichHub = (h: {
+  slug: string;
+  name: string;
+  state: string;
+  isInterstate: boolean;
+}): HubInfo => ({
+  ...h,
+  localities: HUB_LOCALITIES[h.slug] ?? [
+    `${h.name} City Centre`,
+    `${h.name} Railway Station`,
+    `${h.name} Highway Bypass`,
+  ],
+});
+
+const CG_HUBS: HubInfo[] = RAW_CG_HUBS.map(enrichHub);
+const INTERSTATE_HUBS: HubInfo[] = RAW_INTERSTATE_HUBS.map(enrichHub);
 const ALL_HUBS: HubInfo[] = [...CG_HUBS, ...INTERSTATE_HUBS];
 
 /* =========================================================
@@ -109,6 +227,61 @@ type RouteFacts = {
 };
 
 const KNOWN_ROUTE_FACTS: Record<string, RouteFacts> = {
+  "korba__ranchi": {
+    distance: "Approx. 420 - 440 km",
+    duration: "Approx. 8.5 - 9.5 hours",
+    highway: "via Katghora, Ambikapur, Jashpur & Gumla (NH-43)",
+  },
+  "korba__varanasi": {
+    distance: "Approx. 495 - 510 km",
+    duration: "Approx. 10.5 - 11.5 hours",
+    highway: "via Katghora, Ambikapur, Renukoot & Robertsganj",
+  },
+  "korba__prayagraj": {
+    distance: "Approx. 585 - 600 km",
+    duration: "Approx. 12 - 13 hours",
+    highway: "via Ambikapur, Renukoot & Mirzapur",
+  },
+  "ayodhya__korba": {
+    distance: "Approx. 675 - 695 km",
+    duration: "Approx. 13.5 - 14.5 hours",
+    highway: "via Ambikapur, Varanasi & Sultanpur",
+  },
+  "korba__nagpur": {
+    distance: "Approx. 485 - 500 km",
+    duration: "Approx. 9.5 - 10.5 hours",
+    highway: "via Bilaspur, Raipur & NH-53",
+  },
+  "korba__sambalpur": {
+    distance: "Approx. 225 - 235 km",
+    duration: "Approx. 4.5 - 5 hours",
+    highway: "via Raigarh & Jharsuguda",
+  },
+  "raipur__ranchi": {
+    distance: "Approx. 575 - 595 km",
+    duration: "Approx. 11 - 12 hours",
+    highway: "via Bilaspur, Ambikapur & Gumla (NH-43)",
+  },
+  "raipur__varanasi": {
+    distance: "Approx. 655 - 675 km",
+    duration: "Approx. 13 - 14 hours",
+    highway: "via Bilaspur, Ambikapur & Renukoot",
+  },
+  "nagpur__raipur": {
+    distance: "Approx. 285 - 295 km",
+    duration: "Approx. 5.5 - 6 hours",
+    highway: "via Rajnandgaon, Gondia & NH-53",
+  },
+  "raipur__sambalpur": {
+    distance: "Approx. 265 - 275 km",
+    duration: "Approx. 5 - 5.5 hours",
+    highway: "via Saraipali, Bargarh & NH-53",
+  },
+  "jharsuguda__raipur": {
+    distance: "Approx. 315 - 325 km",
+    duration: "Approx. 6 - 6.5 hours",
+    highway: "via Saraipali & Bargarh",
+  },
   "ambikapur__raipur": {
     distance: "Approx. 335 - 340 km",
     duration: "Approx. 6.5 - 7 hours",
@@ -192,7 +365,7 @@ const KNOWN_ROUTE_FACTS: Record<string, RouteFacts> = {
   "jharsuguda__korba": {
     distance: "Approx. 180 km",
     duration: "Approx. 4 - 4.5 hours",
-    highway: "via Raigarh",
+    highway: "via Raigarh & Kharsia",
   },
   "korba__raipur": {
     distance: "Approx. 200 km",
@@ -257,20 +430,47 @@ function getRouteFacts(originSlug: string, destSlug: string): RouteFacts | null 
 }
 
 /* =========================================================
-   SLUG UTILITIES & STRICT ROUTE RESOLUTION
+   SLUG UTILITIES & STRICT ROUTE RESOLUTION (WITH ALIASES)
 ========================================================= */
 
+const SLUG_ALIASES: Record<string, string> = {
+  "nava-raipur": "naya-raipur",
+  "atal-nagar": "naya-raipur",
+  "korba-chhattisgarh": "korba",
+  "raipur-chhattisgarh": "raipur",
+  medininagar: "daltonganj",
+};
+
 function slugify(value: string) {
-  return value
+  const clean = value
     .toLowerCase()
     .trim()
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-|-$/g, "");
+
+  return SLUG_ALIASES[clean] ?? clean;
 }
 
 function createRouteSlug(fromSlug: string, toSlug: string) {
   return `${fromSlug}-to-${toSlug}`;
 }
+
+const KORBA_BELT_SLUGS = new Set([
+  "korba",
+  "balco",
+  "dipka",
+  "gevra",
+  "kusmunda",
+  "katghora",
+  "champa",
+]);
+
+const RAIPUR_BELT_SLUGS = new Set([
+  "raipur",
+  "naya-raipur",
+  "durg",
+  "bhilai",
+]);
 
 type ResolvedOutstationRoute = {
   originHub: HubInfo;
@@ -280,6 +480,11 @@ type ResolvedOutstationRoute = {
   canonicalSlug: string;
   reverseSlug: string;
   facts: RouteFacts | null;
+  involvesKorba: boolean;
+  involvesRaipur: boolean;
+  activePhoneDisplay: string;
+  activePhoneTel: string;
+  activeWhatsapp: string;
 };
 
 function resolveOutstationRoute(rawRoute: string): ResolvedOutstationRoute | null {
@@ -295,6 +500,17 @@ function resolveOutstationRoute(rawRoute: string): ResolvedOutstationRoute | nul
   const destHub = ALL_HUBS.find((h) => h.slug === secondSlug);
   if (!originHub || !destHub) return null;
 
+  const involvesKorba =
+    KORBA_BELT_SLUGS.has(originHub.slug) ||
+    KORBA_BELT_SLUGS.has(destHub.slug);
+  const involvesRaipur =
+    RAIPUR_BELT_SLUGS.has(originHub.slug) ||
+    RAIPUR_BELT_SLUGS.has(destHub.slug);
+
+  const useKorbaDesk =
+    KORBA_BELT_SLUGS.has(originHub.slug) ||
+    (involvesKorba && !RAIPUR_BELT_SLUGS.has(originHub.slug));
+
   return {
     originHub,
     destHub,
@@ -303,6 +519,13 @@ function resolveOutstationRoute(rawRoute: string): ResolvedOutstationRoute | nul
     canonicalSlug: createRouteSlug(originHub.slug, destHub.slug),
     reverseSlug: createRouteSlug(destHub.slug, originHub.slug),
     facts: getRouteFacts(originHub.slug, destHub.slug),
+    involvesKorba,
+    involvesRaipur,
+    activePhoneDisplay: useKorbaDesk
+      ? KORBA_PHONE_DISPLAY
+      : RAIPUR_PHONE_DISPLAY,
+    activePhoneTel: useKorbaDesk ? KORBA_PHONE_TEL : RAIPUR_PHONE_TEL,
+    activeWhatsapp: useKorbaDesk ? KORBA_WHATSAPP : RAIPUR_WHATSAPP,
   };
 }
 
@@ -351,15 +574,33 @@ function getRelatedOutstationRoutes(resolved: ResolvedOutstationRoute) {
     },
   ];
 
-  // If origin is in CG, suggest interstate destinations; if interstate, suggest CG destinations
+  // If origin is in CG, suggest interstate destinations; if interstate, suggest Korba/Raipur/CG first
+  const priorityCg = ["korba", "raipur", "bilaspur", "ambikapur", "raigarh"];
+  if (originHub.isInterstate) {
+    for (const cgSlug of priorityCg) {
+      if (links.length < 4 && cgSlug !== destHub.slug) {
+        const target = CG_HUBS.find((h) => h.slug === cgSlug);
+        if (target) {
+          links.push({
+            name: `${originHub.name} to ${target.name} Outstation Taxi`,
+            href: `/outstation-cabs/${createRouteSlug(originHub.slug, target.slug)}`,
+          });
+        }
+      }
+    }
+  }
+
   const pool = (originHub.isInterstate ? CG_HUBS : INTERSTATE_HUBS).filter(
-    (h) => h.slug !== originHub.slug && h.slug !== destHub.slug
+    (h) =>
+      h.slug !== originHub.slug &&
+      h.slug !== destHub.slug &&
+      !links.some((l) => l.href.endsWith(`-to-${h.slug}`))
   );
 
   const startIdx = ALL_HUBS.findIndex((h) => h.slug === originHub.slug);
-  const offset = startIdx >= 0 ? (startIdx * 3) % pool.length : 0;
+  const offset = startIdx >= 0 ? (startIdx * 3) % Math.max(pool.length, 1) : 0;
 
-  for (let i = 0; i < 5 && i < pool.length; i++) {
+  for (let i = 0; links.length < 6 && i < pool.length; i++) {
     const target = pool[(offset + i) % pool.length];
     links.push({
       name: `${originHub.name} to ${target.name} Outstation Taxi`,
@@ -389,18 +630,29 @@ export async function generateMetadata({
     };
   }
 
-  const { origin, destination, canonicalSlug, facts } = resolved;
+  const {
+    origin,
+    destination,
+    canonicalSlug,
+    facts,
+    involvesKorba,
+    involvesRaipur,
+    activePhoneDisplay,
+  } = resolved;
   const canonical = `${SITE_URL}/outstation-cabs/${canonicalSlug}`;
 
+  const regionTag =
+    involvesKorba || involvesRaipur ? " (Chhattisgarh)" : "";
+
   // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `${origin} to ${destination} Outstation Cab | One-Way & Round-Trip Taxi`;
+  const title = `${origin} to ${destination} Outstation Cab${regionTag} | One-Way & Round-Trip Taxi`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
   const factSnippet = facts
     ? ` Distance: ${facts.distance} (${facts.duration}).`
     : "";
 
-  const description = `Book 24/7 outstation taxi from ${origin} to ${destination} with ${BUSINESS_NAME}.${factSnippet} One-way drops, round trips, and intercity AC cabs (Swift Dzire, Ertiga, Innova Crysta) with verified highway drivers.`;
+  const description = `Book 24/7 outstation taxi from ${origin} to ${destination} with ${BUSINESS_NAME}.${factSnippet} One-way drops, round trips & interstate AC cabs (Dzire, Ertiga, Innova Crysta) with verified highway drivers. Call ${activePhoneDisplay}.`;
 
   const keywords = [
     `outstation cab ${origin} to ${destination}`,
@@ -409,10 +661,23 @@ export async function generateMetadata({
     `${origin} to ${destination} round trip cab`,
     `intercity cab ${origin} to ${destination}`,
     `${origin} to ${destination} cab fare`,
+    ...(involvesKorba
+      ? [
+          "outstation cab service korba chhattisgarh",
+          "korba to interstate taxi service",
+          "balco ntpc korba outstation cab",
+        ]
+      : []),
+    ...(involvesRaipur
+      ? [
+          "outstation taxi raipur",
+          "raipur airport mana outstation cab",
+          "interstate cab service chhattisgarh",
+        ]
+      : []),
     `Swift Dzire ${origin} to ${destination}`,
     `Ertiga cab ${origin} to ${destination}`,
     `Innova Crysta outstation ${origin} to ${destination}`,
-    `24x7 highway taxi ${origin} to ${destination}`,
     BUSINESS_NAME,
   ];
 
@@ -422,6 +687,9 @@ export async function generateMetadata({
     keywords,
     alternates: {
       canonical,
+      languages: {
+        "en-IN": canonical,
+      },
     },
     robots: {
       index: true,
@@ -475,13 +743,25 @@ export default async function OutstationRoutePage({
     notFound();
   }
 
-  // Redirect non-canonical uppercase or spaced slugs cleanly
+  // 301 Permanent Redirect for non-canonical uppercase, alias, or spaced slugs
   if (routeParam !== resolved.canonicalSlug) {
     permanentRedirect(`/outstation-cabs/${resolved.canonicalSlug}`);
   }
 
-  const { origin, destination, originHub, destHub, canonicalSlug, facts } =
-    resolved;
+  const {
+    origin,
+    destination,
+    originHub,
+    destHub,
+    canonicalSlug,
+    facts,
+    involvesKorba,
+    involvesRaipur,
+    activePhoneDisplay,
+    activePhoneTel,
+    activeWhatsapp,
+  } = resolved;
+
   const canonical = `${SITE_URL}/outstation-cabs/${canonicalSlug}`;
   const relatedRoutes = getRelatedOutstationRoutes(resolved);
 
@@ -494,9 +774,25 @@ export default async function OutstationRoutePage({
           },
         ]
       : []),
+    ...(involvesKorba
+      ? [
+          {
+            question: `Which localities in Korba, Chhattisgarh do you cover for outstation pickup/drop?`,
+            answer: `Our Korba head office (Bus Stand Road) provides 24/7 doorstep pickup and drop across Transport Nagar, Kosabadi, MP Nagar, Niharika, Ghantaghar, Power House Road, Rampur, Korba Railway Station, BALCO Township, NTPC Jamnipali, Darri, Dipka, Gevra, and Kusmunda. Call ${KORBA_PHONE_DISPLAY}.`,
+          },
+        ]
+      : []),
+    ...(involvesRaipur
+      ? [
+          {
+            question: `Do you provide Raipur Airport (Mana) and Raipur Railway Station pickup/drop for ${origin} to ${destination}?`,
+            answer: `Yes! Our Raipur hub covers Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Shankar Nagar, VIP Road, Bhatagaon ISBT, and Nava Raipur Atal Nagar 24/7. Call ${RAIPUR_PHONE_DISPLAY}.`,
+          },
+        ]
+      : []),
     {
       question: `Are toll taxes and inter-state border permits included in the ${origin} to ${destination} fare?`,
-      answer: `When you book an outstation cab from ${origin} to ${destination} with ${BUSINESS_NAME}, your quotation clearly clarifies FASTag tolls, state border taxes, and driver allowance upfront so there are zero hidden surprises.`,
+      answer: `When you book an outstation cab from ${origin} to ${destination} with ${BUSINESS_NAME}, your quotation clearly clarifies FASTag tolls, state border taxes (${originHub.state} / ${destHub.state}), and driver allowance upfront so there are zero hidden surprises.`,
     },
     {
       question: `Can I book a one-way drop instead of a round trip from ${origin} to ${destination}?`,
@@ -504,12 +800,11 @@ export default async function OutstationRoutePage({
     },
     {
       question: `Can I book a cab for early morning or late-night highway travel to ${destination}?`,
-      answer: `Yes, our dispatch operates 24/7. Our drivers are verified and experienced in night and early morning highway travel between ${origin} (${originHub.state}) and ${destination} (${destHub.state}).`,
+      answer: `Yes, our dispatch operates 24/7. Our drivers are verified and experienced in night and early morning highway travel between ${origin} (${originHub.state}) and ${destination} (${destHub.state}). Call ${activePhoneDisplay}.`,
     },
   ];
 
   // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Linked directly to layout.tsx #organization and #website
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -560,7 +855,9 @@ export default async function OutstationRoutePage({
         serviceType: "Outstation Intercity Taxi",
         name: `${origin} to ${destination} Outstation Cab`,
         url: canonical,
-        description: `Intercity and interstate cab service providing one-way drops and round-trip transfers from ${origin} to ${destination}${facts ? ` (${facts.distance}, ${facts.duration})` : ""} with verified highway drivers.`,
+        description: `Intercity and interstate cab service providing one-way drops and round-trip transfers from ${origin} to ${destination}${
+          facts ? ` (${facts.distance}, ${facts.duration})` : ""
+        } with verified highway drivers.`,
         provider: {
           "@id": `${SITE_URL}/#organization`,
         },
@@ -569,6 +866,14 @@ export default async function OutstationRoutePage({
           { "@type": "City", name: destination },
           { "@type": "State", name: originHub.state },
           { "@type": "State", name: destHub.state },
+          ...originHub.localities.slice(0, 6).map((loc) => ({
+            "@type": "Place",
+            name: loc,
+          })),
+          ...destHub.localities.slice(0, 6).map((loc) => ({
+            "@type": "Place",
+            name: loc,
+          })),
         ],
         hasOfferCatalog: {
           "@type": "OfferCatalog",
@@ -621,6 +926,20 @@ export default async function OutstationRoutePage({
     `Swift Dzire cab ${origin} to ${destination}`,
     `Ertiga 7-seater ${origin} to ${destination}`,
     `Innova Crysta hire ${origin} to ${destination}`,
+    ...(involvesKorba
+      ? [
+          "Outstation cab service Korba Chhattisgarh",
+          "Bus Stand Road & Transport Nagar Korba taxi",
+          "BALCO & NTPC Jamnipali Korba outstation cab",
+        ]
+      : []),
+    ...(involvesRaipur
+      ? [
+          "Raipur Airport (Mana) outstation taxi",
+          "Raipur Railway Station to interstate cab",
+          "Outstation taxi service Chhattisgarh",
+        ]
+      : []),
     `${origin} to ${destination} outstation fare`,
     `${origin} to ${destination} road distance`,
     `24x7 interstate taxi ${origin}`,
@@ -631,7 +950,7 @@ export default async function OutstationRoutePage({
     const msg = encodeURIComponent(
       `Hello ${BUSINESS_NAME}, I want to book an outstation cab.\n\nFrom: ${origin}\nTo: ${destination}${carLine}\n\nPlease share availability and best one-way / round-trip fare.`
     );
-    return `https://wa.me/${WHATSAPP}?text=${msg}`;
+    return `https://wa.me/${activeWhatsapp}?text=${msg}`;
   };
 
   return (
@@ -717,10 +1036,16 @@ export default async function OutstationRoutePage({
               <p className="text-lg text-slate-600 leading-relaxed font-medium">
                 Long-distance highway travel made safe and comfortable! Book a
                 reliable AC outstation cab from{" "}
-                <strong className="text-slate-900">{origin}</strong> to{" "}
-                <strong className="text-slate-900">{destination}</strong> with{" "}
-                {BUSINESS_NAME}. Choose a one-way drop with zero return fare or
-                a flexible multi-day round trip with transparent pricing.
+                <strong className="text-slate-900">
+                  {origin} ({originHub.state})
+                </strong>{" "}
+                to{" "}
+                <strong className="text-slate-900">
+                  {destination} ({destHub.state})
+                </strong>{" "}
+                with {BUSINESS_NAME}. Choose a one-way drop with zero return
+                fare or a flexible multi-day round trip with transparent
+                pricing.
               </p>
 
               {/* Verified Distance & Duration Facts (AEO/GEO) */}
@@ -769,10 +1094,10 @@ export default async function OutstationRoutePage({
 
               <div className="flex flex-col sm:flex-row gap-3 pt-2">
                 <a
-                  href={`tel:${PHONE}`}
+                  href={`tel:${activePhoneTel || PHONE}`}
                   className="inline-flex items-center justify-center gap-2 bg-indigo-700 text-white px-7 py-4 rounded-xl font-black text-sm hover:bg-indigo-800 shadow-lg transition"
                 >
-                  <PhoneCall className="w-4 h-4" /> Call {PHONE_DISPLAY}
+                  <PhoneCall className="w-4 h-4" /> Call {activePhoneDisplay}
                 </a>
                 <a
                   href={makeWhatsAppUrl()}
@@ -838,6 +1163,55 @@ export default async function OutstationRoutePage({
                       {destination} and save up to 40% on your travel cost.
                     </p>
                   </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* HYPER-LOCAL PICKUP & DROP COVERAGE (ORIGIN + DESTINATION LOCALITIES) */}
+        <section className="bg-white py-14 border-t border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mb-8">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-50 text-indigo-800 text-xs font-bold uppercase tracking-wider mb-3">
+                <Building2 className="w-3.5 h-3.5 text-indigo-600" /> Doorstep
+                Locality Coverage
+              </div>
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900">
+                Pickup Points in {origin} &amp; Drop Points in {destination}
+              </h2>
+            </div>
+
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+                <h3 className="text-lg font-black text-slate-900 mb-3">
+                  Pickup Areas in {origin} ({originHub.state})
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {originHub.localities.map((loc) => (
+                    <span
+                      key={loc}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700"
+                    >
+                      {loc}
+                    </span>
+                  ))}
+                </div>
+              </div>
+
+              <div className="rounded-2xl border border-slate-200 bg-slate-50 p-6">
+                <h3 className="text-lg font-black text-slate-900 mb-3">
+                  Drop Areas in {destination} ({destHub.state})
+                </h3>
+                <div className="flex flex-wrap gap-2">
+                  {destHub.localities.map((loc) => (
+                    <span
+                      key={loc}
+                      className="px-3 py-1.5 rounded-lg bg-white border border-slate-200 text-xs font-semibold text-slate-700"
+                    >
+                      {loc}
+                    </span>
+                  ))}
                 </div>
               </div>
             </div>
@@ -1064,4 +1438,4 @@ export default async function OutstationRoutePage({
       </main>
     </>
   );
-} 
+}
