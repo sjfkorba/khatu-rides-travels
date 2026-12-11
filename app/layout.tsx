@@ -390,8 +390,8 @@ export const metadata: Metadata = {
     "ambulance or medical emergency cab korba to raipur",
   ],
 
-  // NOTE: Do NOT set canonical: "./" in root layout.tsx so dynamic child routes
-  // (/cabs/*, /cab-service/*, /taxi-service-in-*) never inherit root canonical.
+  // NOTE: Do NOT set alternates.canonical in root layout.tsx so dynamic/static
+  // child routes never inherit the root canonical URL.
   // Homepage (app/page.tsx) sets its own canonical: "https://khaturidescg.in".
 
   // Hyperlocal GEO Crawling Meta Tags (Korba Primary Hub)
@@ -568,7 +568,7 @@ export default function RootLayout({
         "@type": ["LocalBusiness", "TravelAgency"],
         "@id": `${siteUrl}/#korba-branch`,
         name: "Khatu Rides Travels Co. - Taxi Service in Korba",
-        url: `${siteUrl}/cabs/korba`,
+        url: `${siteUrl}/taxi-service-in/korba`,
         image: `${siteUrl}/hero/main%20image.png`,
         logo: `${siteUrl}/logo.png`,
         telephone: korbaPhone,
@@ -654,7 +654,7 @@ export default function RootLayout({
         "@type": ["LocalBusiness", "TravelAgency"],
         "@id": `${siteUrl}/#raipur-branch`,
         name: "Khatu Rides One-Way Taxi Raipur",
-        url: `${siteUrl}/cabs/raipur`,
+        url: `${siteUrl}/taxi-service-in/raipur`,
         image: `${siteUrl}/hero/main%20image.png`,
         logo: `${siteUrl}/logo.png`,
         telephone: raipurPhone,
@@ -662,6 +662,13 @@ export default function RootLayout({
         priceRange: "₹₹",
         parentOrganization: {
           "@id": `${siteUrl}/#organization`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "72",
+          bestRating: "5",
+          worstRating: "1",
         },
         description:
           "24/7 Raipur taxi & Swami Vivekananda Airport (Mana) pickup/drop service for domestic & inbound travellers. Affordable one-way cabs from Raipur to Bilaspur, Korba, Durg, Bhilai, Raigarh, Ambikapur, Mainpat, Jagdalpur, Bastar, Sambalpur, Jharsuguda, Nagpur & Ranchi.",

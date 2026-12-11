@@ -32,6 +32,7 @@ import {
 const SITE_URL = "https://khaturidescg.in";
 const BUSINESS_NAME = "Khatu Rides Travels Co.";
 const PHONE_DISPLAY = "+91 92441 37353";
+const PHONE_E164 = "+91-9244137353";
 const WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
@@ -74,6 +75,9 @@ const AIRPORTS = [
     shortName: "Raipur Airport",
     city: "Raipur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.1804",
+    lng: "81.7388",
     code: "RPR",
     context:
       "Plan your pickup or drop around your scheduled flight time, terminal requirements and preferred vehicle at Swami Vivekananda Airport (Mana), Raipur.",
@@ -88,6 +92,9 @@ const AIRPORTS = [
     shortName: "Bilaspur Airport",
     city: "Bilaspur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.9884",
+    lng: "82.1110",
     code: "PAB",
     context:
       "Arrange a point-to-point cab between Bilaspur Airport (Chakarbhata) and your selected city, industrial township or district headquarters.",
@@ -102,6 +109,9 @@ const AIRPORTS = [
     shortName: "Jharsuguda Airport",
     city: "Jharsuguda",
     state: "Odisha",
+    regionCode: "IN-OR",
+    lat: "21.9135",
+    lng: "84.0504",
     code: "JRG",
     context:
       "Plan a direct intercity airport transfer between Veer Surendra Sai Airport (Jharsuguda) and major hubs across Odisha and Chhattisgarh.",
@@ -116,6 +126,9 @@ const AIRPORTS = [
     shortName: "Ambikapur Airport",
     city: "Ambikapur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.9990",
+    lng: "83.1415",
     code: "ABK",
     context:
       "Arrange a reliable point-to-point cab between Maa Mahamaya Airport (Darima, Ambikapur) and Surguja, Koriya, Balrampur or Jashpur.",
@@ -130,6 +143,9 @@ const AIRPORTS = [
     shortName: "Ranchi Airport",
     city: "Ranchi",
     state: "Jharkhand",
+    regionCode: "IN-JH",
+    lat: "23.3143",
+    lng: "85.3217",
     code: "IXR",
     context:
       "Plan a direct interstate airport transfer between Birsa Munda Airport (Ranchi) and major cities across Jharkhand, Bihar and Chhattisgarh.",
@@ -463,7 +479,7 @@ export async function generateStaticParams() {
 }
 
 /* =========================================================
-   ROUTE-SPECIFIC SEO KEYWORDS (12 INTENT PHRASES)
+   ROUTE-SPECIFIC SEO KEYWORDS (16 HIGH-INTENT PHRASES)
 ========================================================= */
 
 function getRouteKeywords(route: RouteInfo) {
@@ -477,13 +493,17 @@ function getRouteKeywords(route: RouteInfo) {
     `${origin} to ${destination} taxi booking`,
     `${origin} to ${destination} cab fare`,
     `${origin} to ${destination} one way taxi`,
+    `${origin} to ${destination} round trip cab`,
     `${origin} to ${destination} private cab`,
     `${direction} ${origin} to ${destination}`,
     `${airport.shortName} taxi service`,
     `${airport.name} to ${hub.name} cab`,
+    `${airport.code} airport taxi to ${hub.name}`,
     `${hub.name} airport transfer`,
+    `${hub.name} to ${airport.shortName} one way cab`,
     `book cab from ${origin} to ${destination}`,
     `24x7 outstation taxi ${origin} ${destination}`,
+    `${origin} to ${destination} taxi contact number`,
   ];
 }
 
@@ -635,7 +655,7 @@ function getRelatedRoutes(route: RouteInfo) {
 }
 
 /* =========================================================
-   METADATA
+   METADATA (CANONICAL-SAFE SEO + GEO TAGS)
 ========================================================= */
 
 export async function generateMetadata({
@@ -658,13 +678,15 @@ export async function generateMetadata({
 
   const content = getRouteContent(route);
   const keywords = getRouteKeywords(route);
+  const { airport, hub } = route;
 
   // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = content.h1;
-  const fullTitle = `${content.h1} | ${BUSINESS_NAME}`;
+  const title = `${content.h1} | One-Way & Round-Trip Cab`;
+  const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
   const description = `${content.intro.slice(0, 145)} Call ${PHONE_DISPLAY} for instant booking.`;
 
+  // Strictly matches this exact route's non-www URL so GSC never flags duplicate canonicals
   const canonical = `${SITE_URL}/airport-taxi/${route.canonicalSlug}`;
 
   return {
@@ -677,6 +699,13 @@ export async function generateMetadata({
       languages: {
         "en-IN": canonical,
       },
+    },
+
+    other: {
+      "geo.region": airport.regionCode,
+      "geo.placename": `${airport.city}, ${hub.name}, ${airport.state}`,
+      "geo.position": `${airport.lat};${airport.lng}`,
+      ICBM: `${airport.lat}, ${airport.lng}`,
     },
 
     robots: {
@@ -748,7 +777,10 @@ export default async function AirportRoutePage({
 
   /* =======================================================
      UNIFIED SEO + AEO + GEO STRUCTURED DATA (@graph)
-     Links directly to layout.tsx #organization & #website
+     - Page-scoped LocalBusiness + TravelAgency with AggregateRating
+       bound strictly to this route's canonical URL (zero canonical conflict)
+     - Speakable + FAQPage + HowTo for AEO / AI Overviews
+     - Airport & GeoCoordinates nodes for GEO Entity Linking
   ======================================================= */
 
   const structuredData = {
@@ -767,8 +799,15 @@ export default async function AirportRoutePage({
         about: {
           "@id": `${canonical}#service`,
         },
+        mainEntity: {
+          "@id": `${canonical}#localbusiness`,
+        },
         breadcrumb: {
           "@id": `${canonical}#breadcrumb`,
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "main p"],
         },
       },
       {
@@ -796,6 +835,69 @@ export default async function AirportRoutePage({
         ],
       },
       {
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": `${canonical}#localbusiness`,
+        name: `${BUSINESS_NAME} - ${origin} to ${destination} Airport Cab`,
+        url: canonical,
+        image: OG_IMAGE,
+        logo: `${SITE_URL}/logo.png`,
+        telephone: PHONE_E164,
+        email: "khaturides@gmail.com",
+        priceRange: "₹₹",
+        parentOrganization: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "72",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Bus Stand Road",
+          addressLocality: "Korba",
+          addressRegion: "Chhattisgarh",
+          postalCode: "495684",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: Number(airport.lat),
+          longitude: Number(airport.lng),
+        },
+        areaServed: [
+          {
+            "@type": "Airport",
+            name: airport.name,
+            iataCode: airport.code,
+          },
+          {
+            "@type": "City",
+            name: hub.name,
+          },
+          {
+            "@type": "AdministrativeArea",
+            name: hub.region,
+          },
+        ],
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "00:00",
+          closes: "23:59",
+        },
+      },
+      {
         "@type": "Service",
         "@id": `${canonical}#service`,
         name: content.h1,
@@ -805,27 +907,42 @@ export default async function AirportRoutePage({
         description: content.intro,
         url: canonical,
         provider: {
-          "@id": `${SITE_URL}/#organization`,
+          "@id": `${canonical}#localbusiness`,
         },
         areaServed: [
+          {
+            "@type": "Airport",
+            name: airport.name,
+            iataCode: airport.code,
+          },
           { "@type": "Place", name: origin },
           { "@type": "Place", name: destination },
-          { "@type": "Place", name: airport.name },
           { "@type": "Place", name: hub.region },
         ],
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          availability: "https://schema.org/InStock",
+          offerCount: "3",
+          url: canonical,
+        },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: `${origin} to ${destination} Cab Options`,
           itemListElement: [
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Maruti Swift Dzire Sedan (${origin} to ${destination})`,
+                name: `Maruti Swift Dzire AC Sedan (${origin} to ${destination})`,
               },
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
                 name: `Maruti Ertiga 7-Seater SUV (${origin} to ${destination})`,
@@ -833,13 +950,47 @@ export default async function AirportRoutePage({
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Toyota Innova Crysta (${origin} to ${destination})`,
+                name: `Toyota Innova Crysta Premium MUV (${origin} to ${destination})`,
               },
             },
           ],
         },
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${canonical}#howto`,
+        name: `How to Book ${origin} to ${destination} Airport Taxi`,
+        description: `Step-by-step guide to book a 24/7 one-way or round-trip cab between ${origin} and ${destination} with ${BUSINESS_NAME}.`,
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Confirm Travel Date & Flight Schedule",
+            text: `Confirm your travel date, preferred pickup time and ${airport.shortName} (${airport.code}) flight schedule.`,
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Share Pickup & Drop Address",
+            text: `Provide complete doorstep pickup and drop locations across ${origin} and ${destination} (${hub.corridorNote}).`,
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Select Sedan or SUV Cab",
+            text: "Choose Maruti Swift Dzire (4-seater), Maruti Ertiga (7-seater) or Toyota Innova Crysta based on passengers and luggage.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 4,
+            name: "Receive Driver & Cab Details",
+            text: `Call or WhatsApp ${PHONE_DISPLAY} to confirm your transparent fare quote and receive driver details before pickup.`,
+          },
+        ],
       },
       {
         "@type": "FAQPage",

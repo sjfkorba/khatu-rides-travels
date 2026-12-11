@@ -86,6 +86,32 @@ type Hub = {
   localities: string[];
 };
 
+const HUB_GEO_MAP: Record<
+  string,
+  { regionCode: string; lat: string; lng: string }
+> = {
+  korba: { regionCode: "IN-CT", lat: "22.3595", lng: "82.7501" },
+  raipur: { regionCode: "IN-CT", lat: "21.2514", lng: "81.6296" },
+  "naya-raipur": { regionCode: "IN-CT", lat: "21.1620", lng: "81.7753" },
+  bilaspur: { regionCode: "IN-CT", lat: "22.0797", lng: "82.1409" },
+  bhilai: { regionCode: "IN-CT", lat: "21.1938", lng: "81.3509" },
+  durg: { regionCode: "IN-CT", lat: "21.1904", lng: "81.2849" },
+  raigarh: { regionCode: "IN-CT", lat: "21.8974", lng: "83.3950" },
+  ambikapur: { regionCode: "IN-CT", lat: "23.1187", lng: "83.1954" },
+  jagdalpur: { regionCode: "IN-CT", lat: "19.0861", lng: "82.0188" },
+  rajnandgaon: { regionCode: "IN-CT", lat: "21.0972", lng: "81.0300" },
+  jharsuguda: { regionCode: "IN-OR", lat: "21.8554", lng: "84.0062" },
+  sambalpur: { regionCode: "IN-OR", lat: "21.4669", lng: "83.9812" },
+  ranchi: { regionCode: "IN-JH", lat: "23.3441", lng: "85.3096" },
+  garhwa: { regionCode: "IN-JH", lat: "24.1597", lng: "83.8065" },
+  varanasi: { regionCode: "IN-UP", lat: "25.3176", lng: "82.9739" },
+  ayodhya: { regionCode: "IN-UP", lat: "26.7922", lng: "82.1998" },
+  prayagraj: { regionCode: "IN-UP", lat: "25.4358", lng: "81.8463" },
+  ujjain: { regionCode: "IN-MP", lat: "23.1765", lng: "75.7885" },
+  amarkantak: { regionCode: "IN-MP", lat: "22.6750", lng: "81.7580" },
+  nagpur: { regionCode: "IN-MH", lat: "21.1458", lng: "79.0882" },
+};
+
 const HUB_LOCALITY_MAP: Record<string, { state: string; localities: string[] }> = {
   korba: {
     state: "Chhattisgarh",
@@ -816,7 +842,7 @@ function getRelatedRoutes(resolved: ResolvedRoute) {
 }
 
 /* =========================================================
-   METADATA (SEO, AEO & GEO)
+   METADATA (CANONICAL-SAFE SEO, AEO & GEO)
 ========================================================= */
 
 export async function generateMetadata({
@@ -835,6 +861,8 @@ export async function generateMetadata({
   }
 
   const {
+    originHub,
+    destinationHub,
     origin,
     destination,
     canonicalSlug,
@@ -856,15 +884,24 @@ export async function generateMetadata({
     : "";
 
   const localityHint =
-    resolved.originHub.slug === "korba"
+    originHub.slug === "korba"
       ? " Doorstep pickup across Bus Stand Road, Transport Nagar, Kosabadi, BALCO & NTPC Jamnipali."
-      : resolved.originHub.slug === "raipur"
+      : originHub.slug === "raipur"
       ? " Pickup from Swami Vivekananda Airport (Mana), Raipur Station, Telibandha & Nava Raipur."
       : "";
 
   const description = `Book 24/7 ${origin} to ${destination} one-way taxi & round-trip AC cabs (Dzire, Ertiga, Innova Crysta) with ${BUSINESS_NAME}.${factSnippet}${localityHint} Call ${activePhoneDisplay}.`;
 
+  // Strictly bound to this exact route's non-www URL so GSC never flags canonical conflicts
   const canonical = `${SITE_URL}/cab-service/${canonicalSlug}`;
+
+  const geoMeta =
+    HUB_GEO_MAP[originHub.slug] ??
+    HUB_GEO_MAP[destinationHub.slug] ?? {
+      regionCode: "IN-CT",
+      lat: "22.3595",
+      lng: "82.7501",
+    };
 
   const keywords = [
     `${origin} to ${destination} taxi`,
@@ -904,6 +941,12 @@ export async function generateMetadata({
       languages: {
         "en-IN": canonical,
       },
+    },
+    other: {
+      "geo.region": geoMeta.regionCode,
+      "geo.placename": `${origin}, ${destination}, ${originHub.state}`,
+      "geo.position": `${geoMeta.lat};${geoMeta.lng}`,
+      ICBM: `${geoMeta.lat}, ${geoMeta.lng}`,
     },
     robots: {
       index: true,
@@ -978,6 +1021,13 @@ export default async function DynamicRoutePage({
 
   const canonical = `${SITE_URL}/cab-service/${canonicalSlug}`;
   const relatedRoutes = getRelatedRoutes(resolved);
+  const geoMeta =
+    HUB_GEO_MAP[originHub.slug] ??
+    HUB_GEO_MAP[destinationHub.slug] ?? {
+      regionCode: "IN-CT",
+      lat: "22.3595",
+      lng: "82.7501",
+    };
 
   const faqs = [
     ...(facts
@@ -1019,6 +1069,8 @@ export default async function DynamicRoutePage({
   ];
 
   // Unified SEO + AEO + GEO Knowledge Graph (@graph)
+  // Page-scoped LocalBusiness + TravelAgency with AggregateRating bound strictly
+  // to this route's canonical URL so Google displays 4.9★ stars with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -1035,8 +1087,15 @@ export default async function DynamicRoutePage({
         about: {
           "@id": `${canonical}#service`,
         },
+        mainEntity: {
+          "@id": `${canonical}#localbusiness`,
+        },
         breadcrumb: {
           "@id": `${canonical}#breadcrumb`,
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "main p"],
         },
       },
       {
@@ -1064,13 +1123,73 @@ export default async function DynamicRoutePage({
         ],
       },
       {
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": `${canonical}#localbusiness`,
+        name: `${BUSINESS_NAME} - ${origin} to ${destination} Taxi Service`,
+        url: canonical,
+        image: OG_IMAGE,
+        logo: `${SITE_URL}/logo.png`,
+        telephone: activePhoneTel,
+        email: "khaturides@gmail.com",
+        priceRange: "₹₹",
+        parentOrganization: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "72",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: involvesRaipur && !involvesKorba ? "Mana Airport & Station Road Hub" : "Bus Stand Road",
+          addressLocality: involvesRaipur && !involvesKorba ? "Raipur" : "Korba",
+          addressRegion: "Chhattisgarh",
+          postalCode: involvesRaipur && !involvesKorba ? "492001" : "495684",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: Number(geoMeta.lat),
+          longitude: Number(geoMeta.lng),
+        },
+        areaServed: [
+          { "@type": "Place", name: `${origin}, ${originHub.state}` },
+          { "@type": "Place", name: `${destination}, ${destinationHub.state}` },
+          ...originHub.localities.slice(0, 6).map((loc) => ({
+            "@type": "Place",
+            name: loc,
+          })),
+          ...destinationHub.localities.slice(0, 6).map((loc) => ({
+            "@type": "Place",
+            name: loc,
+          })),
+        ],
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "00:00",
+          closes: "23:59",
+        },
+      },
+      {
         "@type": "Service",
         "@id": `${canonical}#service`,
         name: `${origin} to ${destination} Taxi & Outstation Cab Service`,
         serviceType: "Outstation Taxi Service",
         url: canonical,
         provider: {
-          "@id": `${SITE_URL}/#organization`,
+          "@id": `${canonical}#localbusiness`,
         },
         areaServed: [
           { "@type": "Place", name: `${origin}, ${originHub.state}` },
@@ -1087,12 +1206,21 @@ export default async function DynamicRoutePage({
         description: `Book reliable 24/7 one-way, round-trip, and outstation AC cabs from ${origin} to ${destination}${
           facts ? ` (${facts.distance}, ${facts.duration})` : ""
         } with verified drivers and transparent fares.`,
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          availability: "https://schema.org/InStock",
+          offerCount: "3",
+          url: canonical,
+        },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: `${origin} to ${destination} Cab Fleet`,
           itemListElement: [
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
                 name: `Swift Dzire Sedan (${origin} to ${destination})`,
@@ -1100,6 +1228,8 @@ export default async function DynamicRoutePage({
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
                 name: `Maruti Ertiga 7-Seater SUV (${origin} to ${destination})`,
@@ -1107,6 +1237,8 @@ export default async function DynamicRoutePage({
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
                 name: `Toyota Innova Crysta (${origin} to ${destination})`,
@@ -1114,6 +1246,32 @@ export default async function DynamicRoutePage({
             },
           ],
         },
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${canonical}#howto`,
+        name: `How to Book ${origin} to ${destination} One-Way or Round-Trip Cab`,
+        description: `Quick booking steps for 24/7 outstation taxi from ${origin} to ${destination} with ${BUSINESS_NAME}.`,
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Share Pickup & Drop Locations",
+            text: `Specify your pickup locality in ${origin} and drop address in ${destination} along with travel date and time.`,
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Choose One-Way or Round-Trip Cab",
+            text: "Select single-side one-way drop (zero return fare) or round-trip package in Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Confirm Transparent Fare & Driver",
+            text: `Call or WhatsApp ${activePhoneDisplay} to receive your upfront fare quote and verified driver details before pickup.`,
+          },
+        ],
       },
       {
         "@type": "FAQPage",
