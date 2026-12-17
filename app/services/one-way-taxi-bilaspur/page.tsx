@@ -6,10 +6,10 @@ import {
   ArrowRight,
   Building2,
   Car,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   Factory,
+  IndianRupee,
   MapPin,
   Phone,
   Plane,
@@ -29,6 +29,8 @@ import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
+import { VEHICLES as ENGINE_VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary } from "@/lib/routeFareHelper";
 
 /* =========================================================
    SITE & BILASPUR HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
@@ -46,12 +48,48 @@ const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
 const WHATSAPP = "919893694232";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
+const SEDAN_RATE = ENGINE_VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = ENGINE_VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = ENGINE_VEHICLES.crysta.oneWayB2CRate;
+
+// Live Central Fare Engine Computation for Top Bilaspur Corridors
+const FARE_BILASPUR_RAIPUR = getRouteFareSummary(
+  "bilaspur",
+  "raipur",
+  "Bilaspur",
+  "Raipur"
+);
+const FARE_BILASPUR_KORBA = getRouteFareSummary(
+  "bilaspur",
+  "korba",
+  "Bilaspur",
+  "Korba"
+);
+const FARE_BILASPUR_AMBIKAPUR = getRouteFareSummary(
+  "bilaspur",
+  "ambikapur",
+  "Bilaspur",
+  "Ambikapur"
+);
+const FARE_BILASPUR_RAIGARH = getRouteFareSummary(
+  "bilaspur",
+  "raigarh",
+  "Bilaspur",
+  "Raigarh"
+);
+const FARE_BILASPUR_GARHWA = getRouteFareSummary(
+  "bilaspur",
+  "garhwa",
+  "Bilaspur",
+  "Garhwa"
+);
+
 function waLink(message: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, mujhe Bilaspur se taxi book karni hai. Please availability aur one-way/round-trip fare details share karein.";
+  "Namaste Khatu Rides Travels Co., mujhe Bilaspur se taxi book karni hai. Please availability aur one-way/round-trip fare details share karein.";
 
 /* =========================================================
    WHATSAPP ICON
@@ -86,14 +124,20 @@ const MAJOR_HUBS = [
   {
     name: "Raipur & Mana Airport",
     slug: "raipur",
-    distance: "120 - 125 km • ~2.5 hrs",
+    distance: FARE_BILASPUR_RAIPUR
+      ? `${FARE_BILASPUR_RAIPUR.distanceLabel} • ${FARE_BILASPUR_RAIPUR.durationLabel}`
+      : "~120 - 125 km • ~2.5 hrs",
+    startingFare: FARE_BILASPUR_RAIPUR?.startingFareFormatted ?? null,
     highway: "via NH-130 (Simga)",
     region: "Capital & Airport Corridor",
     routeHref: "/cab-service/bilaspur-to-raipur",
     description:
       "Most booked Bilaspur to Raipur & Swami Vivekananda Airport (Mana) one-way cab with zero return fare for flights, AIIMS visits, Mantralaya & business travel.",
     subHubs: [
-      { label: "Raipur Airport", href: "/airport-taxi/bilaspur-to-raipur-airport" },
+      {
+        label: "Raipur Airport",
+        href: "/airport-taxi/bilaspur-to-raipur-airport",
+      },
       { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
       { label: "Bhatapara", href: "/taxi-service-in-bhatapara" },
       { label: "Tilda", href: "/taxi-service-in-tilda" },
@@ -103,7 +147,10 @@ const MAJOR_HUBS = [
   {
     name: "Korba & Dipka Belt",
     slug: "korba",
-    distance: "95 - 105 km • ~2 - 2.5 hrs",
+    distance: FARE_BILASPUR_KORBA
+      ? `${FARE_BILASPUR_KORBA.distanceLabel} • ${FARE_BILASPUR_KORBA.durationLabel}`
+      : "~95 - 105 km • ~2 - 2.5 hrs",
+    startingFare: FARE_BILASPUR_KORBA?.startingFareFormatted ?? null,
     highway: "via Pali–Katghora or Champa",
     region: "Power & Coal Capital of CG",
     routeHref: "/cab-service/bilaspur-to-korba",
@@ -121,7 +168,10 @@ const MAJOR_HUBS = [
   {
     name: "Ambikapur & Mainpat",
     slug: "ambikapur",
-    distance: "225 km • ~4.5 hrs",
+    distance: FARE_BILASPUR_AMBIKAPUR
+      ? `${FARE_BILASPUR_AMBIKAPUR.distanceLabel} • ${FARE_BILASPUR_AMBIKAPUR.durationLabel}`
+      : "~225 km • ~4.5 hrs",
+    startingFare: FARE_BILASPUR_AMBIKAPUR?.startingFareFormatted ?? null,
     highway: "via NH-130 (Pali, Katghora & Udaipur)",
     region: "Surguja & Hill Station Corridor",
     routeHref: "/cab-service/bilaspur-to-ambikapur",
@@ -138,7 +188,8 @@ const MAJOR_HUBS = [
   {
     name: "Amarkantak & Pendra",
     slug: "amarkantak",
-    distance: "115 km • ~2.5 - 3 hrs",
+    distance: "~115 km • ~2.5 - 3 hrs",
+    startingFare: null,
     highway: "via Ratanpur, Kota & Gaurela-Pendra",
     region: "Narmada Udgam Pilgrimage",
     routeHref: "/tour-packages/bilaspur-to-amarkantak-tour",
@@ -154,7 +205,10 @@ const MAJOR_HUBS = [
   {
     name: "Raigarh & Jharsuguda",
     slug: "raigarh",
-    distance: "155 - 225 km • ~3.5 - 4.5 hrs",
+    distance: FARE_BILASPUR_RAIGARH
+      ? `${FARE_BILASPUR_RAIGARH.distanceLabel} • ${FARE_BILASPUR_RAIGARH.durationLabel}`
+      : "~155 - 225 km • ~3.5 - 4.5 hrs",
+    startingFare: FARE_BILASPUR_RAIGARH?.startingFareFormatted ?? null,
     highway: "via Akaltara, Champa & Kharsia",
     region: "Eastern Industrial & Odisha Belt",
     routeHref: "/cab-service/bilaspur-to-raigarh",
@@ -172,7 +226,8 @@ const MAJOR_HUBS = [
   {
     name: "Durg & Bhilai",
     slug: "bhilai",
-    distance: "155 km • ~3 hrs",
+    distance: "~155 km • ~3 hrs",
+    startingFare: null,
     highway: "via NH-130 & Raipur Bypass",
     region: "Twin-City Steel Corridor",
     routeHref: "/cab-service/bilaspur-to-bhilai",
@@ -188,7 +243,7 @@ const MAJOR_HUBS = [
   {
     name: "Mungeli, Kawardha & Bhoramdeo",
     slug: "mungeli",
-    distance: "55 - 125 km • ~1.2 - 2.5 hrs",
+    distance: "~55 - 125 km • ~1.2 - 2.5 hrs",
     highway: "via Takhatpur & Mungeli Road",
     region: "Western Bilaspur & Temple Circuit",
     routeHref: "/cab-service/bilaspur-to-mungeli",
@@ -204,7 +259,8 @@ const MAJOR_HUBS = [
   {
     name: "Varanasi, Prayagraj & Ayodhya",
     slug: "varanasi",
-    distance: "550 - 720 km • Overnight / Multi-Day",
+    distance: "~550 - 720 km • Overnight / Multi-Day",
+    startingFare: null,
     highway: "via Ambikapur, Renukoot & Robertsganj",
     region: "UP Pilgrimage & Interstate",
     routeHref: "/outstation-cabs/bilaspur-to-varanasi",
@@ -219,7 +275,10 @@ const MAJOR_HUBS = [
   {
     name: "Ranchi, Garhwa & Jabalpur",
     slug: "ranchi",
-    distance: "375 - 460 km • ~8 - 9 hrs",
+    distance: FARE_BILASPUR_GARHWA
+      ? `${FARE_BILASPUR_GARHWA.distanceLabel} • ${FARE_BILASPUR_GARHWA.durationLabel}`
+      : "~375 - 460 km • ~8 - 9 hrs",
+    startingFare: FARE_BILASPUR_GARHWA?.startingFareFormatted ?? null,
     highway: "via Ambikapur / Amarkantak Corridors",
     region: "Jharkhand & MP Interstate",
     routeHref: "/outstation-cabs/bilaspur-to-ranchi",
@@ -279,8 +338,7 @@ const SERVICES = [
     icon: Route,
     title: "One-Way Taxi Service",
     href: "/one-way-taxi/bilaspur",
-    description:
-      "Pay strictly for one side from Bilaspur to Raipur, Korba, Dipka, Ambikapur, Raigarh & Bhilai with zero return fare.",
+    description: `Pay strictly for one side from Bilaspur starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with zero return fare.`,
   },
   {
     icon: Plane,
@@ -308,7 +366,7 @@ const SERVICES = [
     title: "Corporate, SECL & NTPC Fleet",
     href: "/corporate-taxi/bilaspur",
     description:
-      "100% GST-compliant invoicing and monthly car attachments for SECL HQ, NTPC Sipat, Sirgitti plants & High Court advocates.",
+      "GST-compliant invoicing and monthly car attachments for SECL HQ, NTPC Sipat, Sirgitti plants & High Court advocates.",
   },
   {
     icon: Factory,
@@ -328,10 +386,19 @@ const TRAVEL_INTENTS = [
   { label: "Bilaspur One-Way Cab", href: "/one-way-taxi/bilaspur" },
   { label: "Bilaspur to Raipur Taxi", href: "/cab-service/bilaspur-to-raipur" },
   { label: "Bilaspur to Korba Cab", href: "/cab-service/bilaspur-to-korba" },
-  { label: "Bilaspur to Raipur Airport", href: "/airport-taxi/bilaspur-to-raipur-airport" },
+  {
+    label: "Bilaspur to Raipur Airport",
+    href: "/airport-taxi/bilaspur-to-raipur-airport",
+  },
   { label: "Bilaspur to Dipka Cab", href: "/cab-service/bilaspur-to-dipka" },
-  { label: "Bilaspur to Ambikapur Taxi", href: "/cab-service/bilaspur-to-ambikapur" },
-  { label: "Bilaspur to Amarkantak Tour", href: "/tour-packages/bilaspur-to-amarkantak-tour" },
+  {
+    label: "Bilaspur to Ambikapur Taxi",
+    href: "/cab-service/bilaspur-to-ambikapur",
+  },
+  {
+    label: "Bilaspur to Amarkantak Tour",
+    href: "/tour-packages/bilaspur-to-amarkantak-tour",
+  },
   { label: "Uslapur Station Taxi", href: "/taxi-service-in-uslapur" },
   { label: "Local Hourly Rental", href: "/car-rental/bilaspur" },
   { label: "Corporate B2B Taxi", href: "/corporate-taxi/bilaspur" },
@@ -359,13 +426,13 @@ const LOCAL_AREAS = [
 ];
 
 /* =========================================================
-   VEHICLES
+   VEHICLES (SYNCED WITH CENTRAL FARE ENGINE RATES)
 ========================================================= */
 
 const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "AC Sedan • Best Value",
+    type: `AC Sedan • Starts @ ₹${SEDAN_RATE}/km`,
     image: "/dezire.png",
     details: [
       "4+1 Seats",
@@ -376,7 +443,7 @@ const VEHICLES = [
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "7-Seater MUV • Most Popular",
+    type: `7-Seater MUV • Starts @ ₹${ERTIGA_RATE}/km`,
     image: "/ertiga.png",
     details: [
       "6+1 Seats",
@@ -387,7 +454,7 @@ const VEHICLES = [
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV • VIP Comfort",
+    type: `Premium SUV • Starts @ ₹${CRYSTA_RATE}/km`,
     image: "/crysta.png",
     details: [
       "6+1 / 7+1 Seats",
@@ -405,7 +472,13 @@ const VEHICLES = [
 const FAQS = [
   {
     q: "How much is the one-way taxi fare from Bilaspur to Raipur, Mana Airport, and Korba?",
-    a: "With Khatu Rides Travels Co., you pay strictly for a single-side drop with zero return fare. Bilaspur to Korba (95–105 km), Bilaspur to Raipur (120 km), and Bilaspur to Swami Vivekananda Airport Mana (135 km) are available 24/7 in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 98936 94232.",
+    a: `With Khatu Rides Travels Co., you pay strictly for a single-side drop with zero return fare (including 10% B2C online discount): Bilaspur to Korba (~100 km) starts @ ${
+      FARE_BILASPUR_KORBA?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, Bilaspur to Raipur (~122 km) starts @ ${
+      FARE_BILASPUR_RAIPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, and Bilaspur to Ambikapur (~222 km) starts @ ${
+      FARE_BILASPUR_AMBIKAPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } in Maruti Swift Dzire, with Ertiga and Innova Crysta also available 24/7.`,
   },
   {
     q: "Do you provide 24/7 pickup from Bilaspur Junction and Uslapur Railway Station?",
@@ -413,11 +486,13 @@ const FAQS = [
   },
   {
     q: "What is the road distance and travel time from Bilaspur to Dipka and Korba?",
-    a: "Bilaspur to Dipka (SECL) is approx. 95 km (~2.2 hours) via Pali–Katghora, and Bilaspur to Korba city is approx. 95–105 km (~2 to 2.5 hours). We operate 24/7 one-way and round-trip cabs on this corridor.",
+    a: `Bilaspur to Dipka (SECL) is about 95 km (~2.2 hours) via Pali–Katghora, and Bilaspur to Korba city is about 95–105 km (~2 to 2.5 hours, starting @ ${
+      FARE_BILASPUR_KORBA?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }). We operate 24/7 one-way and round-trip cabs on this corridor.`,
   },
   {
     q: "Can I book a same-day round-trip taxi from Bilaspur to Amarkantak or Ratanpur?",
-    a: "Yes. Bilaspur to Amarkantak is approx. 115 km (~2.5 to 3 hours) via Ratanpur, Kota, and Gaurela–Pendra. We offer same-day darshan packages as well as overnight tour cabs.",
+    a: "Yes. Bilaspur to Amarkantak is about 115 km (~2.5 to 3 hours) via Ratanpur, Kota, and Gaurela–Pendra. We offer same-day darshan packages as well as overnight tour cabs.",
   },
   {
     q: "Do you offer local hourly cab rental in Bilaspur for High Court (Bodri) and Apollo Hospital?",
@@ -433,7 +508,7 @@ const FAQS = [
   },
   {
     q: "Is GST billing available for corporate, SECL, and NTPC Sipat cab bookings in Bilaspur?",
-    a: "Yes, we provide 100% GST-compliant invoices and monthly commercial vehicle attachments for corporate accounts, PSU contractors, and business travellers in Bilaspur.",
+    a: "Yes, we provide GST-compliant invoices and monthly commercial vehicle attachments for corporate accounts, PSU contractors, and business travellers in Bilaspur.",
   },
 ];
 
@@ -500,14 +575,18 @@ function ExpandableFloatingActions() {
 }
 
 /* =========================================================
-   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL + STARTING FARE)
 ========================================================= */
 
 export const metadata: Metadata = {
-  title:
-    "Bilaspur Taxi Service | #1 Cab Booking, Raipur Airport, Korba & Amarkantak Cabs",
-  description:
-    "Book 24/7 Bilaspur Taxi Service, Uslapur Station & Chakarbhata Airport cabs with Khatu Rides Travels Co. Lowest one-way cab fares from Bilaspur to Raipur Airport, Korba, Dipka, Ambikapur, Mainpat, Amarkantak & Raigarh in Swift Dzire, Ertiga & Innova Crysta. Call +91 98936 94232.",
+  title: `Bilaspur Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport, Korba & Amarkantak Cabs`,
+  description: `Book 24/7 Bilaspur Taxi Service, Uslapur Station & Chakarbhata Airport cabs starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with ${BUSINESS_NAME}. One-way fares from Bilaspur to Korba (${
+    FARE_BILASPUR_KORBA?.startingFareFormatted ?? ""
+  }), Raipur (${
+    FARE_BILASPUR_RAIPUR?.startingFareFormatted ?? ""
+  }) & Ambikapur (${
+    FARE_BILASPUR_AMBIKAPUR?.startingFareFormatted ?? ""
+  }) with zero hidden charges. Call +91 98936 94232.`,
   keywords: [
     "Bilaspur taxi service",
     "best taxi service in Bilaspur",
@@ -534,9 +613,14 @@ export const metadata: Metadata = {
       "en-IN": PAGE_URL,
     },
   },
+  other: {
+    "geo.region": "IN-CT",
+    "geo.placename": "Bilaspur, Uslapur, Chakarbhata, Chhattisgarh, India",
+    "geo.position": "22.0797;82.1409",
+    ICBM: "22.0797, 82.1409",
+  },
   openGraph: {
-    title:
-      "Bilaspur Taxi Service | Raipur Airport, Korba & Chhattisgarh Outstation Cabs - Khatu Rides",
+    title: `Bilaspur Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport, Korba & Chhattisgarh Outstation Cabs - Khatu Rides`,
     description:
       "24/7 one-way, round-trip, Uslapur Station & Raipur Airport cabs from Bilaspur to Korba, Dipka, Ambikapur, Amarkantak & Raigarh with zero hidden charges.",
     url: PAGE_URL,
@@ -555,8 +639,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Bilaspur Taxi Service | Raipur Airport & Korba Cabs - Khatu Rides",
-    description:
-      "Book 24/7 AC cabs from Bilaspur to Raipur Airport, Korba, Dipka, Ambikapur & Amarkantak.",
+    description: `Book 24/7 AC cabs starting @ ₹${SEDAN_RATE}/km from Bilaspur to Raipur Airport, Korba, Dipka, Ambikapur & Amarkantak.`,
     images: [OG_IMAGE],
   },
   robots: {
@@ -583,7 +666,7 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${PAGE_URL}#webpage`,
       url: PAGE_URL,
-      name: "Bilaspur Taxi Service | #1 Cab Booking, Raipur Airport, Korba & Amarkantak Cabs",
+      name: `Bilaspur Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport, Korba & Amarkantak Cabs`,
       description:
         "24/7 Bilaspur taxi service, Bilaspur Junction & Uslapur Station pickups, Chakarbhata & Raipur Airport transfers, and one-way outstation cabs.",
       inLanguage: "en-IN",
@@ -593,8 +676,15 @@ const structuredData = {
       about: {
         "@id": `${PAGE_URL}#service`,
       },
+      mainEntity: {
+        "@id": `${PAGE_URL}#business`,
+      },
       breadcrumb: {
         "@id": `${PAGE_URL}#breadcrumb`,
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "h2", "main p"],
       },
     },
     {
@@ -630,7 +720,7 @@ const structuredData = {
       email: "khaturides@gmail.com",
       image: OG_IMAGE,
       logo: `${SITE_URL}/logo.png`,
-      priceRange: "₹₹",
+      priceRange: `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
       parentOrganization: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -697,12 +787,21 @@ const structuredData = {
       serviceType: "Taxi & Outstation Cab Service",
       url: PAGE_URL,
       provider: {
-        "@id": `${SITE_URL}/#organization`,
+        "@id": `${PAGE_URL}#business`,
       },
       areaServed: [
         { "@type": "City", name: "Bilaspur" },
         { "@type": "State", name: "Chhattisgarh" },
       ],
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "INR",
+        lowPrice: String(SEDAN_RATE),
+        highPrice: String(CRYSTA_RATE),
+        availability: "https://schema.org/InStock",
+        offerCount: "3",
+        url: PAGE_URL,
+      },
     },
     {
       "@type": "FAQPage",
@@ -779,7 +878,7 @@ export default function BilaspurCabPage() {
                   className="h-3.5 w-3.5 animate-spin text-amber-300"
                   style={{ animationDuration: "8s" }}
                 />
-                #1 Bilaspur Taxi Service • Raipur Airport, Korba &amp; Amarkantak
+                Bilaspur Taxi Service • Starts @ ₹{SEDAN_RATE}/km • Raipur Airport &amp; Korba
               </div>
 
               <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
@@ -790,9 +889,10 @@ export default function BilaspurCabPage() {
               </h1>
 
               <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
-                Book 24/7 one-way cabs, Uslapur &amp; Bilaspur Junction pickups
-                &amp; Raipur Airport drops from Bilaspur to Korba, Dipka,
-                Ambikapur, Mainpat, Amarkantak &amp; Raigarh.
+                Book 24/7 one-way cabs starting @ ₹{SEDAN_RATE}/km (Dzire), ₹
+                {ERTIGA_RATE}/km (Ertiga) &amp; ₹{CRYSTA_RATE}/km (Crysta) from
+                Bilaspur Junction &amp; Uslapur Station to Raipur Airport,
+                Korba, Dipka, Ambikapur, Mainpat &amp; Amarkantak.
               </p>
 
               {/* Quick Action Bar */}
@@ -832,7 +932,7 @@ export default function BilaspurCabPage() {
             <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
               {[
                 ["4.9 ★", "Google Verified Rating"],
-                ["₹0", "Return Fare on One-Way"],
+                [`₹${SEDAN_RATE}/km`, "Starting One-Way Rate"],
                 ["24×7", "Junction & Uslapur Pickup"],
                 ["50+", "CG & Interstate Hubs"],
               ].map(([stat, label]) => (
@@ -922,8 +1022,14 @@ export default function BilaspurCabPage() {
                       </div>
                     </div>
 
-                    {/* Distance & Highway Pill */}
+                    {/* Starting Fare, Distance & Highway Pills */}
                     <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      {hub.startingFare && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-white">
+                          <IndianRupee size={11} />
+                          Starts @ {hub.startingFare}
+                        </span>
+                      )}
                       <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
                         {hub.distance}
                       </span>
@@ -964,7 +1070,11 @@ export default function BilaspurCabPage() {
                     </Link>
                     <TrackedWhatsAppButton
                       href={waLink(
-                        `Namaste Khatu Rides, mujhe Bilaspur se ${hub.name} ke liye cab book karni hai. Please available vehicles aur one-way/round-trip fare share karein.`
+                        `Namaste Khatu Rides, mujhe Bilaspur se ${hub.name} ke liye cab book karni hai${
+                          hub.startingFare
+                            ? ` (Starting @ ${hub.startingFare})`
+                            : ""
+                        }. Please available vehicles aur one-way/round-trip fare share karein.`
                       )}
                       className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
                     >
@@ -1071,7 +1181,7 @@ export default function BilaspurCabPage() {
 
                   <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
                     Pre-book punctual AC cabs from Bilaspur to Swami Vivekananda
-                    Airport (Mana, Raipur — 135 km) or terminal pickups from
+                    Airport (Mana, Raipur — ~135 km) or terminal pickups from
                     Bilasa Devi Kevat Airport (Chakarbhata) for Korba, Champa &amp;
                     Mungeli.
                   </p>
@@ -1394,7 +1504,7 @@ export default function BilaspurCabPage() {
                 {
                   icon: WalletCards,
                   title: "Zero Return Fare",
-                  text: "Pay strictly for one-way drops to Raipur Airport, Korba, Dipka, Ambikapur & Raigarh.",
+                  text: `Starts @ ₹${SEDAN_RATE}/km for one-way drops to Raipur Airport, Korba, Dipka, Ambikapur & Raigarh.`,
                 },
                 {
                   icon: Clock3,

@@ -5,6 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 
 import CorporateHero from "@/components/CorporateHero";
+import { LOCAL_PACKAGES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
 import { PHONE } from "@/components/data";
 import Navbar from "@/components/landing/Navbar";
 import FloatingContact from "@/components/FloatingContact";
@@ -25,6 +26,7 @@ import {
   MapPin,
   Search,
   ArrowRight,
+  IndianRupee,
 } from "lucide-react";
 
 /* =========================================================
@@ -42,6 +44,47 @@ const RAIPUR_WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
 /* =========================================================
+   CENTRAL FARE ENGINE HELPER FOR CORPORATE B2B TARIFFS
+========================================================= */
+
+function formatINR(amount: number): string {
+  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+}
+
+function getCorporateTariffSummary() {
+  const sedan8hr = LOCAL_PACKAGES.sedan["8hr80km"].b2bFare;
+  const sedan12hr = LOCAL_PACKAGES.sedan["12hr120km"].b2bFare;
+  const ertiga8hr = LOCAL_PACKAGES.ertiga["8hr80km"].b2bFare;
+  const ertiga12hr = LOCAL_PACKAGES.ertiga["12hr120km"].b2bFare;
+  const crysta8hr = LOCAL_PACKAGES.crysta["8hr80km"].b2bFare;
+  const crysta12hr = LOCAL_PACKAGES.crysta["12hr120km"].b2bFare;
+
+  return {
+    startingB2BFare: sedan8hr,
+    startingB2BFareFormatted: formatINR(sedan8hr),
+    highB2BFare: crysta12hr,
+    sedan: {
+      duty8hr: sedan8hr,
+      duty12hr: sedan12hr,
+      extraKm: LOCAL_PACKAGES.sedan["8hr80km"].b2bExtraKmRate,
+      extraHr: LOCAL_PACKAGES.sedan["8hr80km"].b2bExtraHourRate,
+    },
+    ertiga: {
+      duty8hr: ertiga8hr,
+      duty12hr: ertiga12hr,
+      extraKm: LOCAL_PACKAGES.ertiga["8hr80km"].b2bExtraKmRate,
+      extraHr: LOCAL_PACKAGES.ertiga["8hr80km"].b2bExtraHourRate,
+    },
+    crysta: {
+      duty8hr: crysta8hr,
+      duty12hr: crysta12hr,
+      extraKm: LOCAL_PACKAGES.crysta["8hr80km"].b2bExtraKmRate,
+      extraHr: LOCAL_PACKAGES.crysta["8hr80km"].b2bExtraHourRate,
+    },
+  };
+}
+
+/* =========================================================
    CORPORATE & INDUSTRIAL HUB MASTER DATA (28 SYNCED HUBS)
 ========================================================= */
 
@@ -49,6 +92,9 @@ type CorporateCity = {
   slug: string;
   name: string;
   state: string;
+  regionCode: string;
+  lat: string;
+  lng: string;
   desk: "korba" | "raipur";
   b2bHighlight: string;
   zones: string[];
@@ -59,6 +105,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "korba",
     name: "Korba",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.3595",
+    lng: "82.7501",
     desk: "korba",
     b2bHighlight:
       "Headquartered at Bus Stand Road, Korba — trusted B2B cab vendor for NTPC Jamnipali, Vedanta BALCO, SECL (Gevra, Dipka, Kusmunda), CSEB, LANCO Pathadi, and Transport Nagar contractors with 100% GST billing.",
@@ -77,6 +126,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "raipur",
     name: "Raipur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.2514",
+    lng: "81.6296",
     desk: "raipur",
     b2bHighlight:
       "24/7 corporate fleet and executive airport transfers from Swami Vivekananda Airport (Mana), Siltara & Urla Industrial Areas, VIP Road, Telibandha, and Nava Raipur Mantralaya.",
@@ -94,6 +146,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "naya-raipur",
     name: "Naya Raipur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.1620",
+    lng: "81.7753",
     desk: "raipur",
     b2bHighlight:
       "Dedicated monthly cars and VIP executive cabs for Mahanadi Bhawan (Mantralaya), Indravati Bhawan, PSU regional offices, IIIT/IIM delegations, and Mana Airport transfers.",
@@ -109,6 +164,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "bilaspur",
     name: "Bilaspur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.0797",
+    lng: "82.1409",
     desk: "korba",
     b2bHighlight:
       "Corporate monthly car attachments and executive transfers for SECL Headquarters, NTPC Sipat, Chhattisgarh High Court (Bodri), Sirgitti Industrial Area, and Uslapur Station.",
@@ -125,6 +183,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "raigarh",
     name: "Raigarh",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.8974",
+    lng: "83.3950",
     desk: "korba",
     b2bHighlight:
       "Industrial B2B cab supply for JSPL Jindal Nagar, JPL Tamnar, Gare Palma coal blocks, Gharghoda, and Punjipathra industrial estates with GST-compliant invoicing.",
@@ -141,6 +202,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "bhilai",
     name: "Bhilai",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.1938",
+    lng: "81.3509",
     desk: "raipur",
     b2bHighlight:
       "Reliable monthly car rentals and auditor transfers for Bhilai Steel Plant (BSP), Hathkhoj Heavy Industrial Area, Civic Centre, and IIT Bhilai.",
@@ -156,6 +220,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "durg",
     name: "Durg",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.1904",
+    lng: "81.2849",
     desk: "raipur",
     b2bHighlight:
       "Corporate cab services across Borai Industrial Area, Durg Junction, and the Durg–Bhilai–Raipur NH-53 commercial corridor.",
@@ -170,6 +237,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "ambikapur",
     name: "Ambikapur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "23.1187",
+    lng: "83.1954",
     desk: "korba",
     b2bHighlight:
       "Monthly site vehicles and executive cabs for SECL Bishrampur & Bhatgaon, Darima Airport, Surajpur industrial projects, and Surguja corporate offices.",
@@ -185,6 +255,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "jagdalpur",
     name: "Jagdalpur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "19.0861",
+    lng: "82.0188",
     desk: "raipur",
     b2bHighlight:
       "Dedicated B2B fleet support for NMDC Nagarnar Steel Plant, Jagdalpur Airport, and Bastar mining & infrastructure projects.",
@@ -199,6 +272,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "champa",
     name: "Champa",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.0354",
+    lng: "82.6512",
     desk: "korba",
     b2bHighlight:
       "Corporate cab attachments for CSPGCL Marwa & Madwa Thermal Power Plants, Champa Junction executive pickups, and Janjgir-Champa industrial sites.",
@@ -213,6 +289,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "kharsia",
     name: "Kharsia",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.9961",
+    lng: "83.0974",
     desk: "korba",
     b2bHighlight:
       "Commercial vehicles on monthly and daily duty for power plant contractors, railway logistics teams, and Raigarh–Sakti highway sites.",
@@ -226,6 +305,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "katghora",
     name: "Katghora",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.5055",
+    lng: "82.5484",
     desk: "korba",
     b2bHighlight:
       "24/7 site commute cabs for NH-130 highway projects, Dipka–Gevra coal logistics offices, and Korba–Ambikapur corporate travel.",
@@ -239,6 +321,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "dipka",
     name: "Dipka",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.3335",
+    lng: "82.5442",
     desk: "korba",
     b2bHighlight:
       "Specialized monthly car rentals for SECL Dipka Expansion Project officers, mining contractors, and Korba–Bilaspur airport transfers.",
@@ -252,6 +337,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "gevra",
     name: "Gevra",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.3382",
+    lng: "82.5835",
     desk: "korba",
     b2bHighlight:
       "Dedicated shift-compliant commercial vehicles for SECL Gevra Mega Project, Urja Nagar, and EPC site engineers.",
@@ -265,6 +353,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "kusmunda",
     name: "Kusmunda",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.3330",
+    lng: "82.6710",
     desk: "korba",
     b2bHighlight:
       "Monthly cab attachments and visitor transfers for SECL Kusmunda Area, mining contractors, and Korba industrial bypass.",
@@ -278,6 +369,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "balco",
     name: "Balco",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.4042",
+    lng: "82.7351",
     desk: "korba",
     b2bHighlight:
       "Executive and plant-duty AC cabs for Vedanta BALCO Aluminium Plant, Sector 1–5 Township, auditors, and Raipur/Jharsuguda airport drops.",
@@ -291,6 +385,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "ntpc-sipat",
     name: "NTPC Sipat",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.1380",
+    lng: "82.2880",
     desk: "korba",
     b2bHighlight:
       "Monthly corporate car rentals and VIP guest transfers for NTPC Sipat Super Thermal Power Station and Ujjwal Nagar Township.",
@@ -304,6 +401,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "tamnar",
     name: "Tamnar",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.0785",
+    lng: "83.4280",
     desk: "korba",
     b2bHighlight:
       "Reliable B2B cabs and monthly site vehicles for Jindal Power Limited (JPL) Tamnar and Gare Palma coal mining operations.",
@@ -317,6 +417,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "gharghoda",
     name: "Gharghoda",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "22.1710",
+    lng: "83.3510",
     desk: "korba",
     b2bHighlight:
       "Commercial SUVs and sedans on monthly contract for Gharghoda coal & logistics corridors and Raigarh–Ambikapur highway projects.",
@@ -330,6 +433,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "bishrampur",
     name: "Bishrampur",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "23.1780",
+    lng: "82.9890",
     desk: "korba",
     b2bHighlight:
       "Dedicated B2B cab services for SECL Bishrampur Area, Surajpur project offices, and Darima Airport corporate pickups.",
@@ -343,6 +449,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "jharsuguda",
     name: "Jharsuguda",
     state: "Odisha",
+    regionCode: "IN-OR",
+    lat: "21.8554",
+    lng: "84.0062",
     desk: "korba",
     b2bHighlight:
       "Executive airport transfers from Veer Surendra Sai Airport (JRG) and monthly corporate cabs for Vedanta Aluminium, MCL IB Valley, and Belpahar.",
@@ -357,6 +466,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "sambalpur",
     name: "Sambalpur",
     state: "Odisha",
+    regionCode: "IN-OR",
+    lat: "21.4669",
+    lng: "83.9812",
     desk: "raipur",
     b2bHighlight:
       "Corporate fleet support for MCL Headquarters Burla, Hindalco Hirakud, and western Odisha industrial corridors.",
@@ -371,6 +483,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "ranchi",
     name: "Ranchi",
     state: "Jharkhand",
+    regionCode: "IN-JH",
+    lat: "23.3441",
+    lng: "85.3096",
     desk: "korba",
     b2bHighlight:
       "Corporate airport pickups from Birsa Munda Airport (IXR) and B2B cab services for CCL Headquarters, CMPDI, and HEC Hatia.",
@@ -385,6 +500,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "garhwa",
     name: "Garhwa",
     state: "Jharkhand",
+    regionCode: "IN-JH",
+    lat: "24.1597",
+    lng: "83.8065",
     desk: "korba",
     b2bHighlight:
       "Monthly site vehicles and interstate executive cabs connecting Garhwa, Rehla industrial belt, Sonbhadra, and Ambikapur.",
@@ -398,6 +516,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "renukoot",
     name: "Renukoot",
     state: "Uttar Pradesh",
+    regionCode: "IN-UP",
+    lat: "24.2055",
+    lng: "83.0360",
     desk: "korba",
     b2bHighlight:
       "Corporate cab services for Hindalco Industries Renukoot, Pipri power projects, and Varanasi airport executive transfers.",
@@ -411,6 +532,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "shaktinagar",
     name: "Shaktinagar",
     state: "Uttar Pradesh",
+    regionCode: "IN-UP",
+    lat: "24.1010",
+    lng: "82.7120",
     desk: "korba",
     b2bHighlight:
       "24/7 B2B cab attachments for NTPC Singrauli (Shaktinagar), NCL coal projects, and Anpara–Obra thermal power belt.",
@@ -424,6 +548,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "sonbhadra",
     name: "Sonbhadra",
     state: "Uttar Pradesh",
+    regionCode: "IN-UP",
+    lat: "24.6850",
+    lng: "83.0680",
     desk: "korba",
     b2bHighlight:
       "Commercial vehicles on monthly and daily contract across Robertsganj, Chopan, Anpara, Obra, and Singrauli energy corridor.",
@@ -437,6 +564,9 @@ const CORPORATE_CITIES: CorporateCity[] = [
     slug: "rajnandgaon",
     name: "Rajnandgaon",
     state: "Chhattisgarh",
+    regionCode: "IN-CT",
+    lat: "21.0972",
+    lng: "81.0300",
     desk: "raipur",
     b2bHighlight:
       "Corporate cab rentals for Rajnandgaon Industrial Estate, G.E. Road offices, and Durg–Nagpur NH-53 business travel.",
@@ -499,7 +629,7 @@ function getRelatedCorporateCities(current: CorporateCity) {
 }
 
 /* =========================================================
-   METADATA (SEO, AEO & GEO)
+   METADATA (CANONICAL-SAFE SEO, B2B STARTING TARIFF, AEO & GEO)
 ========================================================= */
 
 export async function generateMetadata({
@@ -520,11 +650,16 @@ export async function generateMetadata({
   const cityName = cityInfo.name;
   const phoneDisplay =
     cityInfo.desk === "korba" ? KORBA_PHONE_DISPLAY : RAIPUR_PHONE_DISPLAY;
+  const tariff = getCorporateTariffSummary();
 
   // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `Corporate Car Rental & B2B Taxi Service in ${cityName}, ${cityInfo.state}`;
+  const title = `Corporate Taxi in ${cityName} @ ${tariff.startingB2BFareFormatted} | Monthly Car Rental & GST Cab`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
-  const description = `24/7 corporate taxi services, monthly car attachments, GST-compliant invoicing & executive airport transfers in ${cityName}, ${cityInfo.state}. Clean AC Swift Dzire, Ertiga & Innova Crysta for PSU plants, offices & VIP visits. Call ${phoneDisplay}.`;
+  const description = `24/7 corporate taxi services, monthly car attachments & B2B duty cabs in ${cityName}, ${cityInfo.state} starting @ ${tariff.startingB2BFareFormatted} (Dzire 8hr/80km), ${formatINR(
+    tariff.ertiga.duty8hr
+  )} (Ertiga) & ${formatINR(
+    tariff.crysta.duty8hr
+  )} (Crysta) + GST. Zero hidden charges. Call ${phoneDisplay}.`;
   const canonical = `${SITE_URL}/corporate-taxi/${cityInfo.slug}`;
 
   const keywords = [
@@ -553,6 +688,12 @@ export async function generateMetadata({
       languages: {
         "en-IN": canonical,
       },
+    },
+    other: {
+      "geo.region": cityInfo.regionCode,
+      "geo.placename": `${cityName}, ${cityInfo.state}, India`,
+      "geo.position": `${cityInfo.lat};${cityInfo.lng}`,
+      ICBM: `${cityInfo.lat}, ${cityInfo.lng}`,
     },
     robots: {
       index: true,
@@ -614,6 +755,7 @@ export default async function CorporateTaxiPage({
   const cityName = cityInfo.name;
   const canonical = `${SITE_URL}/corporate-taxi/${cityInfo.slug}`;
   const relatedCities = getRelatedCorporateCities(cityInfo);
+  const tariff = getCorporateTariffSummary();
 
   const activePhoneDisplay =
     cityInfo.desk === "korba" ? KORBA_PHONE_DISPLAY : RAIPUR_PHONE_DISPLAY;
@@ -623,6 +765,18 @@ export default async function CorporateTaxiPage({
     cityInfo.desk === "korba" ? KORBA_WHATSAPP : RAIPUR_WHATSAPP;
 
   const faqs = [
+    {
+      question: `What are the corporate B2B cab rates in ${cityName}, ${cityInfo.state}?`,
+      answer: `${BUSINESS_NAME} offers transparent B2B corporate duty slabs in ${cityName}: 8 Hours / 80 Kms starting at ${formatINR(
+        tariff.sedan.duty8hr
+      )} for Maruti Swift Dzire (${formatINR(
+        tariff.ertiga.duty8hr
+      )} for Maruti Ertiga, ${formatINR(
+        tariff.crysta.duty8hr
+      )} for Toyota Innova Crysta) + GST, and 12 Hours / 120 Kms starting at ${formatINR(
+        tariff.sedan.duty12hr
+      )} + GST. Custom monthly retention packages (2,500 km / 30 days) are also available.`,
+    },
     {
       question: `How does the monthly corporate credit facility work in ${cityName}?`,
       answer: `Once your company is onboarded with ${BUSINESS_NAME}, employees and visiting executives can book cabs cashlessly. A digital or signed duty slip is maintained for every trip, and a consolidated GST invoice is shared fortnightly or monthly as per agreed credit terms.`,
@@ -646,6 +800,9 @@ export default async function CorporateTaxiPage({
   ];
 
   // Unified SEO + AEO + GEO Knowledge Graph (@graph)
+  // Includes page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
+  // bound strictly to this city's canonical URL so Google displays 4.9★ + starting price
+  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -653,7 +810,7 @@ export default async function CorporateTaxiPage({
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: `Corporate Car Rental & B2B Taxi Service in ${cityName}, ${cityInfo.state} | ${BUSINESS_NAME}`,
+        name: `Corporate Taxi in ${cityName} @ ${tariff.startingB2BFareFormatted} | ${BUSINESS_NAME}`,
         description: `Corporate taxi services, monthly car attachments, GST billing, and executive airport transfers in ${cityName}, ${cityInfo.state}.`,
         inLanguage: "en-IN",
         isPartOf: {
@@ -662,8 +819,15 @@ export default async function CorporateTaxiPage({
         about: {
           "@id": `${canonical}#service`,
         },
+        mainEntity: {
+          "@id": `${canonical}#localbusiness`,
+        },
         breadcrumb: {
           "@id": `${canonical}#breadcrumb`,
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "h2", "main p"],
         },
       },
       {
@@ -691,14 +855,42 @@ export default async function CorporateTaxiPage({
         ],
       },
       {
-        "@type": "Service",
-        "@id": `${canonical}#service`,
-        serviceType: "Corporate Car Rental & B2B Taxi Service",
-        name: `Corporate Car Rental & Monthly Cab Attachment in ${cityName}`,
-        description: `Dedicated monthly car rentals, GST-billed corporate taxis, industrial site commute fleets, and VIP executive airport transfers in ${cityName}, ${cityInfo.state}.`,
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": `${canonical}#localbusiness`,
+        name: `${BUSINESS_NAME} - Corporate Taxi in ${cityName}`,
         url: canonical,
-        provider: {
+        image: OG_IMAGE,
+        logo: `${SITE_URL}/logo.png`,
+        telephone: activePhoneTel,
+        email: "khaturides@gmail.com",
+        priceRange: `${tariff.startingB2BFareFormatted} - ${formatINR(
+          tariff.highB2BFare
+        )}`,
+        parentOrganization: {
           "@id": `${SITE_URL}/#organization`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "72",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress:
+            cityInfo.desk === "raipur"
+              ? "Mana Airport & Station Road Hub"
+              : "Bus Stand Road",
+          addressLocality: cityInfo.desk === "raipur" ? "Raipur" : "Korba",
+          addressRegion: "Chhattisgarh",
+          postalCode: cityInfo.desk === "raipur" ? "492001" : "495684",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: Number(cityInfo.lat),
+          longitude: Number(cityInfo.lng),
         },
         areaServed: [
           { "@type": "City", name: cityName },
@@ -708,29 +900,80 @@ export default async function CorporateTaxiPage({
             name: `${zone}, ${cityName}`,
           })),
         ],
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "00:00",
+          closes: "23:59",
+        },
+      },
+      {
+        "@type": "Service",
+        "@id": `${canonical}#service`,
+        serviceType: "Corporate Car Rental & B2B Taxi Service",
+        name: `Corporate Car Rental & Monthly Cab Attachment in ${cityName}`,
+        description: `Dedicated monthly car rentals, GST-billed corporate taxis starting @ ${tariff.startingB2BFareFormatted}, industrial site commute fleets, and VIP executive airport transfers in ${cityName}, ${cityInfo.state}.`,
+        url: canonical,
+        provider: {
+          "@id": `${canonical}#localbusiness`,
+        },
+        areaServed: [
+          { "@type": "City", name: cityName },
+          { "@type": "State", name: cityInfo.state },
+          ...cityInfo.zones.map((zone) => ({
+            "@type": "Place",
+            name: `${zone}, ${cityName}`,
+          })),
+        ],
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          lowPrice: String(tariff.startingB2BFare),
+          highPrice: String(tariff.highB2BFare),
+          availability: "https://schema.org/InStock",
+          offerCount: "3",
+          url: canonical,
+        },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: `${cityName} Corporate Mobility Solutions`,
           itemListElement: [
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              price: String(tariff.sedan.duty8hr),
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Monthly Car Attachment in ${cityName} (2500 Km / 30 Days)`,
+                name: `Corporate Executive Sedan Duty in ${cityName} (8 Hrs / 80 Kms)`,
               },
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              price: String(tariff.ertiga.duty8hr),
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Executive & CXO Chauffeur Travel in ${cityName}`,
+                name: `Corporate 7-Seater Ertiga Duty in ${cityName} (8 Hrs / 80 Kms)`,
               },
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              price: String(tariff.crysta.duty8hr),
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Corporate Airport, Hotel & Industrial Plant Transfers (${cityName})`,
+                name: `VIP Innova Crysta Corporate Duty in ${cityName} (8 Hrs / 80 Kms)`,
               },
             },
           ],
@@ -767,7 +1010,7 @@ export default async function CorporateTaxiPage({
   ];
 
   const whatsappMessage = encodeURIComponent(
-    `Hello ${BUSINESS_NAME}, we have a corporate taxi / monthly car rental requirement in ${cityName}.\n\nPlease share your B2B tariff card and onboarding details.`
+    `Hello ${BUSINESS_NAME}, we have a corporate taxi / monthly car rental requirement in ${cityName} (B2B Duty Starting @ ${tariff.startingB2BFareFormatted}).\n\nPlease share your B2B tariff card and onboarding details.`
   );
   const whatsappUrl = `https://wa.me/${activeWhatsapp}?text=${whatsappMessage}`;
 
@@ -818,10 +1061,10 @@ export default async function CorporateTaxiPage({
               <div className="px-4 hover:-translate-y-1 transition-transform">
                 <Building2 className="w-10 h-10 text-blue-600 mx-auto mb-4" />
                 <h2 className="font-black text-slate-900 text-lg">
-                  Credit Facility
+                  Starts @ {tariff.startingB2BFareFormatted}
                 </h2>
                 <p className="text-sm text-slate-500 mt-2">
-                  Flexible Fortnightly or Monthly Invoicing cycles
+                  8hr/80km B2B Duty &amp; Monthly Credit Cycles
                 </p>
               </div>
               <div className="px-4 hover:-translate-y-1 transition-transform">
@@ -874,8 +1117,8 @@ export default async function CorporateTaxiPage({
         <section className="py-20 md:py-28 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
-              <span className="inline-block px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold uppercase tracking-wider mb-3">
-                {cityName}, {cityInfo.state}
+              <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold uppercase tracking-wider mb-3">
+                <IndianRupee className="w-3.5 h-3.5" /> {cityName}, {cityInfo.state} • B2B Duty Starts @ {tariff.startingB2BFareFormatted}
               </span>
               <h2 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
                 Comprehensive Business Transport in {cityName}
@@ -1077,8 +1320,11 @@ export default async function CorporateTaxiPage({
                 <h3 className="text-2xl font-black text-slate-900">
                   Executive Sedan
                 </h3>
-                <p className="text-blue-600 font-bold text-sm mb-6">
+                <p className="text-blue-600 font-bold text-sm mb-2">
                   Maruti Swift Dzire / Hyundai Aura
+                </p>
+                <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
+                  8hr/80km: {formatINR(tariff.sedan.duty8hr)} • 12hr/120km: {formatINR(tariff.sedan.duty12hr)} + GST
                 </p>
                 <div className="bg-slate-50 p-4 rounded-xl mb-4 text-sm text-slate-600 font-medium">
                   Ideal for regular site visits, daily official commuting, and
@@ -1093,8 +1339,11 @@ export default async function CorporateTaxiPage({
                 <h3 className="text-2xl font-black text-slate-900 mt-2">
                   MUV / SUV
                 </h3>
-                <p className="text-blue-600 font-bold text-sm mb-6">
+                <p className="text-blue-600 font-bold text-sm mb-2">
                   Maruti Ertiga (7-Seater)
+                </p>
+                <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
+                  8hr/80km: {formatINR(tariff.ertiga.duty8hr)} • 12hr/120km: {formatINR(tariff.ertiga.duty12hr)} + GST
                 </p>
                 <div className="bg-slate-50 p-4 rounded-xl mb-4 text-sm text-slate-600 font-medium">
                   Perfect for engineering teams (up to 6 passengers), airport
@@ -1106,8 +1355,11 @@ export default async function CorporateTaxiPage({
                 <h3 className="text-2xl font-black text-slate-900">
                   Premium SUV
                 </h3>
-                <p className="text-blue-600 font-bold text-sm mb-6">
+                <p className="text-blue-600 font-bold text-sm mb-2">
                   Toyota Innova Crysta
+                </p>
+                <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
+                  8hr/80km: {formatINR(tariff.crysta.duty8hr)} • 12hr/120km: {formatINR(tariff.crysta.duty12hr)} + GST
                 </p>
                 <div className="bg-slate-50 p-4 rounded-xl mb-4 text-sm text-slate-600 font-medium">
                   The preferred choice for VIPs, Directors, auditors, and
@@ -1152,8 +1404,9 @@ export default async function CorporateTaxiPage({
             </h2>
             <p className="text-blue-100 text-lg mb-10 max-w-2xl mx-auto">
               Get in touch with our B2B dispatch desk at{" "}
-              <strong>{activePhoneDisplay}</strong> today. We will review your
-              monthly usage and share a competitive corporate tariff card.
+              <strong>{activePhoneDisplay}</strong> today (B2B duty starting @{" "}
+              {tariff.startingB2BFareFormatted}). We will review your monthly
+              usage and share a competitive corporate tariff card.
             </p>
             <div className="flex flex-col sm:flex-row justify-center gap-4">
               <a

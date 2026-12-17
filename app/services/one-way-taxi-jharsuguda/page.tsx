@@ -10,6 +10,7 @@ import {
   ChevronRight,
   Clock3,
   Factory,
+  IndianRupee,
   MapPin,
   Phone,
   Plane,
@@ -29,6 +30,8 @@ import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
+import { VEHICLES as ENGINE_VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary } from "@/lib/routeFareHelper";
 
 /* =========================================================
    SITE & JHARSUGUDA HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
@@ -46,12 +49,36 @@ const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
 const WHATSAPP = "919893694232";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
+const SEDAN_RATE = ENGINE_VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = ENGINE_VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = ENGINE_VEHICLES.crysta.oneWayB2CRate;
+
+// Live Central Fare Engine Computation for Top Jharsuguda Corridors
+const FARE_JHARSUGUDA_KORBA = getRouteFareSummary(
+  "jharsuguda",
+  "korba",
+  "Jharsuguda",
+  "Korba"
+);
+const FARE_JHARSUGUDA_RAIGARH = getRouteFareSummary(
+  "jharsuguda",
+  "raigarh",
+  "Jharsuguda",
+  "Raigarh"
+);
+const FARE_JHARSUGUDA_RAIPUR = getRouteFareSummary(
+  "jharsuguda",
+  "raipur",
+  "Jharsuguda",
+  "Raipur"
+);
+
 function waLink(message: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, mujhe Jharsuguda se Chhattisgarh ke liye taxi book karni hai. Please vehicle availability aur one-way/round-trip fare share karein.";
+  "Namaste Khatu Rides Travels Co., mujhe Jharsuguda se Chhattisgarh ke liye taxi book karni hai. Please vehicle availability aur one-way/round-trip fare share karein.";
 
 /* =========================================================
    WHATSAPP ICON
@@ -86,14 +113,20 @@ const MAJOR_HUBS = [
   {
     name: "Korba & BALCO Belt",
     slug: "korba",
-    distance: "180 km • ~4 hrs",
+    distance: FARE_JHARSUGUDA_KORBA
+      ? `${FARE_JHARSUGUDA_KORBA.distanceLabel} • ${FARE_JHARSUGUDA_KORBA.durationLabel}`
+      : "~180 km • ~4 hrs",
+    startingFare: FARE_JHARSUGUDA_KORBA?.startingFareFormatted ?? null,
     highway: "via Belpahar, Raigarh & Kharsia",
     region: "Power & Coal Capital of CG",
     routeHref: "/cab-service/jharsuguda-to-korba",
     description:
       "Most booked Veer Surendra Sai Airport (JRG) & Jharsuguda Junction to Korba one-way cab for Vedanta BALCO, NTPC Jamnipali, SECL Dipka/Gevra & Bus Stand Road.",
     subHubs: [
-      { label: "Airport → Korba", href: "/airport-taxi/jharsuguda-airport-to-korba" },
+      {
+        label: "Airport → Korba",
+        href: "/airport-taxi/jharsuguda-airport-to-korba",
+      },
       { label: "BALCO Township", href: "/taxi-service-in-balco" },
       { label: "NTPC Jamnipali", href: "/taxi-service-in-jamnipali" },
       { label: "Dipka", href: "/taxi-service-in-dipka" },
@@ -104,14 +137,20 @@ const MAJOR_HUBS = [
   {
     name: "Raigarh & JSPL",
     slug: "raigarh",
-    distance: "70 - 75 km • ~1.5 hrs",
+    distance: FARE_JHARSUGUDA_RAIGARH
+      ? `${FARE_JHARSUGUDA_RAIGARH.distanceLabel} • ${FARE_JHARSUGUDA_RAIGARH.durationLabel}`
+      : "~70 - 75 km • ~1.5 hrs",
+    startingFare: FARE_JHARSUGUDA_RAIGARH?.startingFareFormatted ?? null,
     highway: "via NH-49 (Belpahar & Kanaktora)",
     region: "Eastern CG Industrial Gateway",
     routeHref: "/cab-service/jharsuguda-to-raigarh",
     description:
       "Fast 24/7 Jharsuguda Airport & Station to Raigarh cab service for JSPL Jindal Nagar, Tamnar power belt, Gharghoda, Kharsia & Punjipathra.",
     subHubs: [
-      { label: "Airport → Raigarh", href: "/airport-taxi/jharsuguda-airport-to-raigarh" },
+      {
+        label: "Airport → Raigarh",
+        href: "/airport-taxi/jharsuguda-airport-to-raigarh",
+      },
       { label: "Kharsia", href: "/taxi-service-in-kharsia" },
       { label: "Tamnar", href: "/taxi-service-in-tamnar" },
       { label: "Gharghoda", href: "/taxi-service-in-gharghoda" },
@@ -121,14 +160,18 @@ const MAJOR_HUBS = [
   {
     name: "Bilaspur & Champa",
     slug: "bilaspur",
-    distance: "225 km • ~4.5 hrs",
+    distance: "~225 km • ~4.5 hrs",
+    startingFare: null,
     highway: "via Raigarh, Sakti & Champa (NH-49)",
     region: "High Court & Railway Hub",
     routeHref: "/cab-service/jharsuguda-to-bilaspur",
     description:
       "Direct Jharsuguda to Bilaspur one-way & round-trip AC cabs covering Champa, Janjgir-Naila, Akaltara, High Court (Bodri) & Apollo Hospital.",
     subHubs: [
-      { label: "Airport → Bilaspur", href: "/airport-taxi/jharsuguda-airport-to-bilaspur" },
+      {
+        label: "Airport → Bilaspur",
+        href: "/airport-taxi/jharsuguda-airport-to-bilaspur",
+      },
       { label: "Champa", href: "/taxi-service-in-champa" },
       { label: "Janjgir", href: "/taxi-service-in-janjgir" },
       { label: "Akaltara", href: "/taxi-service-in-akaltara" },
@@ -138,7 +181,10 @@ const MAJOR_HUBS = [
   {
     name: "Raipur & Mana Airport",
     slug: "raipur",
-    distance: "320 km • ~6 hrs",
+    distance: FARE_JHARSUGUDA_RAIPUR
+      ? `${FARE_JHARSUGUDA_RAIPUR.distanceLabel} • ${FARE_JHARSUGUDA_RAIPUR.durationLabel}`
+      : "~320 km • ~6 hrs",
+    startingFare: FARE_JHARSUGUDA_RAIPUR?.startingFareFormatted ?? null,
     highway: "via Bargarh, Saraipali & NH-53",
     region: "Capital & Commercial Hub",
     routeHref: "/cab-service/jharsuguda-to-raipur",
@@ -154,7 +200,8 @@ const MAJOR_HUBS = [
   {
     name: "Durg & Bhilai",
     slug: "bhilai",
-    distance: "355 km • ~6.5 - 7 hrs",
+    distance: "~355 km • ~6.5 - 7 hrs",
+    startingFare: null,
     highway: "via Saraipali, Raipur & NH-53",
     region: "Twin-City Steel Corridor",
     routeHref: "/cab-service/jharsuguda-to-bhilai",
@@ -169,14 +216,17 @@ const MAJOR_HUBS = [
   {
     name: "Ambikapur & Mainpat",
     slug: "ambikapur",
-    distance: "285 km • ~6 hrs",
+    distance: "~285 km • ~6 hrs",
     highway: "via Sundargarh / Pathalgaon & Sitapur",
     region: "Surguja & Hill Station Tour",
     routeHref: "/cab-service/jharsuguda-to-ambikapur",
     description:
       "Direct Jharsuguda Airport & Station to Ambikapur, Mainpat Hill Station, Pathalgaon, Jashpur & Surajpur outstation cabs.",
     subHubs: [
-      { label: "Airport → Ambikapur", href: "/airport-taxi/jharsuguda-airport-to-ambikapur" },
+      {
+        label: "Airport → Ambikapur",
+        href: "/airport-taxi/jharsuguda-airport-to-ambikapur",
+      },
       { label: "Pathalgaon", href: "/taxi-service-in-pathalgaon" },
       { label: "Jashpur", href: "/taxi-service-in-jashpur" },
       { label: "Mainpat", href: "/taxi-service-in-mainpat" },
@@ -186,7 +236,8 @@ const MAJOR_HUBS = [
   {
     name: "Sambalpur, Bargarh & Rourkela",
     slug: "sambalpur",
-    distance: "50 - 135 km • ~1 - 2.5 hrs",
+    distance: "~50 - 135 km • ~1 - 2.5 hrs",
+    startingFare: null,
     highway: "via Biju Expressway & NH-49",
     region: "Western Odisha Industrial Belt",
     routeHref: "/cab-service/jharsuguda-to-sambalpur",
@@ -201,7 +252,8 @@ const MAJOR_HUBS = [
   {
     name: "Jagdalpur & Bastar",
     slug: "jagdalpur",
-    distance: "540 km • Overnight / Multi-Day",
+    distance: "~540 km • Overnight / Multi-Day",
+    startingFare: null,
     highway: "via Bargarh, Bhawanipatna / Raipur",
     region: "Bastar & NMDC Nagarnar",
     routeHref: "/cab-service/jharsuguda-to-jagdalpur",
@@ -268,8 +320,7 @@ const SERVICES = [
     icon: Route,
     title: "One-Way Interstate Taxi",
     href: "/one-way-taxi/jharsuguda",
-    description:
-      "Pay strictly for one side from Jharsuguda to Raigarh, Korba, Bilaspur, Raipur, Ambikapur & Bhilai with zero return fare.",
+    description: `Pay strictly for one side from Jharsuguda starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with zero return fare.`,
   },
   {
     icon: Car,
@@ -290,7 +341,7 @@ const SERVICES = [
     title: "Vedanta, MCL & Corporate Fleet",
     href: "/corporate-taxi/jharsuguda",
     description:
-      "100% GST-compliant invoicing and monthly car attachments for Vedanta Aluminium, MCL IB Valley, OPGC & JSPL contractors.",
+      "GST-compliant invoicing and monthly car attachments for Vedanta Aluminium, MCL IB Valley, OPGC & JSPL contractors.",
   },
   {
     icon: Factory,
@@ -307,12 +358,27 @@ const SERVICES = [
 
 const TRAVEL_INTENTS = [
   { label: "Jharsuguda Taxi Service", href: "/taxi-service-in-jharsuguda" },
-  { label: "Jharsuguda Airport to Korba", href: "/airport-taxi/jharsuguda-airport-to-korba" },
-  { label: "Jharsuguda Airport to Raigarh", href: "/airport-taxi/jharsuguda-airport-to-raigarh" },
+  {
+    label: "Jharsuguda Airport to Korba",
+    href: "/airport-taxi/jharsuguda-airport-to-korba",
+  },
+  {
+    label: "Jharsuguda Airport to Raigarh",
+    href: "/airport-taxi/jharsuguda-airport-to-raigarh",
+  },
   { label: "Jharsuguda to Korba Cab", href: "/cab-service/jharsuguda-to-korba" },
-  { label: "Jharsuguda to Raigarh Taxi", href: "/cab-service/jharsuguda-to-raigarh" },
-  { label: "Jharsuguda to Bilaspur Cab", href: "/cab-service/jharsuguda-to-bilaspur" },
-  { label: "Jharsuguda to Raipur Taxi", href: "/cab-service/jharsuguda-to-raipur" },
+  {
+    label: "Jharsuguda to Raigarh Taxi",
+    href: "/cab-service/jharsuguda-to-raigarh",
+  },
+  {
+    label: "Jharsuguda to Bilaspur Cab",
+    href: "/cab-service/jharsuguda-to-bilaspur",
+  },
+  {
+    label: "Jharsuguda to Raipur Taxi",
+    href: "/cab-service/jharsuguda-to-raipur",
+  },
   { label: "Jharsuguda One-Way Cab", href: "/one-way-taxi/jharsuguda" },
   { label: "Local Hourly Rental", href: "/car-rental/jharsuguda" },
   { label: "Corporate B2B Taxi", href: "/corporate-taxi/jharsuguda" },
@@ -338,13 +404,13 @@ const LOCAL_AREAS = [
 ];
 
 /* =========================================================
-   VEHICLES
+   VEHICLES (SYNCED WITH CENTRAL FARE ENGINE RATES)
 ========================================================= */
 
 const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "AC Sedan • Best Value",
+    type: `AC Sedan • Starts @ ₹${SEDAN_RATE}/km`,
     image: "/dezire.png",
     details: [
       "4+1 Seats",
@@ -355,7 +421,7 @@ const VEHICLES = [
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "7-Seater MUV • Most Popular",
+    type: `7-Seater MUV • Starts @ ₹${ERTIGA_RATE}/km`,
     image: "/ertiga.png",
     details: [
       "6+1 Seats",
@@ -366,7 +432,7 @@ const VEHICLES = [
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV • VIP Comfort",
+    type: `Premium SUV • Starts @ ₹${CRYSTA_RATE}/km`,
     image: "/crysta.png",
     details: [
       "6+1 / 7+1 Seats",
@@ -384,7 +450,11 @@ const VEHICLES = [
 const FAQS = [
   {
     q: "How much is the one-way taxi fare from Jharsuguda Airport (JRG) to Korba and Raigarh?",
-    a: "Veer Surendra Sai Airport (Jharsuguda) to Raigarh is approx. 70–75 km (~1.5 hours) and to Korba / BALCO / NTPC Jamnipali is approx. 180 km (~4 hours). Khatu Rides Travels Co. provides 24/7 flight-tracked pickups with zero return fare in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 98936 94232.",
+    a: `Veer Surendra Sai Airport (Jharsuguda) to Raigarh (~72 km, ~1.5 hours) starts @ ${
+      FARE_JHARSUGUDA_RAIGARH?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, and Jharsuguda to Korba / BALCO / NTPC Jamnipali (~180 km, ~4 hours) starts @ ${
+      FARE_JHARSUGUDA_KORBA?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } for Maruti Swift Dzire (including 10% B2C online discount) with zero return fare. Ertiga and Innova Crysta are also available 24/7 — call +91 98936 94232.`,
   },
   {
     q: "Do you provide 24/7 pickup at Veer Surendra Sai Airport (Jharsuguda) for Chhattisgarh travellers?",
@@ -396,11 +466,13 @@ const FAQS = [
   },
   {
     q: "Can I book a cab from Jharsuguda to Bilaspur, Champa, Janjgir, or Raipur?",
-    a: "Yes! Direct one-way and round-trip cabs run daily from Jharsuguda to Champa, Janjgir, Bilaspur (225 km), Raipur (320 km), Durg, and Bhilai (355 km).",
+    a: `Yes! Direct one-way and round-trip cabs run daily from Jharsuguda to Champa, Janjgir, Bilaspur (~225 km), Raipur (~320 km, starting @ ${
+      FARE_JHARSUGUDA_RAIPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }), Durg, and Bhilai (~355 km).`,
   },
   {
     q: "Do you offer corporate & monthly cab services for Vedanta, MCL, OPGC, and JSPL?",
-    a: "Yes. We provide 100% GST-compliant invoices and monthly commercial vehicle attachments for Vedanta Aluminium Jharsuguda, MCL IB Valley, TRL Krosaki Belpahar, OPGC Banharpali, and JSPL Raigarh.",
+    a: "Yes. We provide GST-compliant invoices and monthly commercial vehicle attachments for Vedanta Aluminium Jharsuguda, MCL IB Valley, TRL Krosaki Belpahar, OPGC Banharpali, and JSPL Raigarh.",
   },
   {
     q: "Can I book a local hourly cab in Jharsuguda for Brajarajnagar, Belpahar, or Sambalpur?",
@@ -479,14 +551,18 @@ function ExpandableFloatingActions() {
 }
 
 /* =========================================================
-   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL + STARTING FARE)
 ========================================================= */
 
 export const metadata: Metadata = {
-  title:
-    "Jharsuguda Taxi Service | #1 Airport (JRG) & Cab Booking to Korba, Raigarh & Bilaspur",
-  description:
-    "Book 24/7 Jharsuguda Taxi Service & Veer Surendra Sai Airport (JRG) cabs with Khatu Rides Travels Co. Lowest one-way & round-trip fares from Jharsuguda to Raigarh, Korba, BALCO, Bilaspur, Raipur, Ambikapur & Sambalpur in Dzire, Ertiga & Innova Crysta. Call +91 98936 94232.",
+  title: `Jharsuguda Taxi Service @ ₹${SEDAN_RATE}/km | Airport (JRG) & Cab Booking to Korba, Raigarh & Bilaspur`,
+  description: `Book 24/7 Jharsuguda Taxi Service & Veer Surendra Sai Airport (JRG) cabs starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with ${BUSINESS_NAME}. One-way fares from Jharsuguda to Raigarh (${
+    FARE_JHARSUGUDA_RAIGARH?.startingFareFormatted ?? ""
+  }), Korba (${
+    FARE_JHARSUGUDA_KORBA?.startingFareFormatted ?? ""
+  }) & Raipur (${
+    FARE_JHARSUGUDA_RAIPUR?.startingFareFormatted ?? ""
+  }) with zero hidden charges. Call +91 98936 94232.`,
   keywords: [
     "Jharsuguda taxi service",
     "best taxi service in Jharsuguda",
@@ -511,9 +587,14 @@ export const metadata: Metadata = {
       "en-IN": PAGE_URL,
     },
   },
+  other: {
+    "geo.region": "IN-OR",
+    "geo.placename": "Jharsuguda, Brajarajnagar, Belpahar, Odisha, India",
+    "geo.position": "21.8554;84.0062",
+    ICBM: "21.8554, 84.0062",
+  },
   openGraph: {
-    title:
-      "Jharsuguda Taxi Service | JRG Airport & Chhattisgarh Outstation Cabs - Khatu Rides",
+    title: `Jharsuguda Taxi Service @ ₹${SEDAN_RATE}/km | JRG Airport & Chhattisgarh Outstation Cabs - Khatu Rides`,
     description:
       "24/7 one-way, round-trip, Jharsuguda Airport (JRG) & Vedanta corporate cabs to Raigarh, Korba, Bilaspur, Raipur & Ambikapur with zero hidden charges.",
     url: PAGE_URL,
@@ -531,9 +612,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Jharsuguda Taxi Service | JRG Airport & Korba/Raigarh Cabs - Khatu Rides",
-    description:
-      "Book 24/7 AC cabs from Jharsuguda Airport & Station to Raigarh, Korba, Bilaspur & Raipur.",
+    title:
+      "Jharsuguda Taxi Service | JRG Airport & Korba/Raigarh Cabs - Khatu Rides",
+    description: `Book 24/7 AC cabs starting @ ₹${SEDAN_RATE}/km from Jharsuguda Airport & Station to Raigarh, Korba, Bilaspur & Raipur.`,
     images: [OG_IMAGE],
   },
   robots: {
@@ -560,7 +641,7 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${PAGE_URL}#webpage`,
       url: PAGE_URL,
-      name: "Jharsuguda Taxi Service | #1 Airport (JRG) & Cab Booking to Korba, Raigarh & Bilaspur",
+      name: `Jharsuguda Taxi Service @ ₹${SEDAN_RATE}/km | Airport (JRG) & Cab Booking to Korba, Raigarh & Bilaspur`,
       description:
         "24/7 Jharsuguda taxi service, Veer Surendra Sai Airport (JRG) transfers, Vedanta corporate cabs, and one-way taxis to Chhattisgarh.",
       inLanguage: "en-IN",
@@ -570,8 +651,15 @@ const structuredData = {
       about: {
         "@id": `${PAGE_URL}#service`,
       },
+      mainEntity: {
+        "@id": `${PAGE_URL}#business`,
+      },
       breadcrumb: {
         "@id": `${PAGE_URL}#breadcrumb`,
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "h2", "main p"],
       },
     },
     {
@@ -607,7 +695,7 @@ const structuredData = {
       email: "khaturides@gmail.com",
       image: OG_IMAGE,
       logo: `${SITE_URL}/logo.png`,
-      priceRange: "₹₹",
+      priceRange: `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
       parentOrganization: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -670,13 +758,22 @@ const structuredData = {
       serviceType: "Taxi & Outstation Cab Service",
       url: PAGE_URL,
       provider: {
-        "@id": `${SITE_URL}/#organization`,
+        "@id": `${PAGE_URL}#business`,
       },
       areaServed: [
         { "@type": "City", name: "Jharsuguda" },
         { "@type": "State", name: "Odisha" },
         { "@type": "State", name: "Chhattisgarh" },
       ],
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "INR",
+        lowPrice: String(SEDAN_RATE),
+        highPrice: String(CRYSTA_RATE),
+        availability: "https://schema.org/InStock",
+        offerCount: "3",
+        url: PAGE_URL,
+      },
     },
     {
       "@type": "FAQPage",
@@ -753,7 +850,7 @@ export default function JharsugudaCabPage() {
                   className="h-3.5 w-3.5 animate-spin text-amber-300"
                   style={{ animationDuration: "8s" }}
                 />
-                #1 Jharsuguda Airport (JRG) &amp; Chhattisgarh Outstation Cab
+                Jharsuguda Airport (JRG) • Starts @ ₹{SEDAN_RATE}/km • Korba &amp; Raigarh
               </div>
 
               <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
@@ -764,8 +861,9 @@ export default function JharsugudaCabPage() {
               </h1>
 
               <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
-                Book 24/7 Veer Surendra Sai Airport (JRG) pickups, one-way
-                drops &amp; corporate cabs from Jharsuguda to Raigarh, Korba,
+                Book 24/7 Veer Surendra Sai Airport (JRG) pickups starting @ ₹
+                {SEDAN_RATE}/km (Dzire), ₹{ERTIGA_RATE}/km (Ertiga) &amp; ₹
+                {CRYSTA_RATE}/km (Crysta) from Jharsuguda to Raigarh, Korba,
                 BALCO, Bilaspur, Raipur, Ambikapur &amp; Sambalpur.
               </p>
 
@@ -806,7 +904,7 @@ export default function JharsugudaCabPage() {
             <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
               {[
                 ["4.9 ★", "Google Verified Rating"],
-                ["₹0", "Return Fare on One-Way"],
+                [`₹${SEDAN_RATE}/km`, "Starting One-Way Rate"],
                 ["24×7", "JRG Airport & Station"],
                 ["40+", "Odisha & CG Hubs"],
               ].map(([stat, label]) => (
@@ -895,8 +993,14 @@ export default function JharsugudaCabPage() {
                       </div>
                     </div>
 
-                    {/* Distance & Highway Pill */}
+                    {/* Starting Fare, Distance & Highway Pills */}
                     <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      {hub.startingFare && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-white">
+                          <IndianRupee size={11} />
+                          Starts @ {hub.startingFare}
+                        </span>
+                      )}
                       <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
                         {hub.distance}
                       </span>
@@ -937,7 +1041,11 @@ export default function JharsugudaCabPage() {
                     </Link>
                     <TrackedWhatsAppButton
                       href={waLink(
-                        `Namaste Khatu Rides, mujhe Jharsuguda se ${hub.name} ke liye cab book karni hai. Please available vehicles aur one-way/round-trip fare share karein.`
+                        `Namaste Khatu Rides, mujhe Jharsuguda se ${hub.name} ke liye cab book karni hai${
+                          hub.startingFare
+                            ? ` (Starting @ ${hub.startingFare})`
+                            : ""
+                        }. Please available vehicles aur one-way/round-trip fare share karein.`
                       )}
                       className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
                     >
@@ -1367,7 +1475,7 @@ export default function JharsugudaCabPage() {
                 {
                   icon: WalletCards,
                   title: "Zero Return Fare",
-                  text: "Pay strictly for one-way airport drops to Korba, BALCO, Raigarh, Bilaspur & Raipur.",
+                  text: `Starts @ ₹${SEDAN_RATE}/km for one-way airport drops to Korba, BALCO, Raigarh, Bilaspur & Raipur.`,
                 },
                 {
                   icon: Clock3,
@@ -1377,7 +1485,7 @@ export default function JharsugudaCabPage() {
                 {
                   icon: Zap,
                   title: "GST Corporate Billing",
-                  text: "Proper GST invoices for Vedanta, MCL, OPGC, JSPL & corporate accounts.",
+                  text: "GST invoices for Vedanta, MCL, OPGC, JSPL & corporate accounts.",
                 },
               ].map((item) => {
                 const Icon = item.icon;

@@ -6,12 +6,11 @@ import {
   ArrowRight,
   Building2,
   Car,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   Factory,
+  IndianRupee,
   MapPin,
-  Navigation,
   Phone,
   Plane,
   Plus,
@@ -20,7 +19,6 @@ import {
   Sparkles,
   Star,
   TrainFront,
-  Users,
   WalletCards,
   Zap,
 } from "lucide-react";
@@ -29,6 +27,8 @@ import Navbar from "@/components/landing/Navbar";
 import FareCalculator from "@/components/FareCalculator";
 import Footer from "@/components/Footer";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
+import { VEHICLES as ENGINE_VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary } from "@/lib/routeFareHelper";
 
 /* =========================================================
    SITE & RAIPUR HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
@@ -44,6 +44,60 @@ const KORBA_PHONE = "9893694232";
 const KORBA_PHONE_DISPLAY = "+91 98936 94232";
 const WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
+
+const SEDAN_RATE = ENGINE_VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = ENGINE_VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = ENGINE_VEHICLES.crysta.oneWayB2CRate;
+
+// Live Central Fare Engine Computation for Major Raipur Corridors
+const FARE_RAIPUR_BILASPUR = getRouteFareSummary(
+  "raipur",
+  "bilaspur",
+  "Raipur",
+  "Bilaspur"
+);
+const FARE_RAIPUR_KORBA = getRouteFareSummary(
+  "raipur",
+  "korba",
+  "Raipur",
+  "Korba"
+);
+const FARE_RAIPUR_RAIGARH = getRouteFareSummary(
+  "raipur",
+  "raigarh",
+  "Raipur",
+  "Raigarh"
+);
+const FARE_RAIPUR_AMBIKAPUR = getRouteFareSummary(
+  "raipur",
+  "ambikapur",
+  "Raipur",
+  "Ambikapur"
+);
+const FARE_RAIPUR_JAGDALPUR = getRouteFareSummary(
+  "raipur",
+  "jagdalpur",
+  "Raipur",
+  "Jagdalpur"
+);
+const FARE_RAIPUR_BHILAI = getRouteFareSummary(
+  "raipur",
+  "bhilai",
+  "Raipur",
+  "Bhilai"
+);
+const FARE_RAIPUR_RAJNANDGAON = getRouteFareSummary(
+  "raipur",
+  "rajnandgaon",
+  "Raipur",
+  "Rajnandgaon"
+);
+const FARE_RAIPUR_DHAMTARI = getRouteFareSummary(
+  "raipur",
+  "dhamtari",
+  "Raipur",
+  "Dhamtari"
+);
 
 function waLink(message: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
@@ -82,7 +136,10 @@ const MAJOR_HUBS = [
   {
     name: "Bilaspur",
     slug: "bilaspur",
-    distance: "120 km • ~2.5 hrs",
+    distance: FARE_RAIPUR_BILASPUR
+      ? `${FARE_RAIPUR_BILASPUR.distanceLabel} • ${FARE_RAIPUR_BILASPUR.durationLabel}`
+      : "~120 - 125 km • ~2 - 2.5 hrs",
+    startingFare: FARE_RAIPUR_BILASPUR?.startingFareFormatted ?? null,
     highway: "via NH-130 (Simga)",
     region: "North-Central Chhattisgarh",
     routeHref: "/cab-service/raipur-to-bilaspur",
@@ -101,7 +158,10 @@ const MAJOR_HUBS = [
   {
     name: "Korba",
     slug: "korba",
-    distance: "200 km • ~4 hrs",
+    distance: FARE_RAIPUR_KORBA
+      ? `${FARE_RAIPUR_KORBA.distanceLabel} • ${FARE_RAIPUR_KORBA.durationLabel}`
+      : "~200 - 210 km • ~4 - 4.5 hrs",
+    startingFare: FARE_RAIPUR_KORBA?.startingFareFormatted ?? null,
     highway: "via Bilaspur & Champa",
     region: "Power & Coal Capital of CG",
     routeHref: "/cab-service/raipur-to-korba",
@@ -120,7 +180,10 @@ const MAJOR_HUBS = [
   {
     name: "Raigarh",
     slug: "raigarh",
-    distance: "250 km • ~5 hrs",
+    distance: FARE_RAIPUR_RAIGARH
+      ? `${FARE_RAIPUR_RAIGARH.distanceLabel} • ${FARE_RAIPUR_RAIGARH.durationLabel}`
+      : "~250 km • ~5 hrs",
+    startingFare: FARE_RAIPUR_RAIGARH?.startingFareFormatted ?? null,
     highway: "via NH-53 (Saraipali)",
     region: "Eastern Industrial Gateway",
     routeHref: "/cab-service/raipur-to-raigarh",
@@ -138,7 +201,10 @@ const MAJOR_HUBS = [
   {
     name: "Ambikapur",
     slug: "ambikapur",
-    distance: "340 km • ~6.5 hrs",
+    distance: FARE_RAIPUR_AMBIKAPUR
+      ? `${FARE_RAIPUR_AMBIKAPUR.distanceLabel} • ${FARE_RAIPUR_AMBIKAPUR.durationLabel}`
+      : "~338 km • ~6.5 - 7 hrs",
+    startingFare: FARE_RAIPUR_AMBIKAPUR?.startingFareFormatted ?? null,
     highway: "via NH-130 (Katghora)",
     region: "Surguja & Mainpat Hub",
     routeHref: "/cab-service/raipur-to-ambikapur",
@@ -156,7 +222,10 @@ const MAJOR_HUBS = [
   {
     name: "Jagdalpur",
     slug: "jagdalpur",
-    distance: "300 km • ~6 hrs",
+    distance: FARE_RAIPUR_JAGDALPUR
+      ? `${FARE_RAIPUR_JAGDALPUR.distanceLabel} • ${FARE_RAIPUR_JAGDALPUR.durationLabel}`
+      : "~300 km • ~6 - 6.5 hrs",
+    startingFare: FARE_RAIPUR_JAGDALPUR?.startingFareFormatted ?? null,
     highway: "via NH-30 (Keshkal)",
     region: "Bastar & Chitrakote Gateway",
     routeHref: "/cab-service/raipur-to-jagdalpur",
@@ -174,7 +243,10 @@ const MAJOR_HUBS = [
   {
     name: "Durg & Bhilai",
     slug: "bhilai",
-    distance: "35 - 42 km • ~50 mins",
+    distance: FARE_RAIPUR_BHILAI
+      ? `${FARE_RAIPUR_BHILAI.distanceLabel} • ${FARE_RAIPUR_BHILAI.durationLabel}`
+      : "~35 - 42 km • ~45 - 60 mins",
+    startingFare: FARE_RAIPUR_BHILAI?.startingFareFormatted ?? null,
     highway: "via NH-53 (Tatibandh)",
     region: "Twin-City Steel Corridor",
     routeHref: "/cab-service/raipur-to-bhilai",
@@ -192,7 +264,10 @@ const MAJOR_HUBS = [
   {
     name: "Rajnandgaon",
     slug: "rajnandgaon",
-    distance: "72 km • ~1.5 hrs",
+    distance: FARE_RAIPUR_RAJNANDGAON
+      ? `${FARE_RAIPUR_RAJNANDGAON.distanceLabel} • ${FARE_RAIPUR_RAJNANDGAON.durationLabel}`
+      : "~75 km • ~1.5 hrs",
+    startingFare: FARE_RAIPUR_RAJNANDGAON?.startingFareFormatted ?? null,
     highway: "via NH-53 (Durg Bypass)",
     region: "Western CG & Dongargarh",
     routeHref: "/cab-service/raipur-to-rajnandgaon",
@@ -208,7 +283,10 @@ const MAJOR_HUBS = [
   {
     name: "Dhamtari",
     slug: "dhamtari",
-    distance: "80 km • ~1.5 hrs",
+    distance: FARE_RAIPUR_DHAMTARI
+      ? `${FARE_RAIPUR_DHAMTARI.distanceLabel} • ${FARE_RAIPUR_DHAMTARI.durationLabel}`
+      : "~80 km • ~1.5 - 2 hrs",
+    startingFare: FARE_RAIPUR_DHAMTARI?.startingFareFormatted ?? null,
     highway: "via NH-30 (Abhanpur)",
     region: "Gangrel Dam & South-Central",
     routeHref: "/cab-service/raipur-to-dhamtari",
@@ -223,7 +301,8 @@ const MAJOR_HUBS = [
   {
     name: "Mahasamund",
     slug: "mahasamund",
-    distance: "58 km • ~1.2 hrs",
+    distance: "~58 km • ~1.2 hrs",
+    startingFare: null,
     highway: "via NH-53 (Arang)",
     region: "Sirpur & Odisha Border Belt",
     routeHref: "/cab-service/raipur-to-mahasamund",
@@ -284,8 +363,7 @@ const SERVICES = [
     icon: Route,
     title: "One-Way Taxi Service",
     href: "/one-way-taxi/raipur",
-    description:
-      "Pay strictly for one side from Raipur to Bilaspur, Korba, Raigarh, Ambikapur, Jagdalpur, Sambalpur & Nagpur with zero return fare.",
+    description: `Pay strictly for one side from Raipur starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with zero return fare.`,
   },
   {
     icon: Plane,
@@ -331,11 +409,20 @@ const SERVICES = [
 const TRAVEL_INTENTS = [
   { label: "Raipur Taxi Service", href: "/taxi-service-in-raipur" },
   { label: "Raipur One-Way Cab", href: "/one-way-taxi/raipur" },
-  { label: "Raipur Airport Taxi", href: "/airport-taxi/raipur-airport-to-bilaspur" },
+  {
+    label: "Raipur Airport Taxi",
+    href: "/airport-taxi/raipur-airport-to-bilaspur",
+  },
   { label: "Raipur to Korba Cab", href: "/cab-service/raipur-to-korba" },
   { label: "Raipur to Bilaspur Taxi", href: "/cab-service/raipur-to-bilaspur" },
-  { label: "Raipur to Jagdalpur Cab", href: "/cab-service/raipur-to-jagdalpur" },
-  { label: "Raipur to Ambikapur Taxi", href: "/cab-service/raipur-to-ambikapur" },
+  {
+    label: "Raipur to Jagdalpur Cab",
+    href: "/cab-service/raipur-to-jagdalpur",
+  },
+  {
+    label: "Raipur to Ambikapur Taxi",
+    href: "/cab-service/raipur-to-ambikapur",
+  },
   { label: "Raipur to Bhilai Cab", href: "/cab-service/raipur-to-bhilai" },
   { label: "Local Hourly Rental", href: "/car-rental/raipur" },
   { label: "Corporate B2B Taxi", href: "/corporate-taxi/raipur" },
@@ -367,13 +454,13 @@ const LOCAL_AREAS = [
 ];
 
 /* =========================================================
-   VEHICLES
+   VEHICLES (SYNCED WITH CENTRAL FARE ENGINE RATES)
 ========================================================= */
 
 const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "AC Sedan • Best Value",
+    type: `AC Sedan • Starts @ ₹${SEDAN_RATE}/km`,
     image: "/dezire.png",
     details: [
       "4+1 Seats",
@@ -384,7 +471,7 @@ const VEHICLES = [
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "7-Seater MUV • Most Popular",
+    type: `7-Seater MUV • Starts @ ₹${ERTIGA_RATE}/km`,
     image: "/ertiga.png",
     details: [
       "6+1 Seats",
@@ -395,7 +482,7 @@ const VEHICLES = [
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV • VIP Comfort",
+    type: `Premium SUV • Starts @ ₹${CRYSTA_RATE}/km`,
     image: "/crysta.png",
     details: [
       "6+1 / 7+1 Seats",
@@ -407,13 +494,19 @@ const VEHICLES = [
 ];
 
 /* =========================================================
-   HIGH-CTR AEO & GEO FAQs (14 TARGETED QUERIES)
+   HIGH-CTR AEO & GEO FAQs (10 TARGETED QUERIES)
 ========================================================= */
 
 const FAQS = [
   {
     q: "How much is the one-way taxi fare from Raipur to Bilaspur, Korba, and Bhilai?",
-    a: "With Khatu Rides Travels Co., you pay strictly for a single-side drop with zero return fare. Raipur to Bhilai/Durg (35–42 km), Raipur to Bilaspur (120 km), and Raipur to Korba (200 km) are available 24/7 in Swift Dzire, Ertiga, and Innova Crysta with transparent upfront quotes. Use our live Fare Calculator above or call +91 92441 37353.",
+    a: `With Khatu Rides Travels Co., you pay strictly for a single-side drop with zero return fare (including 10% B2C online discount): Raipur to Bhilai (~35 km) starts @ ${
+      FARE_RAIPUR_BHILAI?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, Raipur to Bilaspur (~122 km) starts @ ${
+      FARE_RAIPUR_BILASPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, and Raipur to Korba (~205 km) starts @ ${
+      FARE_RAIPUR_KORBA?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } in Maruti Swift Dzire, with Ertiga and Innova Crysta available 24/7.`,
   },
   {
     q: "Do you provide 24/7 pickup from Swami Vivekananda Airport (Mana), Raipur?",
@@ -421,19 +514,29 @@ const FAQS = [
   },
   {
     q: "Can I book a Raipur to Korba cab with doorstep drop in BALCO, NTPC Jamnipali, or Dipka?",
-    a: "Yes. Our Raipur to Korba taxi covers Bus Stand Road, Transport Nagar, Kosabadi, MP Nagar, BALCO Township, NTPC Jamnipali, Darri, Katghora, Dipka, Gevra, and Kusmunda with zero hidden charges.",
+    a: `Yes. Our Raipur to Korba taxi (~205 km, starting @ ${
+      FARE_RAIPUR_KORBA?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }) covers Bus Stand Road, Transport Nagar, Kosabadi, MP Nagar, BALCO Township, NTPC Jamnipali, Darri, Katghora, Dipka, Gevra, and Kusmunda with zero hidden charges.`,
   },
   {
     q: "Do you provide Raipur to Bilaspur and Raipur to Raigarh one-way cabs?",
-    a: "Yes. Daily one-way and round-trip cabs run between Raipur and Bilaspur (High Court Bodri, Uslapur, Vyapar Vihar) as well as Raipur to Raigarh (JSPL Jindal Nagar, Tamnar, Gharghoda).",
+    a: `Yes. Daily one-way and round-trip cabs run between Raipur and Bilaspur (starting @ ${
+      FARE_RAIPUR_BILASPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, High Court Bodri, Uslapur, Vyapar Vihar) as well as Raipur to Raigarh (starting @ ${
+      FARE_RAIPUR_RAIGARH?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, JSPL Jindal Nagar, Tamnar, Gharghoda).`,
   },
   {
     q: "Can I book a Raipur to Ambikapur or Raipur to Mainpat tour taxi?",
-    a: "Yes. We offer comfortable highway sedans and SUVs from Raipur to Ambikapur (340 km), Mainpat Hill Station (370 km), Surajpur, and Bishrampur for both one-way drops and 2–4 day sightseeing packages.",
+    a: `Yes. We offer comfortable highway sedans and SUVs from Raipur to Ambikapur (~338 km, starting @ ${
+      FARE_RAIPUR_AMBIKAPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }), Mainpat Hill Station (~370 km), Surajpur, and Bishrampur for both one-way drops and 2–4 day sightseeing packages.`,
   },
   {
     q: "Do you offer Raipur to Jagdalpur and Bastar Chitrakote Waterfall cab packages?",
-    a: "Yes. Raipur to Jagdalpur (300 km via NH-30) is one of our flagship routes for NMDC Nagarnar visitors and families touring Chitrakote Waterfall, Tirathgarh, Kanker, Kondagaon, and Dantewada.",
+    a: `Yes. Raipur to Jagdalpur (~300 km via NH-30, starting @ ${
+      FARE_RAIPUR_JAGDALPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }) is one of our flagship routes for NMDC Nagarnar visitors and families touring Chitrakote Waterfall, Tirathgarh, Kanker, Kondagaon, and Dantewada.`,
   },
   {
     q: "Can travellers coming to Chhattisgarh from Delhi, Mumbai, Kolkata, Bangalore, or Hyderabad pre-book a cab at Raipur Airport?",
@@ -445,7 +548,7 @@ const FAQS = [
   },
   {
     q: "Is GST billing available for corporate & industrial cab bookings in Raipur?",
-    a: "Yes, we provide 100% GST-compliant invoices and monthly car attachments for companies in Siltara, Urla, Nava Raipur, banks, and PSU contractors.",
+    a: "Yes, we provide GST-compliant invoices and monthly car attachments for companies in Siltara, Urla, Nava Raipur, banks, and PSU contractors.",
   },
   {
     q: "Can I book an interstate taxi from Raipur to Nagpur, Sambalpur, Jharsuguda, Ranchi, Varanasi, or Ayodhya?",
@@ -520,14 +623,18 @@ function ExpandableFloatingActions() {
 }
 
 /* =========================================================
-   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL + STARTING FARE)
 ========================================================= */
 
 export const metadata: Metadata = {
-  title:
-    "Raipur Taxi Service | #1 Cab Booking, Mana Airport & One-Way Outstation Cabs",
-  description:
-    "Book 24/7 Raipur Taxi Service & Swami Vivekananda Airport (Mana) cabs with Khatu Rides Travels Co. Lowest one-way cab fares from Raipur to Bilaspur, Korba, Raigarh, Ambikapur, Jagdalpur, Durg-Bhilai & Sambalpur in Swift Dzire, Ertiga & Innova Crysta. Call +91 92441 37353.",
+  title: `Raipur Taxi Service @ ₹${SEDAN_RATE}/km | Mana Airport & One-Way Outstation Cabs`,
+  description: `Book 24/7 Raipur Taxi Service & Swami Vivekananda Airport (Mana) cabs starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with ${BUSINESS_NAME}. One-way fares from Raipur to Bilaspur (${
+    FARE_RAIPUR_BILASPUR?.startingFareFormatted ?? ""
+  }), Korba (${
+    FARE_RAIPUR_KORBA?.startingFareFormatted ?? ""
+  }) & Jagdalpur (${
+    FARE_RAIPUR_JAGDALPUR?.startingFareFormatted ?? ""
+  }) with zero hidden charges. Call +91 92441 37353.`,
   keywords: [
     "Raipur taxi service",
     "best taxi service in Raipur",
@@ -557,9 +664,14 @@ export const metadata: Metadata = {
       "en-IN": PAGE_URL,
     },
   },
+  other: {
+    "geo.region": "IN-CT",
+    "geo.placename": "Raipur, Mana Airport, Nava Raipur, Chhattisgarh, India",
+    "geo.position": "21.2514;81.6296",
+    ICBM: "21.2514, 81.6296",
+  },
   openGraph: {
-    title:
-      "Raipur Taxi Service | Mana Airport & Chhattisgarh Outstation Cabs - Khatu Rides",
+    title: `Raipur Taxi Service @ ₹${SEDAN_RATE}/km | Mana Airport & Chhattisgarh Outstation Cabs - Khatu Rides`,
     description:
       "24/7 one-way, round-trip, Mana Airport & railway station cabs from Raipur to Bilaspur, Korba, Raigarh, Ambikapur, Jagdalpur & Bhilai with zero hidden charges.",
     url: PAGE_URL,
@@ -577,9 +689,8 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Raipur Taxi Service | Mana Airport & One-Way Cabs - Khatu Rides",
-    description:
-      "Book 24/7 AC cabs from Raipur to Bilaspur, Korba, Raigarh, Ambikapur, Jagdalpur & Bhilai.",
+    title: `Raipur Taxi Service | Mana Airport & One-Way Cabs - Khatu Rides`,
+    description: `Book 24/7 AC cabs starting @ ₹${SEDAN_RATE}/km from Raipur to Bilaspur, Korba, Raigarh, Ambikapur, Jagdalpur & Bhilai.`,
     images: [OG_IMAGE],
   },
   robots: {
@@ -606,7 +717,7 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${PAGE_URL}#webpage`,
       url: PAGE_URL,
-      name: "Raipur Taxi Service | #1 Cab Booking, Mana Airport & One-Way Outstation Cabs",
+      name: `Raipur Taxi Service @ ₹${SEDAN_RATE}/km | Mana Airport & One-Way Outstation Cabs`,
       description:
         "24/7 Raipur taxi service, Swami Vivekananda Airport (Mana) transfers, and one-way outstation cabs across Chhattisgarh.",
       inLanguage: "en-IN",
@@ -616,8 +727,15 @@ const structuredData = {
       about: {
         "@id": `${PAGE_URL}#service`,
       },
+      mainEntity: {
+        "@id": `${PAGE_URL}#business`,
+      },
       breadcrumb: {
         "@id": `${PAGE_URL}#breadcrumb`,
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "h2", "main p"],
       },
     },
     {
@@ -653,7 +771,7 @@ const structuredData = {
       email: "khaturides@gmail.com",
       image: OG_IMAGE,
       logo: `${SITE_URL}/logo.png`,
-      priceRange: "₹₹",
+      priceRange: `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
       parentOrganization: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -720,12 +838,21 @@ const structuredData = {
       serviceType: "Taxi & Outstation Cab Service",
       url: PAGE_URL,
       provider: {
-        "@id": `${SITE_URL}/#organization`,
+        "@id": `${PAGE_URL}#business`,
       },
       areaServed: [
         { "@type": "City", name: "Raipur" },
         { "@type": "State", name: "Chhattisgarh" },
       ],
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "INR",
+        lowPrice: String(SEDAN_RATE),
+        highPrice: String(CRYSTA_RATE),
+        availability: "https://schema.org/InStock",
+        offerCount: "3",
+        url: PAGE_URL,
+      },
     },
     {
       "@type": "FAQPage",
@@ -792,14 +919,19 @@ export default function RaipurCabPage() {
                 Raipur Taxi
               </Link>
               <ChevronRight className="h-3.5 w-3.5 text-slate-500" />
-              <span className="text-amber-300">Raipur Outstation &amp; Airport Hub</span>
+              <span className="text-amber-300">
+                Raipur Outstation &amp; Airport Hub
+              </span>
             </nav>
 
             {/* Headline & Trust Pills */}
             <div className="mx-auto max-w-4xl text-center">
               <div className="inline-flex items-center gap-2 rounded-full border border-amber-400/30 bg-white/10 px-4 py-1.5 text-[11px] font-black uppercase tracking-[0.16em] text-amber-300 backdrop-blur-md">
-                <Sparkles className="h-3.5 w-3.5 animate-spin text-amber-300" style={{ animationDuration: "8s" }} />
-                #1 Raipur Taxi Service • Mana Airport &amp; All Chhattisgarh
+                <Sparkles
+                  className="h-3.5 w-3.5 animate-spin text-amber-300"
+                  style={{ animationDuration: "8s" }}
+                />
+                Raipur Taxi Service • Starts @ ₹{SEDAN_RATE}/km • Mana Airport &amp; All CG
               </div>
 
               <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
@@ -810,9 +942,11 @@ export default function RaipurCabPage() {
               </h1>
 
               <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
-                Book 24/7 one-way cabs, round trips &amp; Swami Vivekananda
-                Airport (Mana) pickups from Raipur to Bilaspur, Korba, Raigarh,
-                Ambikapur, Jagdalpur, Durg-Bhilai &amp; interstate hubs.
+                Book 24/7 one-way cabs starting @ ₹{SEDAN_RATE}/km (Dzire), ₹
+                {ERTIGA_RATE}/km (Ertiga) &amp; ₹{CRYSTA_RATE}/km (Crysta),
+                round trips &amp; Swami Vivekananda Airport (Mana) pickups from
+                Raipur to Bilaspur, Korba, Raigarh, Ambikapur, Jagdalpur &amp;
+                Durg-Bhilai.
               </p>
 
               {/* Quick Action Bar */}
@@ -852,7 +986,7 @@ export default function RaipurCabPage() {
             <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
               {[
                 ["4.9 ★", "Google Verified Rating"],
-                ["₹0", "Return Fare on One-Way"],
+                [`₹${SEDAN_RATE}/km`, "Starting One-Way Rate"],
                 ["24×7", "Mana Airport & Station"],
                 ["50+", "CG & Interstate Hubs"],
               ].map(([stat, label]) => (
@@ -941,8 +1075,14 @@ export default function RaipurCabPage() {
                       </div>
                     </div>
 
-                    {/* Distance & Highway Pill */}
+                    {/* Starting Fare, Distance & Highway Pills */}
                     <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      {hub.startingFare && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-white">
+                          <IndianRupee size={11} />
+                          Starts @ {hub.startingFare}
+                        </span>
+                      )}
                       <span className="rounded-lg bg-orange-50 px-2.5 py-1 text-orange-800 border border-orange-200/70">
                         {hub.distance}
                       </span>
@@ -983,7 +1123,11 @@ export default function RaipurCabPage() {
                     </Link>
                     <a
                       href={waLink(
-                        `Hello Khatu Rides, I need a cab from Raipur to ${hub.name}. Please share available vehicles and one-way/round-trip fare.`
+                        `Hello Khatu Rides, I need a cab from Raipur to ${hub.name}${
+                          hub.startingFare
+                            ? ` (Starting @ ${hub.startingFare})`
+                            : ""
+                        }. Please share available vehicles and one-way/round-trip fare.`
                       )}
                       target="_blank"
                       rel="noopener noreferrer"
@@ -1262,7 +1406,9 @@ export default function RaipurCabPage() {
 
                 <h2 className="mt-2.5 text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
                   Raipur Local{" "}
-                  <span className="text-orange-600">Pickup Colonies &amp; Hubs</span>
+                  <span className="text-orange-600">
+                    Pickup Colonies &amp; Hubs
+                  </span>
                 </h2>
 
                 <p className="mt-4 text-sm font-medium leading-7 text-slate-600">
@@ -1312,7 +1458,10 @@ export default function RaipurCabPage() {
         {/* =====================================================
             COMFORTABLE AC FLEET
         ===================================================== */}
-        <section className="border-t border-slate-200 bg-white py-14 sm:py-18" id="fleet">
+        <section
+          className="border-t border-slate-200 bg-white py-14 sm:py-18"
+          id="fleet"
+        >
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
               <div>
@@ -1381,7 +1530,10 @@ export default function RaipurCabPage() {
                       className="mt-5 flex h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] text-xs font-black text-white transition hover:bg-emerald-600"
                     >
                       <WhatsAppIcon size={17} />
-                      Book {vehicle.name.replace("Maruti Suzuki ", "").replace("Toyota ", "")}
+                      Book{" "}
+                      {vehicle.name
+                        .replace("Maruti Suzuki ", "")
+                        .replace("Toyota ", "")}
                     </a>
                   </div>
                 </article>
@@ -1416,7 +1568,7 @@ export default function RaipurCabPage() {
                 {
                   icon: WalletCards,
                   title: "Transparent Fares",
-                  text: "Clear per-km & fixed one-way quotes upfront with zero hidden toll or night surprises.",
+                  text: `Starts @ ₹${SEDAN_RATE}/km with clear fixed one-way quotes upfront with zero hidden toll or night surprises.`,
                 },
                 {
                   icon: Clock3,
@@ -1488,9 +1640,12 @@ export default function RaipurCabPage() {
         </section>
 
         {/* =====================================================
-            HIGH-CTR AEO & GEO FAQs (10 DETAILED QUESTIONS)
+            HIGH-CTR AEO & GEO FAQs (10 TARGETED QUERIES)
         ===================================================== */}
-        <section className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18" id="faq">
+        <section
+          className="border-t border-slate-200 bg-[#fffaf5] py-14 sm:py-18"
+          id="faq"
+        >
           <div className="mx-auto max-w-4xl px-4 sm:px-6">
             <div className="text-center">
               <span className="text-[10px] font-black uppercase tracking-[0.2em] text-orange-600">

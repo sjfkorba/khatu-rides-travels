@@ -1,6 +1,7 @@
 // app/fare-calculator/page.tsx
 
 import type { Metadata } from "next";
+import Link from "next/link";
 import FareCalculator from "@/components/FareCalculator";
 import ImageCarousel from "@/components/ImageCarousel";
 import Reviews from "@/components/Reviews";
@@ -9,7 +10,9 @@ import Navbar from "@/components/landing/Navbar";
 import PopularRoutes from "@/components/landing/PopularRoutes";
 import QuickServices from "@/components/landing/QuickServices";
 import TourPackages from "@/components/landing/TourPackages";
-import { PHONE_DISPLAY } from "@/components/landing/data";
+import { PHONE_DISPLAY, WHATSAPP } from "@/components/landing/data";
+import { VEHICLES, calculateLocalFare } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary, formatINR } from "@/lib/routeFareHelper";
 import {
   MapPin,
   ShieldCheck,
@@ -17,6 +20,10 @@ import {
   PhoneCall,
   Calculator,
   CheckCircle2,
+  ArrowRight,
+  IndianRupee,
+  MessageCircle,
+  Route,
 } from "lucide-react";
 
 /* =========================================================
@@ -28,15 +35,86 @@ const BUSINESS_NAME = "Khatu Rides Travels Co.";
 const CANONICAL_URL = `${SITE_URL}/fare-calculator`;
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
+const SEDAN_OW_RATE = VEHICLES.sedan.oneWayB2CRate;
+const SEDAN_RT_RATE = VEHICLES.sedan.roundTripRate;
+const ERTIGA_OW_RATE = VEHICLES.ertiga.oneWayB2CRate;
+const ERTIGA_RT_RATE = VEHICLES.ertiga.roundTripRate;
+const CRYSTA_OW_RATE = VEHICLES.crysta.oneWayB2CRate;
+const CRYSTA_RT_RATE = VEHICLES.crysta.roundTripRate;
+
+const LOCAL_4HR_STARTING = calculateLocalFare({
+  vehicleType: "sedan",
+  packageType: "4hr40km",
+  actualHours: 4,
+  actualKilometers: 40,
+}).finalFare;
+
+const SAMPLE_CORRIDORS = [
+  {
+    fromSlug: "korba",
+    toSlug: "raipur",
+    fromName: "Korba",
+    toName: "Raipur",
+    href: "/cab-service/korba-to-raipur",
+  },
+  {
+    fromSlug: "raipur-airport",
+    toSlug: "korba",
+    fromName: "Raipur Airport",
+    toName: "Korba",
+    href: "/airport-taxi/raipur-airport-to-korba",
+  },
+  {
+    fromSlug: "korba",
+    toSlug: "bilaspur",
+    fromName: "Korba",
+    toName: "Bilaspur",
+    href: "/cab-service/korba-to-bilaspur",
+  },
+  {
+    fromSlug: "raipur",
+    toSlug: "bilaspur",
+    fromName: "Raipur",
+    toName: "Bilaspur",
+    href: "/cab-service/raipur-to-bilaspur",
+  },
+  {
+    fromSlug: "ambikapur",
+    toSlug: "raipur",
+    fromName: "Ambikapur",
+    toName: "Raipur",
+    href: "/cab-service/ambikapur-to-raipur",
+  },
+  {
+    fromSlug: "korba",
+    toSlug: "raigarh",
+    fromName: "Korba",
+    toName: "Raigarh",
+    href: "/cab-service/korba-to-raigarh",
+  },
+  {
+    fromSlug: "jharsuguda-airport",
+    toSlug: "korba",
+    fromName: "Jharsuguda Airport",
+    toName: "Korba",
+    href: "/airport-taxi/jharsuguda-airport-to-korba",
+  },
+  {
+    fromSlug: "jagdalpur",
+    toSlug: "raipur",
+    fromName: "Jagdalpur",
+    toName: "Raipur",
+    href: "/cab-service/jagdalpur-to-raipur",
+  },
+];
+
 /* =========================================================
-   SEO, AEO & GEO METADATA (FIXES DUPLICATE / MISSING CANONICAL)
+   SEO, AEO & GEO METADATA (SYNCED WITH CENTRAL FARE ENGINE)
 ========================================================= */
 
 export const metadata: Metadata = {
-  title:
-    "Taxi Fare Calculator Chhattisgarh | Korba, Raipur & Bilaspur Cab Rate Estimator",
-  description:
-    "Calculate instant one-way & round-trip taxi fare in Chhattisgarh with Khatu Rides Travels Co. Check exact per-km cab rates for Korba, Raipur Airport, Bilaspur, Ambikapur, Raigarh, Mainpat & interstate routes in Dzire, Ertiga & Innova Crysta.",
+  title: `Taxi Fare Calculator Chhattisgarh | Dzire @ ₹${SEDAN_OW_RATE}/km, Ertiga @ ₹${ERTIGA_OW_RATE}/km & Crysta @ ₹${CRYSTA_OW_RATE}/km`,
+  description: `Calculate instant one-way & round-trip taxi fare in Chhattisgarh with ${BUSINESS_NAME}. Check exact cab rates starting @ ₹${SEDAN_OW_RATE}/km (Dzire), ₹${ERTIGA_OW_RATE}/km (Ertiga) & ₹${CRYSTA_OW_RATE}/km (Innova Crysta) with 10% B2C discount for Korba, Raipur Airport, Bilaspur, Ambikapur, Raigarh & interstate routes.`,
   keywords: [
     "taxi fare calculator chhattisgarh",
     "korba to raipur taxi fare calculator",
@@ -56,6 +134,13 @@ export const metadata: Metadata = {
       "en-IN": CANONICAL_URL,
     },
   },
+  other: {
+    "geo.region": "IN-CT",
+    "geo.placename":
+      "Korba, Raipur, Bilaspur, Raigarh, Ambikapur, Jagdalpur, Durg, Bhilai",
+    "geo.position": "22.3595;82.7501",
+    ICBM: "22.3595, 82.7501",
+  },
   robots: {
     index: true,
     follow: true,
@@ -72,8 +157,7 @@ export const metadata: Metadata = {
     locale: "en_IN",
     url: CANONICAL_URL,
     siteName: BUSINESS_NAME,
-    title:
-      "Taxi Fare Calculator Chhattisgarh | Instant Cab Fare Estimator - Khatu Rides",
+    title: `Taxi Fare Calculator Chhattisgarh | Dzire @ ₹${SEDAN_OW_RATE}/km - Khatu Rides`,
     description:
       "Check instant one-way & round-trip cab fares across Korba, Raipur, Bilaspur, Ambikapur, Raigarh, Jharsuguda & Jagdalpur with zero hidden charges.",
     images: [
@@ -89,8 +173,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title:
       "Taxi Fare Calculator Chhattisgarh | Korba & Raipur Cab Rate Estimator",
-    description:
-      "Estimate instant one-way and round-trip taxi fares for Swift Dzire, Maruti Ertiga, and Toyota Innova Crysta across Chhattisgarh.",
+    description: `Estimate instant one-way and round-trip taxi fares starting @ ₹${SEDAN_OW_RATE}/km for Swift Dzire, Maruti Ertiga & Toyota Innova Crysta across Chhattisgarh.`,
     images: [OG_IMAGE],
   },
 };
@@ -109,25 +192,34 @@ const serviceAreas = [
 const faqs = [
   {
     question:
-      "How does the Khatu Rides Taxi Fare Calculator estimate cab fares in Chhattisgarh?",
-    answer:
-      "Select your pickup city (such as Korba, Raipur Airport, Bilaspur, Ambikapur, or Raigarh), drop destination, trip type (One-Way or Round-Trip), and preferred vehicle (Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta) to get an instant distance and fare estimate with transparent per-km pricing.",
+      "What are the per-km taxi rates in Chhattisgarh on the Khatu Rides Fare Calculator?",
+    answer: `Our central fare engine calculates live rates with a 10% B2C online discount on eligible routes (70 km+): Maruti Swift Dzire starts @ ₹${SEDAN_OW_RATE}/km one-way (₹${SEDAN_RT_RATE}/km round-trip), Maruti Ertiga @ ₹${ERTIGA_OW_RATE}/km one-way (₹${ERTIGA_RT_RATE}/km round-trip), and Toyota Innova Crysta @ ₹${CRYSTA_OW_RATE}/km one-way (₹${CRYSTA_RT_RATE}/km round-trip). Local 4hr/40km rentals start @ ${formatINR(LOCAL_4HR_STARTING)}.`,
   },
   {
     question:
       "Do I have to pay return fare for one-way cabs from Korba or Raipur?",
     answer:
-      "No. For dedicated one-way routes like Korba to Raipur, Raipur Airport to Bilaspur, or Korba to Bilaspur, you pay strictly for a single-side drop with zero return fare charges.",
+      "No. For dedicated one-way routes like Korba to Raipur, Raipur Airport to Bilaspur, or Ambikapur to Raipur, you pay strictly for a single-side drop with zero return fare charges.",
   },
   {
     question:
       "Are toll taxes, parking, and state permits included in the calculated fare?",
     answer:
-      "Your fare estimate clearly displays base distance charges, while applicable highway tolls, airport parking (such as Swami Vivekananda Airport Mana), and interstate border taxes (Odisha, Jharkhand, UP, MP) are shared transparently before booking confirmation.",
+      "Your fare estimate clearly displays base distance charges, while applicable highway tolls, airport parking (such as Swami Vivekananda Airport Mana), and interstate border taxes (Odisha, Jharkhand, UP, MP) are shared transparently before booking confirmation with zero hidden charges.",
   },
 ];
 
 export default function FareCalculatorPage() {
+  const computedRoutes = SAMPLE_CORRIDORS.map((item) => ({
+    ...item,
+    summary: getRouteFareSummary(
+      item.fromSlug,
+      item.toSlug,
+      item.fromName,
+      item.toName
+    ),
+  })).filter((r) => r.summary !== null);
+
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -142,8 +234,15 @@ export default function FareCalculatorPage() {
         isPartOf: {
           "@id": `${SITE_URL}/#website`,
         },
+        mainEntity: {
+          "@id": `${CANONICAL_URL}#localbusiness`,
+        },
         breadcrumb: {
           "@id": `${CANONICAL_URL}#breadcrumb`,
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "h2", "main p"],
         },
       },
       {
@@ -165,6 +264,40 @@ export default function FareCalculatorPage() {
         ],
       },
       {
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": `${CANONICAL_URL}#localbusiness`,
+        name: `${BUSINESS_NAME} - Taxi Fare Calculator Chhattisgarh`,
+        url: CANONICAL_URL,
+        image: OG_IMAGE,
+        logo: `${SITE_URL}/logo.png`,
+        telephone: "+91-9893694232",
+        email: "khaturides@gmail.com",
+        priceRange: `₹${SEDAN_OW_RATE}/km - ₹${CRYSTA_OW_RATE}/km`,
+        parentOrganization: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "72",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Bus Stand Road",
+          addressLocality: "Korba",
+          addressRegion: "Chhattisgarh",
+          postalCode: "495684",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 22.3595,
+          longitude: 82.7501,
+        },
+      },
+      {
         "@type": "WebApplication",
         "@id": `${CANONICAL_URL}#calculator`,
         name: "Khatu Rides Chhattisgarh Taxi Fare Calculator",
@@ -172,12 +305,14 @@ export default function FareCalculatorPage() {
         applicationCategory: "TravelApplication",
         operatingSystem: "All",
         offers: {
-          "@type": "Offer",
-          price: "0",
+          "@type": "AggregateOffer",
           priceCurrency: "INR",
+          lowPrice: String(SEDAN_OW_RATE),
+          highPrice: String(CRYSTA_OW_RATE),
+          offerCount: "3",
         },
         provider: {
-          "@id": `${SITE_URL}/#organization`,
+          "@id": `${CANONICAL_URL}#localbusiness`,
         },
       },
       {
@@ -229,8 +364,10 @@ export default function FareCalculatorPage() {
               CHHATTISGARH TO PAN-INDIA TAXI FARE CALCULATOR
             </h1>
             <p className="mx-auto mt-2 max-w-2xl text-xs font-medium text-slate-200 sm:text-sm">
-              Check live distance and transparent cab fares for Korba, Raipur
-              Airport, Bilaspur, Ambikapur, Raigarh &amp; interstate routes.
+              Check live distance and transparent cab fares starting @ ₹
+              {SEDAN_OW_RATE}/km (Dzire), ₹{ERTIGA_OW_RATE}/km (Ertiga) &amp; ₹
+              {CRYSTA_OW_RATE}/km (Crysta) across Korba, Raipur Airport,
+              Bilaspur, Ambikapur &amp; Raigarh.
             </p>
           </div>
 
@@ -260,7 +397,7 @@ export default function FareCalculatorPage() {
       <section className="mx-auto flex max-w-[1240px] flex-wrap items-center justify-center gap-x-6 gap-y-2 px-4 py-5 text-[10px] font-semibold text-slate-600 sm:py-6 sm:text-xs">
         <span className="flex items-center gap-1.5">
           <ShieldCheck className="h-4 w-4 text-emerald-600" />
-          Transparent Per-Km Pricing
+          Starts @ ₹{SEDAN_OW_RATE}/km • Zero Hidden Charges
         </span>
         <span className="flex items-center gap-1.5">
           <CarFront className="h-4 w-4 text-orange-600" />
@@ -281,6 +418,98 @@ export default function FareCalculatorPage() {
           Raipur Desk · {PHONE_DISPLAY}
         </a>
       </section>
+
+      {/* LIVE CENTRAL FARE ENGINE RATE CHART (AEO & SEO TABLE) */}
+      {computedRoutes.length > 0 && (
+        <section className="mx-auto max-w-[1240px] px-4 pb-10 sm:px-6">
+          <div className="overflow-hidden rounded-3xl border border-orange-200/80 bg-white shadow-sm">
+            <div className="flex flex-col justify-between gap-3 border-b border-orange-100 bg-gradient-to-r from-slate-900 to-slate-800 px-6 py-5 text-white sm:flex-row sm:items-center">
+              <div>
+                <span className="inline-flex items-center gap-1.5 text-[10px] font-black uppercase tracking-wider text-amber-400">
+                  <IndianRupee className="h-3.5 w-3.5" /> Live Formula-Synced Tariff
+                </span>
+                <h2 className="mt-1 text-xl font-black sm:text-2xl">
+                  Popular Chhattisgarh One-Way Cab Fare Chart
+                </h2>
+              </div>
+              <p className="text-xs text-slate-300">
+                Includes 10% B2C online discount • Zero return fare
+              </p>
+            </div>
+
+            <div className="overflow-x-auto">
+              <table className="w-full min-w-[720px] text-left text-xs sm:text-sm">
+                <thead className="border-b border-slate-200 bg-orange-50/60 text-[11px] font-black uppercase tracking-wider text-slate-700">
+                  <tr>
+                    <th className="px-5 py-3.5">Route</th>
+                    <th className="px-5 py-3.5">Distance &amp; Time</th>
+                    <th className="px-5 py-3.5">Dzire (4+1)</th>
+                    <th className="px-5 py-3.5">Ertiga (6+1)</th>
+                    <th className="px-5 py-3.5">Crysta (6+1)</th>
+                    <th className="px-5 py-3.5 text-right">Details &amp; Book</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100">
+                  {computedRoutes.map(({ fromName, toName, href, summary }) => {
+                    if (!summary) return null;
+                    const waUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+                      `Hello ${BUSINESS_NAME}, I want to book ${fromName} to ${toName} one-way cab (Starting @ ${summary.startingFareFormatted}).`
+                    )}`;
+
+                    return (
+                      <tr
+                        key={href}
+                        className="transition-colors hover:bg-orange-50/40"
+                      >
+                        <td className="px-5 py-4 font-black text-slate-900">
+                          <Link
+                            href={href}
+                            className="inline-flex items-center gap-1.5 hover:text-orange-600"
+                          >
+                            <Route className="h-3.5 w-3.5 text-orange-500" />
+                            {fromName} to {toName}
+                          </Link>
+                        </td>
+                        <td className="px-5 py-4 text-xs font-medium text-slate-600">
+                          {summary.distanceLabel} • {summary.durationLabel}
+                        </td>
+                        <td className="px-5 py-4 font-black text-emerald-700">
+                          {formatINR(summary.faresByVehicle.sedan.oneWay)}
+                        </td>
+                        <td className="px-5 py-4 font-bold text-slate-800">
+                          {formatINR(summary.faresByVehicle.ertiga.oneWay)}
+                        </td>
+                        <td className="px-5 py-4 font-bold text-slate-800">
+                          {formatINR(summary.faresByVehicle.crysta.oneWay)}
+                        </td>
+                        <td className="px-5 py-4 text-right">
+                          <div className="inline-flex items-center gap-2">
+                            <a
+                              href={waUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-3 py-1.5 text-xs font-black text-white transition hover:bg-emerald-700"
+                            >
+                              <MessageCircle className="h-3 w-3" />
+                              Book
+                            </a>
+                            <Link
+                              href={href}
+                              className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2.5 py-1.5 text-xs font-bold text-slate-700 hover:border-orange-300 hover:text-orange-700"
+                            >
+                              Route <ArrowRight className="h-3 w-3" />
+                            </Link>
+                          </div>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      )}
 
       {/* UNIQUE FARE CALCULATOR GUIDE & FAQS (PREVENTS DUPLICATE CONTENT WITH HOME) */}
       <section className="mx-auto max-w-[1240px] px-4 pb-10 sm:px-6">

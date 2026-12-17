@@ -6,10 +6,10 @@ import {
   ArrowRight,
   Building2,
   Car,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   Factory,
+  IndianRupee,
   MapPin,
   Navigation,
   Phone,
@@ -30,6 +30,8 @@ import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
+import { VEHICLES as ENGINE_VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary, formatINR } from "@/lib/routeFareHelper";
 
 /* =========================================================
    SITE & AMBIKAPUR HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
@@ -47,12 +49,66 @@ const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
 const WHATSAPP = "919893694232";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
+const SEDAN_RATE = ENGINE_VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = ENGINE_VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = ENGINE_VEHICLES.crysta.oneWayB2CRate;
+
+// Live Central Fare Engine Computation for Top Ambikapur Corridors
+const FARE_AMBIKAPUR_KORBA = getRouteFareSummary(
+  "ambikapur",
+  "korba",
+  "Ambikapur",
+  "Korba"
+);
+const FARE_AMBIKAPUR_BILASPUR = getRouteFareSummary(
+  "ambikapur",
+  "bilaspur",
+  "Ambikapur",
+  "Bilaspur"
+);
+const FARE_AMBIKAPUR_RAIPUR = getRouteFareSummary(
+  "ambikapur",
+  "raipur",
+  "Ambikapur",
+  "Raipur"
+);
+const FARE_AMBIKAPUR_MAINPAT = getRouteFareSummary(
+  "ambikapur",
+  "mainpat",
+  "Ambikapur",
+  "Mainpat"
+);
+const FARE_AMBIKAPUR_RAIGARH = getRouteFareSummary(
+  "ambikapur",
+  "raigarh",
+  "Ambikapur",
+  "Raigarh"
+);
+const FARE_AMBIKAPUR_VARANASI = getRouteFareSummary(
+  "ambikapur",
+  "varanasi",
+  "Ambikapur",
+  "Varanasi"
+);
+const FARE_AMBIKAPUR_RANCHI = getRouteFareSummary(
+  "ambikapur",
+  "ranchi",
+  "Ambikapur",
+  "Ranchi"
+);
+const FARE_AMBIKAPUR_GARHWA = getRouteFareSummary(
+  "ambikapur",
+  "garhwa",
+  "Ambikapur",
+  "Garhwa"
+);
+
 function waLink(message: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, I want to book a taxi from Ambikapur. Please share available vehicles and one-way/round-trip fare.";
+  "Namaste Khatu Rides Travels Co., I want to book a taxi from Ambikapur. Please share available vehicles and one-way/round-trip fare.";
 
 /* =========================================================
    WHATSAPP ICON
@@ -87,7 +143,10 @@ const MAJOR_HUBS = [
   {
     name: "Korba",
     slug: "korba",
-    distance: "185 km • ~4 hrs",
+    distance: FARE_AMBIKAPUR_KORBA
+      ? `${FARE_AMBIKAPUR_KORBA.distanceLabel} • ${FARE_AMBIKAPUR_KORBA.durationLabel}`
+      : "~185 km • ~4 hrs",
+    startingFare: FARE_AMBIKAPUR_KORBA?.startingFareFormatted ?? null,
     highway: "via NH-130 (Udaipur & Katghora)",
     region: "Power & Coal Hub of CG",
     routeHref: "/cab-service/ambikapur-to-korba",
@@ -105,14 +164,20 @@ const MAJOR_HUBS = [
   {
     name: "Raipur & Mana Airport",
     slug: "raipur",
-    distance: "340 km • ~6.5 hrs",
+    distance: FARE_AMBIKAPUR_RAIPUR
+      ? `${FARE_AMBIKAPUR_RAIPUR.distanceLabel} • ${FARE_AMBIKAPUR_RAIPUR.durationLabel}`
+      : "~340 km • ~6.5 hrs",
+    startingFare: FARE_AMBIKAPUR_RAIPUR?.startingFareFormatted ?? null,
     highway: "via NH-130 (Katghora & Bilaspur)",
     region: "Capital & Airport Corridor",
     routeHref: "/cab-service/ambikapur-to-raipur",
     description:
       "Direct 24/7 Ambikapur to Raipur & Swami Vivekananda Airport (Mana) cab service for early-morning flights, AIIMS visits, Mantralaya & business trips.",
     subHubs: [
-      { label: "Raipur Airport", href: "/airport-taxi/ambikapur-to-raipur-airport" },
+      {
+        label: "Raipur Airport",
+        href: "/airport-taxi/ambikapur-to-raipur-airport",
+      },
       { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
       { label: "Bhilai", href: "/taxi-service-in-bhilai" },
       { label: "Durg", href: "/taxi-service-in-durg" },
@@ -122,7 +187,10 @@ const MAJOR_HUBS = [
   {
     name: "Bilaspur",
     slug: "bilaspur",
-    distance: "225 km • ~4.5 hrs",
+    distance: FARE_AMBIKAPUR_BILASPUR
+      ? `${FARE_AMBIKAPUR_BILASPUR.distanceLabel} • ${FARE_AMBIKAPUR_BILASPUR.durationLabel}`
+      : "~225 km • ~4.5 hrs",
+    startingFare: FARE_AMBIKAPUR_BILASPUR?.startingFareFormatted ?? null,
     highway: "via NH-130 (Udaipur & Pali)",
     region: "High Court & Railway Hub",
     routeHref: "/cab-service/ambikapur-to-bilaspur",
@@ -139,7 +207,10 @@ const MAJOR_HUBS = [
   {
     name: "Mainpat Hill Station",
     slug: "mainpat",
-    distance: "50 - 55 km • ~1.2 hrs",
+    distance: FARE_AMBIKAPUR_MAINPAT
+      ? `${FARE_AMBIKAPUR_MAINPAT.distanceLabel} • ${FARE_AMBIKAPUR_MAINPAT.durationLabel}`
+      : "~50 - 55 km • ~1.2 hrs",
+    startingFare: FARE_AMBIKAPUR_MAINPAT?.startingFareFormatted ?? null,
     highway: "via Darima & Kamleshwarpur",
     region: "Shimla of Chhattisgarh",
     routeHref: "/tour-packages/ambikapur-to-mainpat-tour",
@@ -148,13 +219,19 @@ const MAJOR_HUBS = [
     subHubs: [
       { label: "Mainpat Taxi", href: "/taxi-service-in-mainpat" },
       { label: "Lakhanpur", href: "/taxi-service-in-lakhanpur" },
-      { label: "Korba to Mainpat", href: "/tour-packages/korba-to-mainpat-tour" },
+      {
+        label: "Korba to Mainpat",
+        href: "/tour-packages/korba-to-mainpat-tour",
+      },
     ],
   },
   {
     name: "Raigarh & Jharsuguda",
     slug: "raigarh",
-    distance: "215 km • ~4.5 hrs",
+    distance: FARE_AMBIKAPUR_RAIGARH
+      ? `${FARE_AMBIKAPUR_RAIGARH.distanceLabel} • ${FARE_AMBIKAPUR_RAIGARH.durationLabel}`
+      : "~215 km • ~4.5 hrs",
+    startingFare: FARE_AMBIKAPUR_RAIGARH?.startingFareFormatted ?? null,
     highway: "via Sitapur & Pathalgaon",
     region: "Eastern Industrial & Odisha Belt",
     routeHref: "/cab-service/ambikapur-to-raigarh",
@@ -164,14 +241,20 @@ const MAJOR_HUBS = [
       { label: "Pathalgaon", href: "/taxi-service-in-pathalgaon" },
       { label: "Jashpur", href: "/taxi-service-in-jashpur" },
       { label: "Gharghoda", href: "/taxi-service-in-gharghoda" },
-      { label: "Jharsuguda Airport", href: "/airport-taxi/ambikapur-to-jharsuguda-airport" },
+      {
+        label: "Jharsuguda Airport",
+        href: "/airport-taxi/ambikapur-to-jharsuguda-airport",
+      },
       { label: "Sambalpur", href: "/taxi-service-in-sambalpur" },
     ],
   },
   {
     name: "Varanasi, Prayagraj & Ayodhya",
     slug: "varanasi",
-    distance: "335 km • ~7.5 hrs",
+    distance: FARE_AMBIKAPUR_VARANASI
+      ? `${FARE_AMBIKAPUR_VARANASI.distanceLabel} • ${FARE_AMBIKAPUR_VARANASI.durationLabel}`
+      : "~335 km • ~7.5 hrs",
+    startingFare: FARE_AMBIKAPUR_VARANASI?.startingFareFormatted ?? null,
     highway: "via Wadrafnagar & Renukoot",
     region: "UP Pilgrimage & Airport Corridor",
     routeHref: "/outstation-cabs/ambikapur-to-varanasi",
@@ -188,7 +271,13 @@ const MAJOR_HUBS = [
   {
     name: "Ranchi, Garhwa & Patna",
     slug: "ranchi",
-    distance: "150 - 315 km • ~3.5 - 7 hrs",
+    distance: FARE_AMBIKAPUR_RANCHI
+      ? `${FARE_AMBIKAPUR_RANCHI.distanceLabel} • ${FARE_AMBIKAPUR_RANCHI.durationLabel}`
+      : "~150 - 315 km • ~3.5 - 7 hrs",
+    startingFare:
+      FARE_AMBIKAPUR_GARHWA?.startingFareFormatted ??
+      FARE_AMBIKAPUR_RANCHI?.startingFareFormatted ??
+      null,
     highway: "via Ramanujganj / Gumla NH-43",
     region: "Jharkhand & Bihar Corridor",
     routeHref: "/outstation-cabs/ambikapur-to-ranchi",
@@ -198,14 +287,18 @@ const MAJOR_HUBS = [
       { label: "Balrampur", href: "/taxi-service-in-balrampur" },
       { label: "Ramanujganj", href: "/taxi-service-in-ramanujganj" },
       { label: "Garhwa", href: "/outstation-cabs/ambikapur-to-garhwa" },
-      { label: "Daltonganj", href: "/outstation-cabs/ambikapur-to-daltonganj" },
+      {
+        label: "Daltonganj",
+        href: "/outstation-cabs/ambikapur-to-daltonganj",
+      },
       { label: "Patna", href: "/outstation-cabs/ambikapur-to-patna" },
     ],
   },
   {
     name: "Surajpur, Bishrampur & Koriya",
     slug: "surajpur",
-    distance: "35 - 110 km • ~1 - 2.5 hrs",
+    distance: "~35 - 110 km • ~1 - 2.5 hrs",
+    startingFare: null,
     highway: "via NH-43 Surguja Belt",
     region: "Surguja & SECL Coal Belt",
     routeHref: "/cab-service/ambikapur-to-surajpur",
@@ -221,7 +314,8 @@ const MAJOR_HUBS = [
   {
     name: "Amarkantak Pilgrimage",
     slug: "amarkantak",
-    distance: "215 km • ~4.5 hrs",
+    distance: "~215 km • ~4.5 hrs",
+    startingFare: null,
     highway: "via Manendragarh / Pendra",
     region: "Narmada Udgam Tour",
     routeHref: "/tourist-taxi/ambikapur-to-amarkantak",
@@ -281,8 +375,7 @@ const SERVICES = [
     icon: Route,
     title: "One-Way Taxi Service",
     href: "/one-way-taxi/ambikapur",
-    description:
-      "Pay strictly for one side from Ambikapur to Korba, Raipur, Bilaspur, Raigarh, Ranchi & Varanasi with zero return fare.",
+    description: `Pay strictly for one side from Ambikapur starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with zero return fare.`,
   },
   {
     icon: Plane,
@@ -310,7 +403,7 @@ const SERVICES = [
     title: "Corporate & SECL Fleet",
     href: "/corporate-taxi/ambikapur",
     description:
-      "100% GST-compliant billing and monthly car attachments for SECL Bishrampur/Bhatgaon, banks, EPC firms & government tours.",
+      "GST-compliant billing and monthly car attachments for SECL Bishrampur/Bhatgaon, banks, EPC firms & government tours.",
   },
   {
     icon: Factory,
@@ -329,12 +422,30 @@ const TRAVEL_INTENTS = [
   { label: "Ambikapur Taxi Service", href: "/taxi-service-in-ambikapur" },
   { label: "Ambikapur One-Way Cab", href: "/one-way-taxi/ambikapur" },
   { label: "Ambikapur to Korba Taxi", href: "/cab-service/ambikapur-to-korba" },
-  { label: "Ambikapur to Raipur Cab", href: "/cab-service/ambikapur-to-raipur" },
-  { label: "Ambikapur to Bilaspur Taxi", href: "/cab-service/ambikapur-to-bilaspur" },
-  { label: "Ambikapur to Mainpat Tour", href: "/tour-packages/ambikapur-to-mainpat-tour" },
-  { label: "Ambikapur to Varanasi Cab", href: "/outstation-cabs/ambikapur-to-varanasi" },
-  { label: "Ambikapur to Ranchi Taxi", href: "/outstation-cabs/ambikapur-to-ranchi" },
-  { label: "Darima Airport Cab", href: "/airport-taxi/ambikapur-airport-to-surajpur" },
+  {
+    label: "Ambikapur to Raipur Cab",
+    href: "/cab-service/ambikapur-to-raipur",
+  },
+  {
+    label: "Ambikapur to Bilaspur Taxi",
+    href: "/cab-service/ambikapur-to-bilaspur",
+  },
+  {
+    label: "Ambikapur to Mainpat Tour",
+    href: "/tour-packages/ambikapur-to-mainpat-tour",
+  },
+  {
+    label: "Ambikapur to Varanasi Cab",
+    href: "/outstation-cabs/ambikapur-to-varanasi",
+  },
+  {
+    label: "Ambikapur to Ranchi Taxi",
+    href: "/outstation-cabs/ambikapur-to-ranchi",
+  },
+  {
+    label: "Darima Airport Cab",
+    href: "/airport-taxi/ambikapur-airport-to-surajpur",
+  },
   { label: "Local Hourly Rental", href: "/car-rental/ambikapur" },
   { label: "Corporate B2B Taxi", href: "/corporate-taxi/ambikapur" },
 ];
@@ -361,13 +472,13 @@ const LOCAL_AREAS = [
 ];
 
 /* =========================================================
-   VEHICLES
+   VEHICLES (SYNCED WITH CENTRAL FARE ENGINE RATES)
 ========================================================= */
 
 const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "AC Sedan • Best Value",
+    type: `AC Sedan • Starts @ ₹${SEDAN_RATE}/km`,
     image: "/dezire.png",
     details: [
       "4+1 Seats",
@@ -378,7 +489,7 @@ const VEHICLES = [
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "7-Seater MUV • Most Popular",
+    type: `7-Seater MUV • Starts @ ₹${ERTIGA_RATE}/km`,
     image: "/ertiga.png",
     details: [
       "6+1 Seats",
@@ -389,7 +500,7 @@ const VEHICLES = [
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV • VIP Comfort",
+    type: `Premium SUV • Starts @ ₹${CRYSTA_RATE}/km`,
     image: "/crysta.png",
     details: [
       "6+1 / 7+1 Seats",
@@ -401,25 +512,39 @@ const VEHICLES = [
 ];
 
 /* =========================================================
-   HIGH-CTR AEO & GEO FAQs (10 DETAILED QUERIES)
+   HIGH-CTR AEO & GEO FAQs (8 DETAILED QUESTIONS)
 ========================================================= */
 
 const FAQS = [
   {
     q: "How much is the one-way taxi fare from Ambikapur to Korba, Bilaspur, and Raipur?",
-    a: "With Khatu Rides Travels Co., you pay strictly for a single-side drop with zero return fare. Ambikapur to Korba (185 km via Katghora), Ambikapur to Bilaspur (225 km), and Ambikapur to Raipur / Mana Airport (340 km) are available 24/7 in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 98936 94232.",
+    a: `With Khatu Rides Travels Co., you pay strictly for a single-side drop with zero return fare (including 10% B2C online discount): Ambikapur to Korba (~182 km) starts @ ${
+      FARE_AMBIKAPUR_KORBA?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, Ambikapur to Bilaspur (~222 km) starts @ ${
+      FARE_AMBIKAPUR_BILASPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }, and Ambikapur to Raipur / Mana Airport (~338 km) starts @ ${
+      FARE_AMBIKAPUR_RAIPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } in Maruti Swift Dzire, with Ertiga and Innova Crysta also available 24/7.`,
   },
   {
     q: "Do you provide same-day and multi-day Mainpat sightseeing cabs from Ambikapur?",
-    a: "Yes! Mainpat is just 50–55 km (approx. 1.2 hours) from Ambikapur. We offer full-day Mainpat sightseeing packages and 2-to-3 day weekend tours covering Ulta Pani, Tiger Point, Fish Point, Jaljali, Mehta Point, and the Tibetan Monastery in clean AC sedans and SUVs.",
+    a: `Yes! Mainpat is about 50–55 km (~1.2 to 1.5 hours) from Ambikapur (starting @ ${
+      FARE_AMBIKAPUR_MAINPAT?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } one-way). We offer full-day Mainpat sightseeing packages and 2-to-3 day weekend tours covering Ulta Pani, Tiger Point, Fish Point, Jaljali, Mehta Point, and the Tibetan Monastery in clean AC sedans and SUVs.`,
   },
   {
     q: "Can I book a cab from Ambikapur to Varanasi, Prayagraj, or Ayodhya?",
-    a: "Yes. Ambikapur to Varanasi (335 km via Wadrafnagar & Renukoot), Prayagraj (415 km), and Ayodhya Ram Mandir (510 km) are among our most popular interstate routes with verified commercial-permit vehicles and experienced highway drivers.",
+    a: `Yes. Ambikapur to Varanasi (~332 km via Wadrafnagar & Renukoot, starting @ ${
+      FARE_AMBIKAPUR_VARANASI?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }), Prayagraj (~418 km), and Ayodhya Ram Mandir (~510 km) are among our most popular interstate routes with verified commercial-permit vehicles and experienced highway drivers.`,
   },
   {
     q: "Do you offer Ambikapur to Garhwa, Daltonganj, Ranchi, and Patna cabs?",
-    a: "Yes. We provide direct one-way and round-trip cabs from Ambikapur via Balrampur and Ramanujganj to Garhwa (150 km), Daltonganj (190 km), Birsa Munda Airport Ranchi (315 km), Sasaram, Gaya, and Patna.",
+    a: `Yes. We provide direct one-way and round-trip cabs from Ambikapur via Balrampur and Ramanujganj to Garhwa (~150 km, starting @ ${
+      FARE_AMBIKAPUR_GARHWA?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }), Daltonganj (~190 km), Birsa Munda Airport Ranchi (~315 km, starting @ ${
+      FARE_AMBIKAPUR_RANCHI?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }), Sasaram, Gaya, and Patna.`,
   },
   {
     q: "Do you provide pickup & drop at Maa Mahamaya Airport (Darima), Ambikapur?",
@@ -431,11 +556,13 @@ const FAQS = [
   },
   {
     q: "Can I book an Ambikapur to Raigarh or Jharsuguda Airport taxi?",
-    a: "Yes. Direct cabs operate daily from Ambikapur via Sitapur and Pathalgaon to Raigarh (215 km) and Veer Surendra Sai Airport Jharsuguda (285 km).",
+    a: `Yes. Direct cabs operate daily from Ambikapur via Sitapur and Pathalgaon to Raigarh (~212 km, starting @ ${
+      FARE_AMBIKAPUR_RAIGARH?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }) and Veer Surendra Sai Airport Jharsuguda (~285 km).`,
   },
   {
     q: "Is GST billing and monthly car rental available for corporate & SECL travel in Ambikapur?",
-    a: "Yes, we provide 100% GST-compliant invoices and monthly commercial vehicle attachments for SECL Bishrampur/Bhatgaon, banks, EPC contractors, and corporate visitors in Surguja.",
+    a: "Yes, we provide GST-compliant invoices and monthly commercial vehicle attachments for SECL Bishrampur/Bhatgaon, banks, EPC contractors, and corporate visitors in Surguja.",
   },
 ];
 
@@ -502,14 +629,18 @@ function ExpandableFloatingActions() {
 }
 
 /* =========================================================
-   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL + STARTING FARE)
 ========================================================= */
 
 export const metadata: Metadata = {
-  title:
-    "Ambikapur Taxi Service | #1 Cab Booking, Mainpat, Korba, Raipur & Varanasi Cabs",
-  description:
-    "Book 24/7 Ambikapur Taxi Service & Darima Airport cabs with Khatu Rides Travels Co. Lowest one-way cab fares from Ambikapur to Korba, Raipur, Bilaspur, Mainpat, Raigarh, Varanasi, Ayodhya, Ranchi & Garhwa in Swift Dzire, Ertiga & Innova Crysta. Call +91 98936 94232.",
+  title: `Ambikapur Taxi Service @ ₹${SEDAN_RATE}/km | Mainpat, Korba, Raipur & Varanasi Cabs`,
+  description: `Book 24/7 Ambikapur Taxi Service & Darima Airport cabs starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with ${BUSINESS_NAME}. One-way fares from Ambikapur to Korba (${
+    FARE_AMBIKAPUR_KORBA?.startingFareFormatted ?? ""
+  }), Bilaspur (${
+    FARE_AMBIKAPUR_BILASPUR?.startingFareFormatted ?? ""
+  }) & Raipur (${
+    FARE_AMBIKAPUR_RAIPUR?.startingFareFormatted ?? ""
+  }) with zero hidden charges. Call +91 98936 94232.`,
   keywords: [
     "Ambikapur taxi service",
     "best taxi service in Ambikapur",
@@ -537,9 +668,14 @@ export const metadata: Metadata = {
       "en-IN": PAGE_URL,
     },
   },
+  other: {
+    "geo.region": "IN-CT",
+    "geo.placename": "Ambikapur, Surguja, Mainpat, Chhattisgarh, India",
+    "geo.position": "23.1186;83.1954",
+    ICBM: "23.1186, 83.1954",
+  },
   openGraph: {
-    title:
-      "Ambikapur Taxi Service | Mainpat, Korba, Raipur & Interstate Cabs - Khatu Rides",
+    title: `Ambikapur Taxi Service @ ₹${SEDAN_RATE}/km | Mainpat, Korba, Raipur & Interstate Cabs - Khatu Rides`,
     description:
       "24/7 one-way, round-trip, Darima Airport & Mainpat sightseeing cabs from Ambikapur to Korba, Raipur, Bilaspur, Raigarh, Varanasi & Ranchi with zero hidden charges.",
     url: PAGE_URL,
@@ -558,8 +694,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Ambikapur Taxi Service | Mainpat, Korba & Raipur Cabs - Khatu Rides",
-    description:
-      "Book 24/7 AC cabs from Ambikapur to Korba, Raipur, Bilaspur, Mainpat, Varanasi & Ranchi.",
+    description: `Book 24/7 AC cabs starting @ ₹${SEDAN_RATE}/km from Ambikapur to Korba, Raipur, Bilaspur, Mainpat, Varanasi & Ranchi.`,
     images: [OG_IMAGE],
   },
   robots: {
@@ -586,7 +721,7 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${PAGE_URL}#webpage`,
       url: PAGE_URL,
-      name: "Ambikapur Taxi Service | #1 Cab Booking, Mainpat, Korba, Raipur & Varanasi Cabs",
+      name: `Ambikapur Taxi Service @ ₹${SEDAN_RATE}/km | Mainpat, Korba, Raipur & Varanasi Cabs`,
       description:
         "24/7 Ambikapur taxi service, Darima Airport transfers, Mainpat tour packages, and one-way outstation cabs across Chhattisgarh, UP, Jharkhand & Bihar.",
       inLanguage: "en-IN",
@@ -596,8 +731,15 @@ const structuredData = {
       about: {
         "@id": `${PAGE_URL}#service`,
       },
+      mainEntity: {
+        "@id": `${PAGE_URL}#business`,
+      },
       breadcrumb: {
         "@id": `${PAGE_URL}#breadcrumb`,
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "h2", "main p"],
       },
     },
     {
@@ -633,7 +775,7 @@ const structuredData = {
       email: "khaturides@gmail.com",
       image: OG_IMAGE,
       logo: `${SITE_URL}/logo.png`,
-      priceRange: "₹₹",
+      priceRange: `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
       parentOrganization: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -699,12 +841,21 @@ const structuredData = {
       serviceType: "Taxi & Outstation Cab Service",
       url: PAGE_URL,
       provider: {
-        "@id": `${SITE_URL}/#organization`,
+        "@id": `${PAGE_URL}#business`,
       },
       areaServed: [
         { "@type": "City", name: "Ambikapur" },
         { "@type": "State", name: "Chhattisgarh" },
       ],
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "INR",
+        lowPrice: String(SEDAN_RATE),
+        highPrice: String(CRYSTA_RATE),
+        availability: "https://schema.org/InStock",
+        offerCount: "3",
+        url: PAGE_URL,
+      },
     },
     {
       "@type": "FAQPage",
@@ -781,7 +932,7 @@ export default function AmbikapurCabPage() {
                   className="h-3.5 w-3.5 animate-spin text-amber-300"
                   style={{ animationDuration: "8s" }}
                 />
-                #1 Ambikapur Taxi Service • Mainpat, Korba, Raipur &amp; UP/Jharkhand
+                Ambikapur Taxi Service • Starts @ ₹{SEDAN_RATE}/km • Mainpat, Korba &amp; Raipur
               </div>
 
               <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
@@ -792,9 +943,10 @@ export default function AmbikapurCabPage() {
               </h1>
 
               <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
-                Book 24/7 one-way cabs, Mainpat tour packages &amp; Darima
-                Airport pickups from Ambikapur to Korba, Raipur, Bilaspur,
-                Raigarh, Varanasi, Ayodhya, Ranchi &amp; Garhwa.
+                Book 24/7 one-way cabs starting @ ₹{SEDAN_RATE}/km (Dzire), ₹
+                {ERTIGA_RATE}/km (Ertiga) &amp; ₹{CRYSTA_RATE}/km (Crysta) from
+                Ambikapur to Korba, Raipur, Bilaspur, Mainpat, Raigarh,
+                Varanasi, Ayodhya, Ranchi &amp; Garhwa.
               </p>
 
               {/* Quick Action Bar */}
@@ -834,7 +986,7 @@ export default function AmbikapurCabPage() {
             <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
               {[
                 ["4.9 ★", "Google Verified Rating"],
-                ["₹0", "Return Fare on One-Way"],
+                [`₹${SEDAN_RATE}/km`, "Starting One-Way Rate"],
                 ["24×7", "Darima Airport & Station"],
                 ["40+", "CG, UP & Jharkhand Hubs"],
               ].map(([stat, label]) => (
@@ -923,8 +1075,14 @@ export default function AmbikapurCabPage() {
                       </div>
                     </div>
 
-                    {/* Distance & Highway Pill */}
+                    {/* Starting Fare, Distance & Highway Pills */}
                     <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      {hub.startingFare && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-white">
+                          <IndianRupee size={11} />
+                          Starts @ {hub.startingFare}
+                        </span>
+                      )}
                       <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
                         {hub.distance}
                       </span>
@@ -965,7 +1123,11 @@ export default function AmbikapurCabPage() {
                     </Link>
                     <TrackedWhatsAppButton
                       href={waLink(
-                        `Namaste Khatu Rides, I need a cab from Ambikapur to ${hub.name}. Please share available vehicles and one-way/round-trip fare.`
+                        `Namaste Khatu Rides, I need a cab from Ambikapur to ${hub.name}${
+                          hub.startingFare
+                            ? ` (Starting @ ${hub.startingFare})`
+                            : ""
+                        }. Please share available vehicles and one-way/round-trip fare.`
                       )}
                       className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
                     >
@@ -1397,7 +1559,7 @@ export default function AmbikapurCabPage() {
                 {
                   icon: WalletCards,
                   title: "Transparent Fares",
-                  text: "Clear per-km & fixed one-way quotes upfront with zero hidden toll or night surprises.",
+                  text: `Starts @ ₹${SEDAN_RATE}/km with clear fixed one-way quotes upfront and zero hidden surprises.`,
                 },
                 {
                   icon: Clock3,

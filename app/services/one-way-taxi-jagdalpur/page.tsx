@@ -6,11 +6,11 @@ import {
   ArrowRight,
   Building2,
   Car,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   Compass,
   Factory,
+  IndianRupee,
   MapPin,
   Phone,
   Plane,
@@ -30,6 +30,8 @@ import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
+import { VEHICLES as ENGINE_VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary } from "@/lib/routeFareHelper";
 
 /* =========================================================
    SITE & JAGDALPUR HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
@@ -47,12 +49,36 @@ const KORBA_PHONE_DISPLAY = "+91 98936 94232";
 const WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
+const SEDAN_RATE = ENGINE_VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = ENGINE_VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = ENGINE_VEHICLES.crysta.oneWayB2CRate;
+
+// Live Central Fare Engine Computation for Top Jagdalpur Corridors
+const FARE_JAGDALPUR_RAIPUR = getRouteFareSummary(
+  "jagdalpur",
+  "raipur",
+  "Jagdalpur",
+  "Raipur"
+);
+const FARE_JAGDALPUR_BILASPUR = getRouteFareSummary(
+  "jagdalpur",
+  "bilaspur",
+  "Jagdalpur",
+  "Bilaspur"
+);
+const FARE_JAGDALPUR_KORBA = getRouteFareSummary(
+  "jagdalpur",
+  "korba",
+  "Jagdalpur",
+  "Korba"
+);
+
 function waLink(message: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, mujhe Jagdalpur se taxi book karni hai. Please pickup, destination, vehicle availability aur fare details share karein.";
+  "Namaste Khatu Rides Travels Co., mujhe Jagdalpur se taxi book karni hai. Please pickup, destination, vehicle availability aur fare details share karein.";
 
 /* =========================================================
    WHATSAPP ICON
@@ -87,7 +113,10 @@ const MAJOR_HUBS = [
   {
     name: "Raipur & Mana Airport",
     slug: "raipur",
-    distance: "295 - 305 km • ~6 - 6.5 hrs",
+    distance: FARE_JAGDALPUR_RAIPUR
+      ? `${FARE_JAGDALPUR_RAIPUR.distanceLabel} • ${FARE_JAGDALPUR_RAIPUR.durationLabel}`
+      : "~295 - 305 km • ~6 - 6.5 hrs",
+    startingFare: FARE_JAGDALPUR_RAIPUR?.startingFareFormatted ?? null,
     highway: "via NH-30 (Kondagaon, Kanker & Dhamtari)",
     region: "Capital & Airport Corridor",
     routeHref: "/cab-service/jagdalpur-to-raipur",
@@ -104,7 +133,8 @@ const MAJOR_HUBS = [
   {
     name: "Chitrakote Waterfall",
     slug: "chitrakote",
-    distance: "38 - 40 km • ~50 mins",
+    distance: "~38 - 40 km • ~50 mins",
+    startingFare: null,
     highway: "via Lohandiguda Road",
     region: "Niagara of India • Bastar Tour",
     routeHref: "/tourist-taxi/jagdalpur-to-chitrakote",
@@ -113,13 +143,17 @@ const MAJOR_HUBS = [
     subHubs: [
       { label: "Chitrakote Cab", href: "/taxi-service-in-chitrakote" },
       { label: "Bastar Tour", href: "/taxi-service-in-bastar" },
-      { label: "Bastar Package", href: "/tour-packages/raipur-to-jagdalpur-bastar-tour" },
+      {
+        label: "Bastar Package",
+        href: "/tour-packages/raipur-to-jagdalpur-bastar-tour",
+      },
     ],
   },
   {
     name: "Tirathgarh & Kanger Valley",
     slug: "tirathgarh",
-    distance: "35 - 42 km • ~1 hr",
+    distance: "~35 - 42 km • ~1 hr",
+    startingFare: null,
     highway: "via Darbha & Kanger National Park",
     region: "Waterfall & Cave Circuit",
     routeHref: "/tourist-taxi/jagdalpur-to-tirathgarh",
@@ -133,7 +167,8 @@ const MAJOR_HUBS = [
   {
     name: "Dantewada & Kirandul",
     slug: "dantewada",
-    distance: "85 - 125 km • ~2 - 3 hrs",
+    distance: "~85 - 125 km • ~2 - 3 hrs",
+    startingFare: null,
     highway: "via Geedam Road (NH-63)",
     region: "Shaktipeeth & NMDC Bailadila",
     routeHref: "/cab-service/jagdalpur-to-dantewada",
@@ -148,7 +183,8 @@ const MAJOR_HUBS = [
   {
     name: "Kondagaon, Kanker & Narayanpur",
     slug: "kondagaon",
-    distance: "70 - 165 km • ~1.5 - 3.5 hrs",
+    distance: "~70 - 165 km • ~1.5 - 3.5 hrs",
+    startingFare: null,
     highway: "via Keshkal Ghat NH-30",
     region: "North Bastar Districts",
     routeHref: "/cab-service/jagdalpur-to-kondagaon",
@@ -163,7 +199,8 @@ const MAJOR_HUBS = [
   {
     name: "Durg & Bhilai",
     slug: "bhilai",
-    distance: "325 - 335 km • ~6.5 - 7 hrs",
+    distance: "~325 - 335 km • ~6.5 - 7 hrs",
+    startingFare: null,
     highway: "via Dhamtari, Abhanpur & NH-53",
     region: "Twin-City Steel Corridor",
     routeHref: "/cab-service/jagdalpur-to-bhilai",
@@ -178,7 +215,10 @@ const MAJOR_HUBS = [
   {
     name: "Bilaspur & High Court",
     slug: "bilaspur",
-    distance: "415 km • ~8 - 8.5 hrs",
+    distance: FARE_JAGDALPUR_BILASPUR
+      ? `${FARE_JAGDALPUR_BILASPUR.distanceLabel} • ${FARE_JAGDALPUR_BILASPUR.durationLabel}`
+      : "~415 km • ~8 - 8.5 hrs",
+    startingFare: FARE_JAGDALPUR_BILASPUR?.startingFareFormatted ?? null,
     highway: "via Raipur & NH-130",
     region: "Judicial & Railway Hub",
     routeHref: "/cab-service/jagdalpur-to-bilaspur",
@@ -192,7 +232,10 @@ const MAJOR_HUBS = [
   {
     name: "Korba & Power Belt",
     slug: "korba",
-    distance: "495 km • ~9.5 - 10 hrs",
+    distance: FARE_JAGDALPUR_KORBA
+      ? `${FARE_JAGDALPUR_KORBA.distanceLabel} • ${FARE_JAGDALPUR_KORBA.durationLabel}`
+      : "~495 km • ~9.5 - 10 hrs",
+    startingFare: FARE_JAGDALPUR_KORBA?.startingFareFormatted ?? null,
     highway: "via Raipur & Bilaspur NH-130",
     region: "Power & Coal Capital of CG",
     routeHref: "/cab-service/jagdalpur-to-korba",
@@ -207,7 +250,8 @@ const MAJOR_HUBS = [
   {
     name: "NMDC Nagarnar & Odisha Border",
     slug: "nagarnar",
-    distance: "18 - 95 km • ~30 mins - 2 hrs",
+    distance: "~18 - 95 km • ~30 mins - 2 hrs",
+    startingFare: null,
     highway: "via NH-63 (Nagarnar & Kotpad)",
     region: "Steel Plant & Border Transit",
     routeHref: "/corporate-taxi/jagdalpur",
@@ -266,8 +310,7 @@ const SERVICES = [
     icon: Route,
     title: "One-Way Taxi Service",
     href: "/one-way-taxi/jagdalpur",
-    description:
-      "Pay strictly for one side from Jagdalpur to Raipur, Mana Airport, Dhamtari, Bhilai, Durg & Bilaspur with zero return fare.",
+    description: `Pay strictly for one side from Jagdalpur starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with zero return fare.`,
   },
   {
     icon: Compass,
@@ -295,7 +338,7 @@ const SERVICES = [
     title: "NMDC Nagarnar & Corporate Fleet",
     href: "/corporate-taxi/jagdalpur",
     description:
-      "100% GST-compliant invoicing and monthly car attachments for NMDC Nagarnar Steel Plant, auditors, banks & PSU contractors.",
+      "GST-compliant invoicing and monthly car attachments for NMDC Nagarnar Steel Plant, auditors, banks & PSU contractors.",
   },
   {
     icon: TrainFront,
@@ -313,11 +356,26 @@ const SERVICES = [
 const TRAVEL_INTENTS = [
   { label: "Jagdalpur Taxi Service", href: "/taxi-service-in-jagdalpur" },
   { label: "Jagdalpur One-Way Cab", href: "/one-way-taxi/jagdalpur" },
-  { label: "Jagdalpur to Raipur Taxi", href: "/cab-service/jagdalpur-to-raipur" },
-  { label: "Raipur to Jagdalpur Cab", href: "/cab-service/raipur-to-jagdalpur" },
-  { label: "Chitrakote Waterfall Cab", href: "/tourist-taxi/jagdalpur-to-chitrakote" },
-  { label: "Tirathgarh Waterfall Taxi", href: "/tourist-taxi/jagdalpur-to-tirathgarh" },
-  { label: "Bastar Tour Package", href: "/tour-packages/raipur-to-jagdalpur-bastar-tour" },
+  {
+    label: "Jagdalpur to Raipur Taxi",
+    href: "/cab-service/jagdalpur-to-raipur",
+  },
+  {
+    label: "Raipur to Jagdalpur Cab",
+    href: "/cab-service/raipur-to-jagdalpur",
+  },
+  {
+    label: "Chitrakote Waterfall Cab",
+    href: "/tourist-taxi/jagdalpur-to-chitrakote",
+  },
+  {
+    label: "Tirathgarh Waterfall Taxi",
+    href: "/tourist-taxi/jagdalpur-to-tirathgarh",
+  },
+  {
+    label: "Bastar Tour Package",
+    href: "/tour-packages/raipur-to-jagdalpur-bastar-tour",
+  },
   { label: "Dantewada Taxi", href: "/taxi-service-in-dantewada" },
   { label: "Kondagaon Cab", href: "/taxi-service-in-kondagaon" },
   { label: "Local Hourly Rental", href: "/car-rental/jagdalpur" },
@@ -346,13 +404,13 @@ const LOCAL_AREAS = [
 ];
 
 /* =========================================================
-   VEHICLES
+   VEHICLES (SYNCED WITH CENTRAL FARE ENGINE RATES)
 ========================================================= */
 
 const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "AC Sedan • Best Value",
+    type: `AC Sedan • Starts @ ₹${SEDAN_RATE}/km`,
     image: "/dezire.png",
     details: [
       "4+1 Seats",
@@ -363,7 +421,7 @@ const VEHICLES = [
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "7-Seater MUV • Bastar Favorite",
+    type: `7-Seater MUV • Starts @ ₹${ERTIGA_RATE}/km`,
     image: "/ertiga.png",
     details: [
       "6+1 Seats",
@@ -374,7 +432,7 @@ const VEHICLES = [
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV • Ghat Comfort",
+    type: `Premium SUV • Starts @ ₹${CRYSTA_RATE}/km`,
     image: "/crysta.png",
     details: [
       "6+1 / 7+1 Seats",
@@ -392,7 +450,9 @@ const VEHICLES = [
 const FAQS = [
   {
     q: "How much is the one-way taxi fare from Jagdalpur to Raipur and Mana Airport?",
-    a: "Jagdalpur to Raipur (approx. 300 km via NH-30 Keshkal, Kanker & Dhamtari, ~6–6.5 hours) is available 24/7 as a dedicated one-way drop with zero return fare in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 92441 37353.",
+    a: `Jagdalpur to Raipur (~300 km via NH-30 Keshkal, Kanker & Dhamtari, ~6–6.5 hours) starts @ ${
+      FARE_JAGDALPUR_RAIPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } for Maruti Swift Dzire (including 10% B2C online discount) with zero return fare. Ertiga and Innova Crysta are also available 24/7 — call +91 92441 37353.`,
   },
   {
     q: "Can I book a full-day Bastar sightseeing cab from Jagdalpur for Chitrakote & Tirathgarh?",
@@ -404,11 +464,11 @@ const FAQS = [
   },
   {
     q: "Do you offer corporate & monthly cab services for NMDC Nagarnar Steel Plant?",
-    a: "Yes. Khatu Rides Travels Co. supplies verified commercial AC sedans and SUVs (Dzire, Ertiga, Innova Crysta) with 100% GST billing for NMDC Nagarnar Steel Plant engineers, auditors, vendors, and visiting executives.",
+    a: "Yes. Khatu Rides Travels Co. supplies verified commercial AC sedans and SUVs (Dzire, Ertiga, Innova Crysta) with GST billing for NMDC Nagarnar Steel Plant engineers, auditors, vendors, and visiting executives.",
   },
   {
     q: "Can I book a cab from Jagdalpur to Dantewada, Bacheli, Kirandul, Kondagaon, or Kanker?",
-    a: "Yes! Daily one-way and round-trip cabs operate from Jagdalpur to Kondagaon (70 km), Dantewada (85 km), Bacheli–Kirandul (125 km), Kanker (165 km), Narayanpur, Sukma, and Bijapur.",
+    a: "Yes! Daily one-way and round-trip cabs operate from Jagdalpur to Kondagaon (~70 km), Dantewada (~85 km), Bacheli–Kirandul (~125 km), Kanker (~165 km), Narayanpur, Sukma, and Bijapur.",
   },
   {
     q: "Which vehicle is best for Keshkal Ghat & Bastar waterfall tours from Jagdalpur?",
@@ -487,14 +547,14 @@ function ExpandableFloatingActions() {
 }
 
 /* =========================================================
-   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL + STARTING FARE)
 ========================================================= */
 
 export const metadata: Metadata = {
-  title:
-    "Jagdalpur Taxi Service | #1 Cab Booking, Bastar Sightseeing, Chitrakote & Raipur Cabs",
-  description:
-    "Book 24/7 Jagdalpur Taxi Service, Bastar tour packages & Jagdalpur Airport cabs with Khatu Rides Travels Co. Lowest one-way & round-trip fares from Jagdalpur to Raipur, Chitrakote, Tirathgarh, Dantewada, Kondagaon & NMDC Nagarnar in Dzire, Ertiga & Innova Crysta. Call +91 92441 37353.",
+  title: `Jagdalpur Taxi Service @ ₹${SEDAN_RATE}/km | Bastar Sightseeing, Chitrakote & Raipur Cabs`,
+  description: `Book 24/7 Jagdalpur Taxi Service, Bastar tour packages & Jagdalpur Airport cabs starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with ${BUSINESS_NAME}. One-way fares from Jagdalpur to Raipur (${
+    FARE_JAGDALPUR_RAIPUR?.startingFareFormatted ?? ""
+  }), Chitrakote, Tirathgarh, Dantewada & NMDC Nagarnar with zero hidden charges. Call +91 92441 37353.`,
   keywords: [
     "Jagdalpur taxi service",
     "best taxi service in Jagdalpur",
@@ -519,9 +579,14 @@ export const metadata: Metadata = {
       "en-IN": PAGE_URL,
     },
   },
+  other: {
+    "geo.region": "IN-CT",
+    "geo.placename": "Jagdalpur, Bastar, Chitrakote, Chhattisgarh, India",
+    "geo.position": "19.0748;82.0085",
+    ICBM: "19.0748, 82.0085",
+  },
   openGraph: {
-    title:
-      "Jagdalpur Taxi Service | Bastar Sightseeing & Raipur Outstation Cabs - Khatu Rides",
+    title: `Jagdalpur Taxi Service @ ₹${SEDAN_RATE}/km | Bastar Sightseeing & Raipur Outstation Cabs - Khatu Rides`,
     description:
       "24/7 one-way, round-trip, Jagdalpur Airport, NMDC Nagarnar & Bastar Chitrakote tour cabs with zero hidden charges.",
     url: PAGE_URL,
@@ -540,8 +605,7 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "Jagdalpur Taxi Service | Bastar Tour & Raipur Cabs - Khatu Rides",
-    description:
-      "Book 24/7 AC cabs from Jagdalpur for Raipur, Chitrakote, Tirathgarh, Dantewada & NMDC Nagarnar.",
+    description: `Book 24/7 AC cabs starting @ ₹${SEDAN_RATE}/km from Jagdalpur for Raipur, Chitrakote, Tirathgarh, Dantewada & NMDC Nagarnar.`,
     images: [OG_IMAGE],
   },
   robots: {
@@ -568,7 +632,7 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${PAGE_URL}#webpage`,
       url: PAGE_URL,
-      name: "Jagdalpur Taxi Service | #1 Cab Booking, Bastar Sightseeing, Chitrakote & Raipur Cabs",
+      name: `Jagdalpur Taxi Service @ ₹${SEDAN_RATE}/km | Bastar Sightseeing, Chitrakote & Raipur Cabs`,
       description:
         "24/7 Jagdalpur taxi service, Bastar sightseeing cabs, Jagdalpur Airport transfers, NMDC Nagarnar corporate cabs, and Raipur one-way taxis.",
       inLanguage: "en-IN",
@@ -578,8 +642,15 @@ const structuredData = {
       about: {
         "@id": `${PAGE_URL}#service`,
       },
+      mainEntity: {
+        "@id": `${PAGE_URL}#business`,
+      },
       breadcrumb: {
         "@id": `${PAGE_URL}#breadcrumb`,
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "h2", "main p"],
       },
     },
     {
@@ -615,7 +686,7 @@ const structuredData = {
       email: "khaturides@gmail.com",
       image: OG_IMAGE,
       logo: `${SITE_URL}/logo.png`,
-      priceRange: "₹₹",
+      priceRange: `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
       parentOrganization: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -680,13 +751,22 @@ const structuredData = {
       serviceType: "Taxi & Outstation Cab Service",
       url: PAGE_URL,
       provider: {
-        "@id": `${SITE_URL}/#organization`,
+        "@id": `${PAGE_URL}#business`,
       },
       areaServed: [
         { "@type": "City", name: "Jagdalpur" },
         { "@type": "AdministrativeArea", name: "Bastar" },
         { "@type": "State", name: "Chhattisgarh" },
       ],
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "INR",
+        lowPrice: String(SEDAN_RATE),
+        highPrice: String(CRYSTA_RATE),
+        availability: "https://schema.org/InStock",
+        offerCount: "3",
+        url: PAGE_URL,
+      },
     },
     {
       "@type": "FAQPage",
@@ -763,7 +843,7 @@ export default function JagdalpurCabPage() {
                   className="h-3.5 w-3.5 animate-spin text-amber-300"
                   style={{ animationDuration: "8s" }}
                 />
-                #1 Jagdalpur Taxi Service • Bastar Sightseeing, Chitrakote &amp; Raipur
+                Jagdalpur Taxi Service • Starts @ ₹{SEDAN_RATE}/km • Chitrakote &amp; Raipur
               </div>
 
               <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
@@ -774,9 +854,10 @@ export default function JagdalpurCabPage() {
               </h1>
 
               <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
-                Book 24/7 one-way cabs, Bastar waterfall tour packages &amp;
-                Jagdalpur Airport pickups to Raipur, Chitrakote, Tirathgarh,
-                Dantewada, Kondagaon &amp; NMDC Nagarnar.
+                Book 24/7 one-way cabs starting @ ₹{SEDAN_RATE}/km (Dzire), ₹
+                {ERTIGA_RATE}/km (Ertiga) &amp; ₹{CRYSTA_RATE}/km (Crysta) for
+                Bastar waterfall tours &amp; Jagdalpur Airport pickups to
+                Raipur, Chitrakote, Tirathgarh, Dantewada &amp; NMDC Nagarnar.
               </p>
 
               {/* Quick Action Bar */}
@@ -816,7 +897,7 @@ export default function JagdalpurCabPage() {
             <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
               {[
                 ["4.9 ★", "Google Verified Rating"],
-                ["₹0", "Return Fare on One-Way"],
+                [`₹${SEDAN_RATE}/km`, "Starting One-Way Rate"],
                 ["24×7", "Airport & Station Pickup"],
                 ["50+", "Bastar & CG Hubs"],
               ].map(([stat, label]) => (
@@ -905,8 +986,14 @@ export default function JagdalpurCabPage() {
                       </div>
                     </div>
 
-                    {/* Distance & Highway Pill */}
+                    {/* Starting Fare, Distance & Highway Pills */}
                     <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      {hub.startingFare && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-white">
+                          <IndianRupee size={11} />
+                          Starts @ {hub.startingFare}
+                        </span>
+                      )}
                       <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
                         {hub.distance}
                       </span>
@@ -947,7 +1034,11 @@ export default function JagdalpurCabPage() {
                     </Link>
                     <TrackedWhatsAppButton
                       href={waLink(
-                        `Namaste Khatu Rides, mujhe Jagdalpur se ${hub.name} ke liye cab book karni hai. Please available vehicles aur fare share karein.`
+                        `Namaste Khatu Rides, mujhe Jagdalpur se ${hub.name} ke liye cab book karni hai${
+                          hub.startingFare
+                            ? ` (Starting @ ${hub.startingFare})`
+                            : ""
+                        }. Please available vehicles aur fare share karein.`
                       )}
                       className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
                     >
@@ -1379,7 +1470,7 @@ export default function JagdalpurCabPage() {
                 {
                   icon: WalletCards,
                   title: "Zero Return Fare",
-                  text: "Pay strictly for one-way drops from Jagdalpur to Raipur, Dhamtari & Bhilai.",
+                  text: `Starts @ ₹${SEDAN_RATE}/km for one-way drops from Jagdalpur to Raipur, Dhamtari & Bhilai.`,
                 },
                 {
                   icon: Clock3,
@@ -1389,7 +1480,7 @@ export default function JagdalpurCabPage() {
                 {
                   icon: Zap,
                   title: "GST Corporate Billing",
-                  text: "Proper GST invoices for NMDC Nagarnar engineers, auditors, banks & corporates.",
+                  text: "GST invoices for NMDC Nagarnar engineers, auditors, banks & corporates.",
                 },
               ].map((item) => {
                 const Icon = item.icon;

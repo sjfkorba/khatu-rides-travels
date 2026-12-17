@@ -5,6 +5,8 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 
 import RouteHero from "@/components/RouteHero";
+import RouteStartingFareCard from "@/components/RouteStartingFareCard";
+import { getRouteFareSummary, formatINR } from "@/lib/routeFareHelper";
 import { PHONE } from "@/components/data";
 import Navbar from "@/components/landing/Navbar";
 import FloatingContact from "@/components/FloatingContact";
@@ -842,7 +844,7 @@ function getRelatedRoutes(resolved: ResolvedRoute) {
 }
 
 /* =========================================================
-   METADATA (CANONICAL-SAFE SEO, AEO & GEO)
+   METADATA (CANONICAL-SAFE SEO, STARTING FARE, AEO & GEO)
 ========================================================= */
 
 export async function generateMetadata({
@@ -872,15 +874,29 @@ export async function generateMetadata({
     activePhoneDisplay,
   } = resolved;
 
+  const fareSummary = getRouteFareSummary(
+    originHub.slug,
+    destinationHub.slug,
+    origin,
+    destination
+  );
+
   const regionTag =
     involvesKorba || involvesRaipur ? " (Chhattisgarh)" : "";
 
   // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `${origin} to ${destination} Taxi${regionTag} | One-Way & Outstation Cab`;
+  const title = fareSummary
+    ? `${origin} to ${destination} Cab @ ${fareSummary.startingFareFormatted} | One-Way Taxi & Zero Hidden Charges`
+    : `${origin} to ${destination} Taxi${regionTag} | One-Way & Outstation Cab`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
-  const factSnippet = facts
-    ? ` Distance: ${facts.distance} (${facts.duration}).`
+  const distanceText =
+    fareSummary?.distanceLabel ?? facts?.distance ?? "";
+  const durationText =
+    fareSummary?.durationLabel ?? facts?.duration ?? "";
+
+  const factSnippet = distanceText
+    ? ` Distance: ${distanceText}${durationText ? ` (${durationText})` : ""}.`
     : "";
 
   const localityHint =
@@ -890,7 +906,13 @@ export async function generateMetadata({
       ? " Pickup from Swami Vivekananda Airport (Mana), Raipur Station, Telibandha & Nava Raipur."
       : "";
 
-  const description = `Book 24/7 ${origin} to ${destination} one-way taxi & round-trip AC cabs (Dzire, Ertiga, Innova Crysta) with ${BUSINESS_NAME}.${factSnippet}${localityHint} Call ${activePhoneDisplay}.`;
+  const description = fareSummary
+    ? `Book 24/7 ${origin} to ${destination} one-way taxi starting @ ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
+        fareSummary.faresByVehicle.ertiga.oneWay
+      )} (Ertiga) & ${formatINR(
+        fareSummary.faresByVehicle.crysta.oneWay
+      )} (Crysta).${factSnippet} Zero return fare & zero hidden charges. Call ${activePhoneDisplay}.`
+    : `Book 24/7 ${origin} to ${destination} one-way taxi & round-trip AC cabs (Dzire, Ertiga, Innova Crysta) with ${BUSINESS_NAME}.${factSnippet}${localityHint} Zero hidden charges. Call ${activePhoneDisplay}.`;
 
   // Strictly bound to this exact route's non-www URL so GSC never flags canonical conflicts
   const canonical = `${SITE_URL}/cab-service/${canonicalSlug}`;
@@ -1019,6 +1041,20 @@ export default async function DynamicRoutePage({
     activeWhatsapp,
   } = resolved;
 
+  const fareSummary = getRouteFareSummary(
+    originHub.slug,
+    destinationHub.slug,
+    origin,
+    destination
+  );
+
+  const displayDistance =
+    fareSummary?.distanceLabel ?? facts?.distance ?? null;
+  const displayDuration =
+    fareSummary?.durationLabel ?? facts?.duration ?? null;
+  const displayHighway =
+    fareSummary?.highwayCorridor ?? facts?.highway ?? null;
+
   const canonical = `${SITE_URL}/cab-service/${canonicalSlug}`;
   const relatedRoutes = getRelatedRoutes(resolved);
   const geoMeta =
@@ -1030,7 +1066,14 @@ export default async function DynamicRoutePage({
     };
 
   const faqs = [
-    ...(facts
+    ...(fareSummary
+      ? [
+          {
+            question: `What is the starting taxi fare, distance, and travel time from ${origin} to ${destination}?`,
+            answer: `One-way cab fare from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(fareSummary.faresByVehicle.ertiga.oneWay)} for Maruti Ertiga, and ${formatINR(fareSummary.faresByVehicle.crysta.oneWay)} for Toyota Innova Crysta (including 10% B2C online booking discount). The road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}), taking ${fareSummary.durationLabel} with zero return fare and zero hidden charges.`,
+          },
+        ]
+      : facts
       ? [
           {
             question: `What is the distance and travel time from ${origin} to ${destination} by taxi?`,
@@ -1040,7 +1083,7 @@ export default async function DynamicRoutePage({
       : []),
     {
       question: `Do you provide one-way cabs from ${origin} to ${destination}?`,
-      answer: `Yes! ${BUSINESS_NAME} specializes in dedicated one-way drops. You pay only for the single-side journey from ${origin} to ${destination}, saving you from return fare charges.`,
+      answer: `Yes! ${BUSINESS_NAME} specializes in dedicated one-way drops. You pay only for the single-side journey from ${origin} to ${destination}, saving you from return fare charges with zero hidden charges.`,
     },
     ...(involvesKorba
       ? [
@@ -1069,8 +1112,9 @@ export default async function DynamicRoutePage({
   ];
 
   // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Page-scoped LocalBusiness + TravelAgency with AggregateRating bound strictly
-  // to this route's canonical URL so Google displays 4.9★ stars with zero canonical errors.
+  // Page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
+  // bound strictly to this route's canonical URL so Google displays 4.9★ stars + starting price
+  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -1078,7 +1122,9 @@ export default async function DynamicRoutePage({
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: `${origin} to ${destination} Taxi | One-Way & Outstation Cab | ${BUSINESS_NAME}`,
+        name: fareSummary
+          ? `${origin} to ${destination} Cab @ ${fareSummary.startingFareFormatted} | ${BUSINESS_NAME}`
+          : `${origin} to ${destination} Taxi | One-Way & Outstation Cab | ${BUSINESS_NAME}`,
         description: `24/7 one-way, round-trip, and outstation cab service from ${origin} to ${destination} by ${BUSINESS_NAME}.`,
         inLanguage: "en-IN",
         isPartOf: {
@@ -1131,7 +1177,9 @@ export default async function DynamicRoutePage({
         logo: `${SITE_URL}/logo.png`,
         telephone: activePhoneTel,
         email: "khaturides@gmail.com",
-        priceRange: "₹₹",
+        priceRange: fareSummary
+          ? `${fareSummary.startingFareFormatted} - ${formatINR(fareSummary.highFare)}`
+          : "₹₹",
         parentOrganization: {
           "@id": `${SITE_URL}/#organization`,
         },
@@ -1144,10 +1192,15 @@ export default async function DynamicRoutePage({
         },
         address: {
           "@type": "PostalAddress",
-          streetAddress: involvesRaipur && !involvesKorba ? "Mana Airport & Station Road Hub" : "Bus Stand Road",
-          addressLocality: involvesRaipur && !involvesKorba ? "Raipur" : "Korba",
+          streetAddress:
+            involvesRaipur && !involvesKorba
+              ? "Mana Airport & Station Road Hub"
+              : "Bus Stand Road",
+          addressLocality:
+            involvesRaipur && !involvesKorba ? "Raipur" : "Korba",
           addressRegion: "Chhattisgarh",
-          postalCode: involvesRaipur && !involvesKorba ? "492001" : "495684",
+          postalCode:
+            involvesRaipur && !involvesKorba ? "492001" : "495684",
           addressCountry: "IN",
         },
         geo: {
@@ -1204,11 +1257,19 @@ export default async function DynamicRoutePage({
           })),
         ],
         description: `Book reliable 24/7 one-way, round-trip, and outstation AC cabs from ${origin} to ${destination}${
-          facts ? ` (${facts.distance}, ${facts.duration})` : ""
-        } with verified drivers and transparent fares.`,
+          displayDistance
+            ? ` (${displayDistance}${displayDuration ? `, ${displayDuration}` : ""})`
+            : ""
+        } with verified drivers and zero hidden charges.`,
         offers: {
           "@type": "AggregateOffer",
           priceCurrency: "INR",
+          ...(fareSummary
+            ? {
+                lowPrice: String(fareSummary.startingFare),
+                highPrice: String(fareSummary.highFare),
+              }
+            : {}),
           availability: "https://schema.org/InStock",
           offerCount: "3",
           url: canonical,
@@ -1220,6 +1281,9 @@ export default async function DynamicRoutePage({
             {
               "@type": "Offer",
               priceCurrency: "INR",
+              ...(fareSummary
+                ? { price: String(fareSummary.faresByVehicle.sedan.oneWay) }
+                : {}),
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
@@ -1229,6 +1293,9 @@ export default async function DynamicRoutePage({
             {
               "@type": "Offer",
               priceCurrency: "INR",
+              ...(fareSummary
+                ? { price: String(fareSummary.faresByVehicle.ertiga.oneWay) }
+                : {}),
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
@@ -1238,6 +1305,9 @@ export default async function DynamicRoutePage({
             {
               "@type": "Offer",
               priceCurrency: "INR",
+              ...(fareSummary
+                ? { price: String(fareSummary.faresByVehicle.crysta.oneWay) }
+                : {}),
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
@@ -1317,7 +1387,11 @@ export default async function DynamicRoutePage({
   ];
 
   const whatsappMessage = encodeURIComponent(
-    `Hello ${BUSINESS_NAME}, I want to book a cab.\n\nFrom: ${origin}\nTo: ${destination}\n\nPlease share vehicle availability and best one-way/round-trip fare.`
+    `Hello ${BUSINESS_NAME}, I want to book a cab.\n\nFrom: ${origin}\nTo: ${destination}${
+      fareSummary
+        ? `\nEst. Starting Fare: ${fareSummary.startingFareFormatted} (${fareSummary.distanceLabel})`
+        : ""
+    }\n\nPlease share vehicle availability and best one-way/round-trip fare.`
   );
   const whatsappUrl = `https://wa.me/${activeWhatsapp}?text=${whatsappMessage}`;
 
@@ -1344,9 +1418,11 @@ export default async function DynamicRoutePage({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center divide-x divide-white/20">
               <div className="px-2">
-                <p className="text-2xl md:text-3xl font-black text-amber-400">10K+</p>
+                <p className="text-2xl md:text-3xl font-black text-amber-400">
+                  {fareSummary ? fareSummary.startingFareFormatted : "10K+"}
+                </p>
                 <p className="text-xs md:text-sm font-semibold uppercase tracking-wider mt-1 text-slate-300">
-                  Happy Customers
+                  {fareSummary ? "Starting One-Way Fare" : "Happy Customers"}
                 </p>
               </div>
               <div className="px-2">
@@ -1371,6 +1447,18 @@ export default async function DynamicRoutePage({
           </div>
         </div>
 
+        {/* LIVE STARTING FARE & VEHICLE BREAKDOWN TABLE */}
+        {fareSummary && (
+          <RouteStartingFareCard
+            origin={origin}
+            destination={destination}
+            fareSummary={fareSummary}
+            phoneTel={activePhoneTel}
+            phoneDisplay={activePhoneDisplay}
+            whatsappNumber={activeWhatsapp}
+          />
+        )}
+
         {/* ROUTE OVERVIEW */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-20">
           <div className="flex flex-col lg:flex-row gap-12 items-center">
@@ -1391,44 +1479,53 @@ export default async function DynamicRoutePage({
                 never been easier. At {BUSINESS_NAME}, we specialize in safe
                 intercity travel across Chhattisgarh and neighbouring states.
                 Whether you need a{" "}
-                <strong className="text-slate-800">One-Way Drop</strong>, a{" "}
-                <strong className="text-slate-800">Round Trip</strong>, or an{" "}
+                <strong className="text-slate-800">One-Way Drop</strong>
+                {fareSummary
+                  ? ` (starting @ ${fareSummary.startingFareFormatted})`
+                  : ""}
+                , a <strong className="text-slate-800">Round Trip</strong>, or an{" "}
                 <strong className="text-slate-800">
                   Airport / Railway Transfer
                 </strong>
-                , we provide clean AC taxis at transparent pricing.
+                , we provide clean AC taxis with zero hidden charges.
               </p>
 
-              {facts && (
+              {(displayDistance || displayDuration) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                    <Navigation className="w-5 h-5 text-amber-500 shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold uppercase text-slate-400">
-                        Road Distance
-                      </p>
-                      <p className="text-sm font-black text-slate-900">
-                        {facts.distance}
-                      </p>
+                  {displayDistance && (
+                    <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                      <Navigation className="w-5 h-5 text-amber-500 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold uppercase text-slate-400">
+                          Road Distance
+                        </p>
+                        <p className="text-sm font-black text-slate-900">
+                          {displayDistance}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
-                    <Clock className="w-5 h-5 text-amber-500 shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold uppercase text-slate-400">
-                        Est. Travel Time
-                      </p>
-                      <p className="text-sm font-black text-slate-900">
-                        {facts.duration}
-                      </p>
+                  )}
+                  {displayDuration && (
+                    <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-slate-200 shadow-sm">
+                      <Clock className="w-5 h-5 text-amber-500 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold uppercase text-slate-400">
+                          Est. Travel Time
+                        </p>
+                        <p className="text-sm font-black text-slate-900">
+                          {displayDuration}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               )}
 
               <ul className="space-y-3 mt-4">
                 {[
-                  `Direct One-Way Taxis from ${origin} to ${destination}`,
+                  `Direct One-Way Taxis from ${origin} to ${destination}${
+                    fareSummary ? ` starting @ ${fareSummary.startingFareFormatted}` : ""
+                  }`,
                   "Flexible Round-Trip Outstation & Corporate PSU Packages",
                   "Verified, Experienced & Polite Highway Chauffeurs",
                   "Doorstep Pickup and Exact Drop Locations 24/7",
@@ -1445,9 +1542,16 @@ export default async function DynamicRoutePage({
             <div className="lg:w-1/2 w-full">
               <div className="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-100 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/10 rounded-bl-full -z-0" />
-                <h2 className="text-2xl font-black text-slate-900 mb-8 relative z-10">
-                  Route Highlights
-                </h2>
+                <div className="flex items-center justify-between gap-2 mb-8 relative z-10">
+                  <h2 className="text-2xl font-black text-slate-900">
+                    Route Highlights
+                  </h2>
+                  {fareSummary && (
+                    <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800">
+                      Starts @ {fareSummary.startingFareFormatted}
+                    </span>
+                  )}
+                </div>
 
                 <div className="relative border-l-4 border-dashed border-slate-200 ml-4 pl-8 space-y-10 py-2">
                   <div className="relative">
@@ -1473,10 +1577,10 @@ export default async function DynamicRoutePage({
                   </div>
                 </div>
 
-                {facts && (
+                {displayHighway && (
                   <p className="mt-6 text-xs font-semibold text-slate-500">
                     Preferred Highway Corridor:{" "}
-                    <span className="text-slate-800">{facts.highway}</span>
+                    <span className="text-slate-800">{displayHighway}</span>
                   </p>
                 )}
 
@@ -1487,7 +1591,13 @@ export default async function DynamicRoutePage({
                       Available AC Fleet
                     </p>
                     <p className="text-slate-900 font-semibold">
-                      Sedan (Swift Dzire) | SUV (Ertiga / Innova Crysta)
+                      {fareSummary
+                        ? `Dzire (${fareSummary.startingFareFormatted}) | Ertiga (${formatINR(
+                            fareSummary.faresByVehicle.ertiga.oneWay
+                          )}) | Crysta (${formatINR(
+                            fareSummary.faresByVehicle.crysta.oneWay
+                          )})`
+                        : "Sedan (Swift Dzire) | SUV (Ertiga / Innova Crysta)"}
                     </p>
                   </div>
                 </div>

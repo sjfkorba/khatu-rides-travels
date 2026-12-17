@@ -6,10 +6,10 @@ import {
   ArrowRight,
   Building2,
   Car,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   Factory,
+  IndianRupee,
   MapPin,
   Phone,
   Plane,
@@ -29,6 +29,8 @@ import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
+import { VEHICLES as ENGINE_VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary } from "@/lib/routeFareHelper";
 
 /* =========================================================
    SITE & DURG-BHILAI HUB CONFIGURATION (SYNCED WITH app/layout.tsx)
@@ -46,12 +48,48 @@ const KORBA_PHONE_DISPLAY = "+91 98936 94232";
 const WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
+const SEDAN_RATE = ENGINE_VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = ENGINE_VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = ENGINE_VEHICLES.crysta.oneWayB2CRate;
+
+// Live Central Fare Engine Computation for Top Durg-Bhilai Corridors
+const FARE_BHILAI_RAIPUR = getRouteFareSummary(
+  "bhilai",
+  "raipur",
+  "Bhilai",
+  "Raipur"
+);
+const FARE_BHILAI_AIRPORT = getRouteFareSummary(
+  "bhilai",
+  "raipur-airport",
+  "Bhilai",
+  "Raipur Airport"
+);
+const FARE_BHILAI_KORBA = getRouteFareSummary(
+  "bhilai",
+  "korba",
+  "Bhilai",
+  "Korba"
+);
+const FARE_BHILAI_NAGPUR = getRouteFareSummary(
+  "bhilai",
+  "nagpur",
+  "Bhilai",
+  "Nagpur"
+);
+const FARE_BHILAI_GARHWA = getRouteFareSummary(
+  "bhilai",
+  "garhwa",
+  "Bhilai",
+  "Garhwa"
+);
+
 function waLink(message: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, mujhe Durg-Bhilai se taxi book karni hai. Please available vehicles aur one-way/round-trip fare details share karein.";
+  "Namaste Khatu Rides Travels Co., mujhe Durg-Bhilai se taxi book karni hai. Please available vehicles aur one-way/round-trip fare details share karein.";
 
 /* =========================================================
    WHATSAPP ICON
@@ -71,7 +109,7 @@ function WhatsAppIcon({ size = 20 }: { size?: number }) {
         fill="currentColor"
       />
       <path
-        d="M11.05 9.85c.25-.28.53-.3.77-.3.2 0 .42 0 .61.01.2.01.46-.08.72.47.26.56.9 2.19.98 2.35.08.16.13.35.02.56-.1.2-.15.35-.3.54-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.07 1.3 2.37 1.45.3.15.48.13.66-.08.18-.2.76-.89.96-1.2.2-.31.4-.25.67-.15.28.1 1.75.83 205.98.3.15.5.23.57.36.08.13.08.77-.18 1.5-.25.72-1.47 1.38-2.03 1.46-.52.08-1.18.12-1.9-.12-.44-.15-1-.32-1.72-.64-3.03-1.3-5-4.33-5.15-4.53-.15-.2-1.23-1.64-1.23-3.13 0-1.48.77-2.2 1.05-2.5Z"
+        d="M11.05 9.85c.25-.28.53-.3.77-.3.2 0 .42 0 .61.01.2.01.46-.08.72.47.26.56.9 2.19.98 2.35.08.16.13.35.02.56-.1.2-.15.35-.3.54-.15.18-.31.4-.45.53-.15.15-.3.31-.13.61.17.3.76 1.25 1.63 2.02 1.12.99 2.07 1.3 2.37 1.45.3.15.48.13.66-.08.18-.2.76-.89.96-1.2.2-.31.4-.25.67-.15.28.1 1.75.83 2.05.98.3.15.5.23.57.36.08.13.08.77-.18 1.5-.25.72-1.47 1.38-2.03 1.46-.52.08-1.18.12-1.9-.12-.44-.15-1-.32-1.72-.64-3.03-1.3-5-4.33-5.15-4.53-.15-.2-1.23-1.64-1.23-3.13 0-1.48.77-2.2 1.05-2.5Z"
         fill="white"
       />
     </svg>
@@ -86,15 +124,27 @@ const MAJOR_HUBS = [
   {
     name: "Raipur & Mana Airport",
     slug: "raipur",
-    distance: "35 - 52 km • ~45 - 65 mins",
+    distance: FARE_BHILAI_AIRPORT
+      ? `${FARE_BHILAI_AIRPORT.distanceLabel} • ${FARE_BHILAI_AIRPORT.durationLabel}`
+      : "~35 - 52 km • ~45 - 65 mins",
+    startingFare:
+      FARE_BHILAI_RAIPUR?.startingFareFormatted ??
+      FARE_BHILAI_AIRPORT?.startingFareFormatted ??
+      null,
     highway: "via NH-53 (Kumhari & Tatibandh)",
     region: "Capital & Airport Corridor",
     routeHref: "/cab-service/bhilai-to-raipur",
     description:
       "Rapid 24/7 Durg & Bhilai to Swami Vivekananda Airport (Mana), Raipur Junction, AIIMS Tatibandh & Nava Raipur Mantralaya one-way and round-trip cabs.",
     subHubs: [
-      { label: "Raipur Airport", href: "/airport-taxi/bhilai-to-raipur-airport" },
-      { label: "Durg → Airport", href: "/airport-taxi/durg-to-raipur-airport" },
+      {
+        label: "Raipur Airport",
+        href: "/airport-taxi/bhilai-to-raipur-airport",
+      },
+      {
+        label: "Durg → Airport",
+        href: "/airport-taxi/durg-to-raipur-airport",
+      },
       { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
       { label: "Raipur Taxi", href: "/taxi-service-in-raipur" },
     ],
@@ -102,7 +152,8 @@ const MAJOR_HUBS = [
   {
     name: "Bilaspur & High Court",
     slug: "bilaspur",
-    distance: "155 - 165 km • ~3 hrs",
+    distance: "~155 - 165 km • ~3 hrs",
+    startingFare: null,
     highway: "via Raipur Bypass & NH-130",
     region: "Judicial & Railway Hub",
     routeHref: "/cab-service/bhilai-to-bilaspur",
@@ -118,7 +169,10 @@ const MAJOR_HUBS = [
   {
     name: "Korba & BALCO Belt",
     slug: "korba",
-    distance: "240 - 245 km • ~5 hrs",
+    distance: FARE_BHILAI_KORBA
+      ? `${FARE_BHILAI_KORBA.distanceLabel} • ${FARE_BHILAI_KORBA.durationLabel}`
+      : "~240 - 245 km • ~5 hrs",
+    startingFare: FARE_BHILAI_KORBA?.startingFareFormatted ?? null,
     highway: "via Bilaspur NH-130 & Champa",
     region: "Power & Industrial Corridor",
     routeHref: "/cab-service/bhilai-to-korba",
@@ -135,7 +189,8 @@ const MAJOR_HUBS = [
   {
     name: "Rajnandgaon & Dongargarh",
     slug: "rajnandgaon",
-    distance: "32 - 68 km • ~45 - 85 mins",
+    distance: "~32 - 68 km • ~45 - 85 mins",
+    startingFare: null,
     highway: "via NH-53 (Pulgaon & Somni)",
     region: "Western CG & Temple Circuit",
     routeHref: "/cab-service/durg-to-rajnandgaon",
@@ -150,7 +205,10 @@ const MAJOR_HUBS = [
   {
     name: "Nagpur & Gondia (MH)",
     slug: "nagpur",
-    distance: "245 km • ~4.5 - 5 hrs",
+    distance: FARE_BHILAI_NAGPUR
+      ? `${FARE_BHILAI_NAGPUR.distanceLabel} • ${FARE_BHILAI_NAGPUR.durationLabel}`
+      : "~245 km • ~4.5 - 5 hrs",
+    startingFare: FARE_BHILAI_NAGPUR?.startingFareFormatted ?? null,
     highway: "via Rajnandgaon, Deori & NH-53",
     region: "Maharashtra Interstate Highway",
     routeHref: "/outstation-cabs/bhilai-to-nagpur",
@@ -165,7 +223,8 @@ const MAJOR_HUBS = [
   {
     name: "Kawardha & Bhoramdeo",
     slug: "kawardha",
-    distance: "115 - 135 km • ~2.5 hrs",
+    distance: "~115 - 135 km • ~2.5 hrs",
+    startingFare: null,
     highway: "via Bemetara & Kawardha Road",
     region: "Weekend Heritage & Temple Tour",
     routeHref: "/tourist-taxi/bhilai-to-bhoramdeo",
@@ -180,7 +239,8 @@ const MAJOR_HUBS = [
   {
     name: "Jagdalpur & Bastar",
     slug: "jagdalpur",
-    distance: "325 km • ~6.5 hrs",
+    distance: "~325 km • ~6.5 hrs",
+    startingFare: null,
     highway: "via Dhamtari, Kanker & Keshkal (NH-30)",
     region: "Bastar & Chitrakote Gateway",
     routeHref: "/cab-service/bhilai-to-jagdalpur",
@@ -196,7 +256,8 @@ const MAJOR_HUBS = [
   {
     name: "Raigarh, Sambalpur & Jharsuguda",
     slug: "raigarh",
-    distance: "285 - 350 km • ~5.5 - 6.5 hrs",
+    distance: "~285 - 350 km • ~5.5 - 6.5 hrs",
+    startingFare: null,
     highway: "via Raipur, Saraipali & NH-53",
     region: "Eastern Industrial & Odisha Belt",
     routeHref: "/cab-service/bhilai-to-raigarh",
@@ -211,7 +272,10 @@ const MAJOR_HUBS = [
   {
     name: "Ambikapur & Mainpat",
     slug: "ambikapur",
-    distance: "375 km • ~7.5 hrs",
+    distance: FARE_BHILAI_GARHWA
+      ? `${FARE_BHILAI_GARHWA.distanceLabel} • ${FARE_BHILAI_GARHWA.durationLabel}`
+      : "~375 km • ~7.5 hrs",
+    startingFare: FARE_BHILAI_GARHWA?.startingFareFormatted ?? null,
     highway: "via Bilaspur, Katghora & NH-130",
     region: "North CG & Hill Station Tour",
     routeHref: "/cab-service/bhilai-to-ambikapur",
@@ -271,8 +335,7 @@ const SERVICES = [
     icon: Route,
     title: "One-Way Taxi Service",
     href: "/one-way-taxi/bhilai",
-    description:
-      "Pay strictly for one side from Durg & Bhilai to Raipur, Bilaspur, Korba, Rajnandgaon, Raigarh & Nagpur with zero return fare.",
+    description: `Pay strictly for one side from Durg & Bhilai starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with zero return fare.`,
   },
   {
     icon: Plane,
@@ -300,7 +363,7 @@ const SERVICES = [
     title: "Corporate, BSP & Borai Fleet",
     href: "/corporate-taxi/bhilai",
     description:
-      "100% GST-compliant invoicing and monthly car attachments for Bhilai Steel Plant (BSP) vendors, Hathkhoj, Borai & IIT Bhilai.",
+      "GST-compliant invoicing and monthly car attachments for Bhilai Steel Plant (BSP) vendors, Hathkhoj, Borai & IIT Bhilai.",
   },
   {
     icon: Factory,
@@ -320,8 +383,14 @@ const TRAVEL_INTENTS = [
   { label: "Durg Taxi Service", href: "/taxi-service-in-durg" },
   { label: "Bhilai to Raipur Cab", href: "/cab-service/bhilai-to-raipur" },
   { label: "Durg to Raipur Taxi", href: "/cab-service/durg-to-raipur" },
-  { label: "Bhilai to Raipur Airport", href: "/airport-taxi/bhilai-to-raipur-airport" },
-  { label: "Durg to Raipur Airport", href: "/airport-taxi/durg-to-raipur-airport" },
+  {
+    label: "Bhilai to Raipur Airport",
+    href: "/airport-taxi/bhilai-to-raipur-airport",
+  },
+  {
+    label: "Durg to Raipur Airport",
+    href: "/airport-taxi/durg-to-raipur-airport",
+  },
   { label: "Bhilai to Bilaspur Taxi", href: "/cab-service/bhilai-to-bilaspur" },
   { label: "Bhilai to Korba Cab", href: "/cab-service/bhilai-to-korba" },
   { label: "Bhilai to Nagpur Cab", href: "/outstation-cabs/bhilai-to-nagpur" },
@@ -351,13 +420,13 @@ const LOCAL_AREAS = [
 ];
 
 /* =========================================================
-   VEHICLES
+   VEHICLES (SYNCED WITH CENTRAL FARE ENGINE RATES)
 ========================================================= */
 
 const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "AC Sedan • Best Value",
+    type: `AC Sedan • Starts @ ₹${SEDAN_RATE}/km`,
     image: "/dezire.png",
     details: [
       "4+1 Seats",
@@ -368,7 +437,7 @@ const VEHICLES = [
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "7-Seater MUV • Most Popular",
+    type: `7-Seater MUV • Starts @ ₹${ERTIGA_RATE}/km`,
     image: "/ertiga.png",
     details: [
       "6+1 Seats",
@@ -379,7 +448,7 @@ const VEHICLES = [
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV • VIP Comfort",
+    type: `Premium SUV • Starts @ ₹${CRYSTA_RATE}/km`,
     image: "/crysta.png",
     details: [
       "6+1 / 7+1 Seats",
@@ -397,7 +466,11 @@ const VEHICLES = [
 const FAQS = [
   {
     q: "How much is the taxi fare from Durg & Bhilai to Raipur and Swami Vivekananda Airport (Mana)?",
-    a: "Durg and Bhilai to Raipur city is approx. 35–42 km (~45–60 mins) and to Swami Vivekananda Airport (Mana) is approx. 48–55 km via NH-53. Khatu Rides Travels Co. offers 24/7 one-way drops and round-trip cabs in Swift Dzire, Ertiga, and Innova Crysta with zero hidden charges. Use our live Fare Calculator above or call +91 92441 37353.",
+    a: `Durg and Bhilai to Raipur city is about 35–42 km (~45–60 mins, starting @ ${
+      FARE_BHILAI_RAIPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }) and to Swami Vivekananda Airport (Mana) is about 48–55 km via NH-53 (starting @ ${
+      FARE_BHILAI_AIRPORT?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }). Khatu Rides Travels Co. offers 24/7 one-way drops and round-trip cabs in Swift Dzire, Ertiga, and Innova Crysta with zero hidden charges.`,
   },
   {
     q: "Do you provide 24/7 early morning & late-night airport pickups for Durg and Bhilai?",
@@ -405,11 +478,15 @@ const FAQS = [
   },
   {
     q: "Can I book a one-way taxi from Bhilai or Durg to Bilaspur, Korba, or Rajnandgaon?",
-    a: "Yes. We specialize in zero-return-fare one-way drops from Durg-Bhilai to Rajnandgaon (32 km), Dongargarh (68 km), Bilaspur (155 km), Korba (240 km), and Raigarh (285 km).",
+    a: `Yes. We specialize in zero-return-fare one-way drops from Durg-Bhilai to Rajnandgaon (~32 km), Dongargarh (~68 km), Bilaspur (~155 km), Korba (~240 km, starting @ ${
+      FARE_BHILAI_KORBA?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }), and Raigarh (~285 km).`,
   },
   {
     q: "Do you provide interstate cabs from Durg-Bhilai to Nagpur, Gondia, or Jabalpur?",
-    a: "Yes! Nagpur is approx. 245 km (~4.5–5 hours) from Durg-Bhilai via NH-53. All our commercial vehicles carry valid interstate permits for Maharashtra (Nagpur, Gondia) and Madhya Pradesh (Jabalpur, Amarkantak) with transparent toll & tax quotes.",
+    a: `Yes! Nagpur is about 245 km (~4.5–5 hours) from Durg-Bhilai via NH-53 (starting @ ${
+      FARE_BHILAI_NAGPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }). All our commercial vehicles carry valid interstate permits for Maharashtra (Nagpur, Gondia) and Madhya Pradesh (Jabalpur, Amarkantak) with transparent toll & tax quotes.`,
   },
   {
     q: "Do you offer local hourly cab rental in Durg and Bhilai (4hr/40km & 8hr/80km)?",
@@ -421,11 +498,11 @@ const FAQS = [
   },
   {
     q: "Can I book a same-day weekend cab from Durg-Bhilai to Dongargarh or Bhoramdeo Temple?",
-    a: "Yes! Same-day round-trip packages are available for Maa Bamleshwari Temple Dongargarh (68 km) and Bhoramdeo Temple Kawardha (130 km) in Dzire, Ertiga, and Innova Crysta.",
+    a: "Yes! Same-day round-trip packages are available for Maa Bamleshwari Temple Dongargarh (~68 km) and Bhoramdeo Temple Kawardha (~130 km) in Dzire, Ertiga, and Innova Crysta.",
   },
   {
     q: "Is GST billing and monthly car rental available for corporate & BSP vendors in Bhilai-Durg?",
-    a: "Yes, we provide 100% GST-compliant invoices and monthly commercial vehicle attachments for Bhilai Steel Plant (BSP) contractors, Hathkhoj & Borai industrial units, banks, and corporate visitors.",
+    a: "Yes, we provide GST-compliant invoices and monthly commercial vehicle attachments for Bhilai Steel Plant (BSP) contractors, Hathkhoj & Borai industrial units, banks, and corporate visitors.",
   },
 ];
 
@@ -492,14 +569,18 @@ function ExpandableFloatingActions() {
 }
 
 /* =========================================================
-   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL + STARTING FARE)
 ========================================================= */
 
 export const metadata: Metadata = {
-  title:
-    "Durg Bhilai Taxi Service | #1 Cab Booking, Raipur Airport, Bilaspur & Nagpur Cabs",
-  description:
-    "Book 24/7 Durg & Bhilai Taxi Service and Raipur Airport (Mana) cabs with Khatu Rides Travels Co. Lowest one-way & round-trip cab fares from Supela, Nehru Nagar, Civic Centre & Durg Junction to Raipur, Bilaspur, Korba, Rajnandgaon & Nagpur in Dzire, Ertiga & Innova Crysta. Call +91 92441 37353.",
+  title: `Durg Bhilai Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport, Bilaspur & Nagpur Cabs`,
+  description: `Book 24/7 Durg & Bhilai Taxi Service and Raipur Airport (Mana) cabs starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with ${BUSINESS_NAME}. One-way fares from Bhilai-Durg to Raipur (${
+    FARE_BHILAI_RAIPUR?.startingFareFormatted ?? ""
+  }), Korba (${
+    FARE_BHILAI_KORBA?.startingFareFormatted ?? ""
+  }) & Nagpur (${
+    FARE_BHILAI_NAGPUR?.startingFareFormatted ?? ""
+  }) with zero hidden charges. Call +91 92441 37353.`,
   keywords: [
     "Durg Bhilai taxi service",
     "Bhilai taxi service",
@@ -525,9 +606,14 @@ export const metadata: Metadata = {
       "en-IN": PAGE_URL,
     },
   },
+  other: {
+    "geo.region": "IN-CT",
+    "geo.placename": "Bhilai, Durg, Supela, Nehru Nagar, Chhattisgarh, India",
+    "geo.position": "21.1938;81.3509",
+    ICBM: "21.1938, 81.3509",
+  },
   openGraph: {
-    title:
-      "Durg Bhilai Taxi Service | Raipur Airport & Outstation Cabs - Khatu Rides",
+    title: `Durg Bhilai Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport & Outstation Cabs - Khatu Rides`,
     description:
       "24/7 one-way, round-trip, Mana Airport & corporate cabs from Durg and Bhilai to Raipur, Bilaspur, Korba, Rajnandgaon & Nagpur with zero hidden charges.",
     url: PAGE_URL,
@@ -545,9 +631,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Durg Bhilai Taxi Service | Raipur Airport & Outstation Cabs - Khatu Rides",
-    description:
-      "Book 24/7 AC cabs from Durg and Bhilai to Raipur Airport, Bilaspur, Korba & Nagpur.",
+    title:
+      "Durg Bhilai Taxi Service | Raipur Airport & Outstation Cabs - Khatu Rides",
+    description: `Book 24/7 AC cabs starting @ ₹${SEDAN_RATE}/km from Durg and Bhilai to Raipur Airport, Bilaspur, Korba & Nagpur.`,
     images: [OG_IMAGE],
   },
   robots: {
@@ -574,7 +660,7 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${PAGE_URL}#webpage`,
       url: PAGE_URL,
-      name: "Durg Bhilai Taxi Service | #1 Cab Booking, Raipur Airport, Bilaspur & Nagpur Cabs",
+      name: `Durg Bhilai Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport, Bilaspur & Nagpur Cabs`,
       description:
         "24/7 Durg and Bhilai taxi service, Swami Vivekananda Airport (Mana) transfers, corporate BSP cabs, and one-way outstation taxis.",
       inLanguage: "en-IN",
@@ -584,8 +670,15 @@ const structuredData = {
       about: {
         "@id": `${PAGE_URL}#service`,
       },
+      mainEntity: {
+        "@id": `${PAGE_URL}#business`,
+      },
       breadcrumb: {
         "@id": `${PAGE_URL}#breadcrumb`,
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "h2", "main p"],
       },
     },
     {
@@ -621,7 +714,7 @@ const structuredData = {
       email: "khaturides@gmail.com",
       image: OG_IMAGE,
       logo: `${SITE_URL}/logo.png`,
-      priceRange: "₹₹",
+      priceRange: `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
       parentOrganization: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -687,13 +780,22 @@ const structuredData = {
       serviceType: "Taxi & Outstation Cab Service",
       url: PAGE_URL,
       provider: {
-        "@id": `${SITE_URL}/#organization`,
+        "@id": `${PAGE_URL}#business`,
       },
       areaServed: [
         { "@type": "City", name: "Durg" },
         { "@type": "City", name: "Bhilai" },
         { "@type": "State", name: "Chhattisgarh" },
       ],
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "INR",
+        lowPrice: String(SEDAN_RATE),
+        highPrice: String(CRYSTA_RATE),
+        availability: "https://schema.org/InStock",
+        offerCount: "3",
+        url: PAGE_URL,
+      },
     },
     {
       "@type": "FAQPage",
@@ -770,7 +872,7 @@ export default function DurgBhilaiCabPage() {
                   className="h-3.5 w-3.5 animate-spin text-amber-300"
                   style={{ animationDuration: "8s" }}
                 />
-                #1 Durg-Bhilai Taxi Service • Mana Airport, Bilaspur &amp; Nagpur
+                Durg-Bhilai Taxi Service • Starts @ ₹{SEDAN_RATE}/km • Mana Airport &amp; Nagpur
               </div>
 
               <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
@@ -781,9 +883,10 @@ export default function DurgBhilaiCabPage() {
               </h1>
 
               <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
-                Book 24/7 one-way cabs, Swami Vivekananda Airport (Mana)
-                transfers &amp; corporate BSP taxis from Durg and Bhilai to
-                Raipur, Bilaspur, Korba, Rajnandgaon &amp; Nagpur.
+                Book 24/7 one-way cabs starting @ ₹{SEDAN_RATE}/km (Dzire), ₹
+                {ERTIGA_RATE}/km (Ertiga) &amp; ₹{CRYSTA_RATE}/km (Crysta) from
+                Durg and Bhilai to Raipur Airport, Bilaspur, Korba, Rajnandgaon
+                &amp; Nagpur.
               </p>
 
               {/* Quick Action Bar */}
@@ -823,7 +926,7 @@ export default function DurgBhilaiCabPage() {
             <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
               {[
                 ["4.9 ★", "Google Verified Rating"],
-                ["₹0", "Return Fare on One-Way"],
+                [`₹${SEDAN_RATE}/km`, "Starting One-Way Rate"],
                 ["24×7", "Mana Airport & Station"],
                 ["50+", "CG & Interstate Hubs"],
               ].map(([stat, label]) => (
@@ -913,8 +1016,14 @@ export default function DurgBhilaiCabPage() {
                       </div>
                     </div>
 
-                    {/* Distance & Highway Pill */}
+                    {/* Starting Fare, Distance & Highway Pills */}
                     <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      {hub.startingFare && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-white">
+                          <IndianRupee size={11} />
+                          Starts @ {hub.startingFare}
+                        </span>
+                      )}
                       <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
                         {hub.distance}
                       </span>
@@ -955,7 +1064,11 @@ export default function DurgBhilaiCabPage() {
                     </Link>
                     <TrackedWhatsAppButton
                       href={waLink(
-                        `Namaste Khatu Rides, mujhe Durg-Bhilai se ${hub.name} ke liye cab book karni hai. Please available vehicles aur one-way/round-trip fare share karein.`
+                        `Namaste Khatu Rides, mujhe Durg-Bhilai se ${hub.name} ke liye cab book karni hai${
+                          hub.startingFare
+                            ? ` (Starting @ ${hub.startingFare})`
+                            : ""
+                        }. Please available vehicles aur one-way/round-trip fare share karein.`
                       )}
                       className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
                     >
@@ -1386,7 +1499,7 @@ export default function DurgBhilaiCabPage() {
                 {
                   icon: WalletCards,
                   title: "Zero Return Fare",
-                  text: "Pay strictly for one-way drops to Raipur Airport, Bilaspur, Korba, Rajnandgaon & Nagpur.",
+                  text: `Starts @ ₹${SEDAN_RATE}/km for one-way drops to Raipur Airport, Bilaspur, Korba, Rajnandgaon & Nagpur.`,
                 },
                 {
                   icon: Clock3,
@@ -1396,7 +1509,7 @@ export default function DurgBhilaiCabPage() {
                 {
                   icon: Zap,
                   title: "GST Corporate Billing",
-                  text: "Proper GST invoices for BSP contractors, Hathkhoj & Borai units, IIT Bhilai & corporates.",
+                  text: "GST invoices for BSP contractors, Hathkhoj & Borai units, IIT Bhilai & corporates.",
                 },
               ].map((item) => {
                 const Icon = item.icon;

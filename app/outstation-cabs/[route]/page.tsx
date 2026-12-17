@@ -5,6 +5,9 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 
 import RouteHero from "@/components/RouteHero";
+import RouteStartingFareCard from "@/components/RouteStartingFareCard";
+import { getRouteFareSummary, formatINR } from "@/lib/routeFareHelper";
+import { VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
 import { PHONE } from "@/components/data";
 import Navbar from "@/components/landing/Navbar";
 import FloatingContact from "@/components/FloatingContact";
@@ -42,6 +45,10 @@ const RAIPUR_PHONE_TEL = "+919244137353";
 const RAIPUR_WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
+const SEDAN_RATE = VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = VEHICLES.crysta.oneWayB2CRate;
+
 /* =========================================================
    MASTER HUB LISTS (CHHATTISGARH + INTERSTATE HUBS + LOCALITIES)
 ========================================================= */
@@ -50,8 +57,49 @@ type HubInfo = {
   slug: string;
   name: string;
   state: string;
+  regionCode: string;
+  lat: string;
+  lng: string;
   isInterstate: boolean;
   localities: string[];
+};
+
+const HUB_GEO_MAP: Record<
+  string,
+  { regionCode: string; lat: string; lng: string }
+> = {
+  korba: { regionCode: "IN-CT", lat: "22.3595", lng: "82.7501" },
+  raipur: { regionCode: "IN-CT", lat: "21.2514", lng: "81.6296" },
+  "naya-raipur": { regionCode: "IN-CT", lat: "21.1620", lng: "81.7753" },
+  bilaspur: { regionCode: "IN-CT", lat: "22.0797", lng: "82.1409" },
+  uslapur: { regionCode: "IN-CT", lat: "22.0945", lng: "82.1142" },
+  bhilai: { regionCode: "IN-CT", lat: "21.1938", lng: "81.3509" },
+  durg: { regionCode: "IN-CT", lat: "21.1904", lng: "81.2849" },
+  raigarh: { regionCode: "IN-CT", lat: "21.8974", lng: "83.3950" },
+  ambikapur: { regionCode: "IN-CT", lat: "23.1187", lng: "83.1954" },
+  jagdalpur: { regionCode: "IN-CT", lat: "19.0861", lng: "82.0188" },
+  rajnandgaon: { regionCode: "IN-CT", lat: "21.0972", lng: "81.0300" },
+  nagpur: { regionCode: "IN-MH", lat: "21.1458", lng: "79.0882" },
+  gondia: { regionCode: "IN-MH", lat: "21.4624", lng: "80.2210" },
+  jabalpur: { regionCode: "IN-MP", lat: "23.1815", lng: "79.9864" },
+  ujjain: { regionCode: "IN-MP", lat: "23.1765", lng: "75.7885" },
+  ranchi: { regionCode: "IN-JH", lat: "23.3441", lng: "85.3096" },
+  garhwa: { regionCode: "IN-JH", lat: "24.1597", lng: "83.8065" },
+  daltonganj: { regionCode: "IN-JH", lat: "24.0398", lng: "84.0650" },
+  deoghar: { regionCode: "IN-JH", lat: "24.4852", lng: "86.6948" },
+  jharsuguda: { regionCode: "IN-OR", lat: "21.8554", lng: "84.0062" },
+  sambalpur: { regionCode: "IN-OR", lat: "21.4669", lng: "83.9812" },
+  rourkela: { regionCode: "IN-OR", lat: "22.2604", lng: "84.8536" },
+  bhubaneswar: { regionCode: "IN-OR", lat: "20.2961", lng: "85.8245" },
+  varanasi: { regionCode: "IN-UP", lat: "25.3176", lng: "82.9739" },
+  renukoot: { regionCode: "IN-UP", lat: "24.2055", lng: "83.0360" },
+  shaktinagar: { regionCode: "IN-UP", lat: "24.1010", lng: "82.7120" },
+  sonbhadra: { regionCode: "IN-UP", lat: "24.6850", lng: "83.0680" },
+  prayagraj: { regionCode: "IN-UP", lat: "25.4358", lng: "81.8463" },
+  ayodhya: { regionCode: "IN-UP", lat: "26.7922", lng: "82.1998" },
+  patna: { regionCode: "IN-BR", lat: "25.5941", lng: "85.1376" },
+  gaya: { regionCode: "IN-BR", lat: "24.7914", lng: "85.0002" },
+  sasaram: { regionCode: "IN-BR", lat: "24.9490", lng: "84.0314" },
 };
 
 const HUB_LOCALITIES: Record<string, string[]> = {
@@ -202,14 +250,22 @@ const enrichHub = (h: {
   name: string;
   state: string;
   isInterstate: boolean;
-}): HubInfo => ({
-  ...h,
-  localities: HUB_LOCALITIES[h.slug] ?? [
-    `${h.name} City Centre`,
-    `${h.name} Railway Station`,
-    `${h.name} Highway Bypass`,
-  ],
-});
+}): HubInfo => {
+  const geo = HUB_GEO_MAP[h.slug] ?? {
+    regionCode: "IN-CT",
+    lat: "22.3595",
+    lng: "82.7501",
+  };
+  return {
+    ...h,
+    ...geo,
+    localities: HUB_LOCALITIES[h.slug] ?? [
+      `${h.name} City Centre`,
+      `${h.name} Railway Station`,
+      `${h.name} Highway Bypass`,
+    ],
+  };
+};
 
 const CG_HUBS: HubInfo[] = RAW_CG_HUBS.map(enrichHub);
 const INTERSTATE_HUBS: HubInfo[] = RAW_INTERSTATE_HUBS.map(enrichHub);
@@ -612,7 +668,7 @@ function getRelatedOutstationRoutes(resolved: ResolvedOutstationRoute) {
 }
 
 /* =========================================================
-   OUTSTATION SEO, AEO & GEO METADATA
+   OUTSTATION SEO, STARTING FARE, AEO & GEO METADATA
 ========================================================= */
 
 export async function generateMetadata({
@@ -631,6 +687,8 @@ export async function generateMetadata({
   }
 
   const {
+    originHub,
+    destHub,
     origin,
     destination,
     canonicalSlug,
@@ -641,18 +699,35 @@ export async function generateMetadata({
   } = resolved;
   const canonical = `${SITE_URL}/outstation-cabs/${canonicalSlug}`;
 
+  const fareSummary = getRouteFareSummary(
+    originHub.slug,
+    destHub.slug,
+    origin,
+    destination
+  );
+
   const regionTag =
     involvesKorba || involvesRaipur ? " (Chhattisgarh)" : "";
 
   // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `${origin} to ${destination} Outstation Cab${regionTag} | One-Way & Round-Trip Taxi`;
+  const title = fareSummary
+    ? `${origin} to ${destination} Outstation Cab @ ${fareSummary.startingFareFormatted} | Zero Hidden Charges`
+    : `${origin} to ${destination} Outstation Cab${regionTag} | One-Way & Round-Trip Taxi`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
-  const factSnippet = facts
-    ? ` Distance: ${facts.distance} (${facts.duration}).`
+  const distanceText = fareSummary?.distanceLabel ?? facts?.distance ?? "";
+  const durationText = fareSummary?.durationLabel ?? facts?.duration ?? "";
+  const factSnippet = distanceText
+    ? ` Distance: ${distanceText}${durationText ? ` (${durationText})` : ""}.`
     : "";
 
-  const description = `Book 24/7 outstation taxi from ${origin} to ${destination} with ${BUSINESS_NAME}.${factSnippet} One-way drops, round trips & interstate AC cabs (Dzire, Ertiga, Innova Crysta) with verified highway drivers. Call ${activePhoneDisplay}.`;
+  const description = fareSummary
+    ? `Book 24/7 outstation taxi from ${origin} to ${destination} starting @ ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
+        fareSummary.faresByVehicle.ertiga.oneWay
+      )} (Ertiga) & ${formatINR(
+        fareSummary.faresByVehicle.crysta.oneWay
+      )} (Crysta).${factSnippet} Zero return fare & zero hidden charges. Call ${activePhoneDisplay}.`
+    : `Book 24/7 outstation taxi from ${origin} to ${destination} with ${BUSINESS_NAME}.${factSnippet} One-way drops, round trips & interstate AC cabs (Dzire, Ertiga, Innova Crysta) with zero hidden charges. Call ${activePhoneDisplay}.`;
 
   const keywords = [
     `outstation cab ${origin} to ${destination}`,
@@ -690,6 +765,12 @@ export async function generateMetadata({
       languages: {
         "en-IN": canonical,
       },
+    },
+    other: {
+      "geo.region": originHub.regionCode,
+      "geo.placename": `${origin}, ${destination}, ${originHub.state}`,
+      "geo.position": `${originHub.lat};${originHub.lng}`,
+      ICBM: `${originHub.lat}, ${originHub.lng}`,
     },
     robots: {
       index: true,
@@ -762,11 +843,36 @@ export default async function OutstationRoutePage({
     activeWhatsapp,
   } = resolved;
 
+  const fareSummary = getRouteFareSummary(
+    originHub.slug,
+    destHub.slug,
+    origin,
+    destination
+  );
+
+  const displayDistance =
+    fareSummary?.distanceLabel ?? facts?.distance ?? null;
+  const displayDuration =
+    fareSummary?.durationLabel ?? facts?.duration ?? null;
+  const displayHighway =
+    fareSummary?.highwayCorridor ?? facts?.highway ?? null;
+
   const canonical = `${SITE_URL}/outstation-cabs/${canonicalSlug}`;
   const relatedRoutes = getRelatedOutstationRoutes(resolved);
 
   const faqs = [
-    ...(facts
+    ...(fareSummary
+      ? [
+          {
+            question: `What is the starting outstation cab fare, road distance, and travel time from ${origin} to ${destination}?`,
+            answer: `Outstation one-way cab from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
+              fareSummary.faresByVehicle.ertiga.oneWay
+            )} for Maruti Ertiga, and ${formatINR(
+              fareSummary.faresByVehicle.crysta.oneWay
+            )} for Toyota Innova Crysta (including 10% B2C online discount). The road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}), taking approximately ${fareSummary.durationLabel} with zero return fare and zero hidden charges.`,
+          },
+        ]
+      : facts
       ? [
           {
             question: `What is the road distance and travel time from ${origin} to ${destination} by outstation cab?`,
@@ -805,6 +911,9 @@ export default async function OutstationRoutePage({
   ];
 
   // Unified SEO + AEO + GEO Knowledge Graph (@graph)
+  // Includes page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
+  // bound strictly to this route's canonical URL so Google displays 4.9★ + starting price
+  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -812,7 +921,9 @@ export default async function OutstationRoutePage({
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: `${origin} to ${destination} Outstation Cab | ${BUSINESS_NAME}`,
+        name: fareSummary
+          ? `${origin} to ${destination} Outstation Cab @ ${fareSummary.startingFareFormatted} | ${BUSINESS_NAME}`
+          : `${origin} to ${destination} Outstation Cab | ${BUSINESS_NAME}`,
         description: `24/7 outstation one-way and round-trip AC cab service from ${origin} to ${destination}.`,
         inLanguage: "en-IN",
         isPartOf: {
@@ -821,8 +932,15 @@ export default async function OutstationRoutePage({
         about: {
           "@id": `${canonical}#service`,
         },
+        mainEntity: {
+          "@id": `${canonical}#localbusiness`,
+        },
         breadcrumb: {
           "@id": `${canonical}#breadcrumb`,
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "main p"],
         },
       },
       {
@@ -850,16 +968,44 @@ export default async function OutstationRoutePage({
         ],
       },
       {
-        "@type": "Service",
-        "@id": `${canonical}#service`,
-        serviceType: "Outstation Intercity Taxi",
-        name: `${origin} to ${destination} Outstation Cab`,
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": `${canonical}#localbusiness`,
+        name: `${BUSINESS_NAME} - ${origin} to ${destination} Outstation Cab`,
         url: canonical,
-        description: `Intercity and interstate cab service providing one-way drops and round-trip transfers from ${origin} to ${destination}${
-          facts ? ` (${facts.distance}, ${facts.duration})` : ""
-        } with verified highway drivers.`,
-        provider: {
+        image: OG_IMAGE,
+        logo: `${SITE_URL}/logo.png`,
+        telephone: activePhoneTel,
+        email: "khaturides@gmail.com",
+        priceRange: fareSummary
+          ? `${fareSummary.startingFareFormatted} - ${formatINR(fareSummary.highFare)}`
+          : `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
+        parentOrganization: {
           "@id": `${SITE_URL}/#organization`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "72",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress:
+            involvesRaipur && !involvesKorba
+              ? "Mana Airport & Station Road Hub"
+              : "Bus Stand Road",
+          addressLocality:
+            involvesRaipur && !involvesKorba ? "Raipur" : "Korba",
+          addressRegion: "Chhattisgarh",
+          postalCode:
+            involvesRaipur && !involvesKorba ? "492001" : "495684",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: Number(originHub.lat),
+          longitude: Number(originHub.lng),
         },
         areaServed: [
           { "@type": "City", name: origin },
@@ -875,12 +1021,76 @@ export default async function OutstationRoutePage({
             name: loc,
           })),
         ],
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "00:00",
+          closes: "23:59",
+        },
+      },
+      {
+        "@type": "Service",
+        "@id": `${canonical}#service`,
+        serviceType: "Outstation Intercity Taxi",
+        name: `${origin} to ${destination} Outstation Cab`,
+        url: canonical,
+        description: `Intercity and interstate cab service providing one-way drops and round-trip transfers from ${origin} to ${destination}${
+          displayDistance
+            ? ` (${displayDistance}${displayDuration ? `, ${displayDuration}` : ""})`
+            : ""
+        } with zero hidden charges and verified highway drivers.`,
+        provider: {
+          "@id": `${canonical}#localbusiness`,
+        },
+        areaServed: [
+          { "@type": "City", name: origin },
+          { "@type": "City", name: destination },
+          { "@type": "State", name: originHub.state },
+          { "@type": "State", name: destHub.state },
+          ...originHub.localities.slice(0, 6).map((loc) => ({
+            "@type": "Place",
+            name: loc,
+          })),
+          ...destHub.localities.slice(0, 6).map((loc) => ({
+            "@type": "Place",
+            name: loc,
+          })),
+        ],
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          ...(fareSummary
+            ? {
+                lowPrice: String(fareSummary.startingFare),
+                highPrice: String(fareSummary.highFare),
+              }
+            : {
+                lowPrice: String(SEDAN_RATE),
+                highPrice: String(CRYSTA_RATE),
+              }),
+          availability: "https://schema.org/InStock",
+          offerCount: "3",
+          url: canonical,
+        },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: `${origin} to ${destination} Outstation Fleet`,
           itemListElement: [
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              ...(fareSummary
+                ? { price: String(fareSummary.faresByVehicle.sedan.oneWay) }
+                : { price: String(SEDAN_RATE), unitText: "KM" }),
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
                 name: `Swift Dzire Outstation Sedan (${origin} to ${destination})`,
@@ -888,6 +1098,11 @@ export default async function OutstationRoutePage({
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              ...(fareSummary
+                ? { price: String(fareSummary.faresByVehicle.ertiga.oneWay) }
+                : { price: String(ERTIGA_RATE), unitText: "KM" }),
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
                 name: `Maruti Ertiga 7-Seater Outstation SUV (${origin} to ${destination})`,
@@ -895,6 +1110,11 @@ export default async function OutstationRoutePage({
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              ...(fareSummary
+                ? { price: String(fareSummary.faresByVehicle.crysta.oneWay) }
+                : { price: String(CRYSTA_RATE), unitText: "KM" }),
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
                 name: `Toyota Innova Crysta Outstation Cab (${origin} to ${destination})`,
@@ -945,10 +1165,15 @@ export default async function OutstationRoutePage({
     `24x7 interstate taxi ${origin}`,
   ];
 
-  const makeWhatsAppUrl = (vehicle?: string) => {
+  const makeWhatsAppUrl = (vehicle?: string, exactFare?: number) => {
     const carLine = vehicle ? `\nPreferred Vehicle: ${vehicle}` : "";
+    const fareLine = exactFare
+      ? `\nEst. One-Way Fare: ${formatINR(exactFare)}`
+      : fareSummary
+      ? `\nEst. Starting Fare: ${fareSummary.startingFareFormatted} (${fareSummary.distanceLabel})`
+      : "";
     const msg = encodeURIComponent(
-      `Hello ${BUSINESS_NAME}, I want to book an outstation cab.\n\nFrom: ${origin}\nTo: ${destination}${carLine}\n\nPlease share availability and best one-way / round-trip fare.`
+      `Hello ${BUSINESS_NAME}, I want to book an outstation cab.\n\nFrom: ${origin}\nTo: ${destination}${carLine}${fareLine}\n\nPlease share availability and best one-way / round-trip fare.`
     );
     return `https://wa.me/${activeWhatsapp}?text=${msg}`;
   };
@@ -992,13 +1217,15 @@ export default async function OutstationRoutePage({
               <div className="px-2 group">
                 <Navigation className="w-7 h-7 text-amber-400 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                 <p className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-slate-300">
-                  All India Permit
+                  {fareSummary
+                    ? `Starts @ ${fareSummary.startingFareFormatted}`
+                    : "All India Permit"}
                 </p>
               </div>
               <div className="px-2 group">
                 <ShieldCheck className="w-7 h-7 text-amber-400 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                 <p className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-slate-300">
-                  Verified Drivers
+                  Zero Hidden Charges
                 </p>
               </div>
               <div className="px-2 group">
@@ -1017,12 +1244,27 @@ export default async function OutstationRoutePage({
           </div>
         </div>
 
+        {/* LIVE STARTING FARE & VEHICLE BREAKDOWN TABLE */}
+        {fareSummary && (
+          <RouteStartingFareCard
+            origin={origin}
+            destination={destination}
+            fareSummary={fareSummary}
+            phoneTel={activePhoneTel || PHONE}
+            phoneDisplay={activePhoneDisplay}
+            whatsappNumber={activeWhatsapp}
+          />
+        )}
+
         {/* ROUTE OVERVIEW */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
           <div className="flex flex-col lg:flex-row gap-16 items-center">
             <div className="lg:w-1/2 space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-100/80 border border-indigo-200 text-indigo-800 text-xs font-black uppercase tracking-wider">
-                <RouteIcon className="w-4 h-4" /> 24/7 Intercity &amp; Interstate Travel
+                <RouteIcon className="w-4 h-4" />{" "}
+                {fareSummary
+                  ? `Starting @ ${fareSummary.startingFareFormatted} • 24/7 Interstate Travel`
+                  : "24/7 Intercity & Interstate Travel"}
               </div>
 
               <h1 className="text-3xl md:text-[42px] font-black text-slate-900 leading-[1.15]">
@@ -1043,36 +1285,43 @@ export default async function OutstationRoutePage({
                 <strong className="text-slate-900">
                   {destination} ({destHub.state})
                 </strong>{" "}
-                with {BUSINESS_NAME}. Choose a one-way drop with zero return
-                fare or a flexible multi-day round trip with transparent
-                pricing.
+                with {BUSINESS_NAME}. Choose a one-way drop
+                {fareSummary
+                  ? ` (starting @ ${fareSummary.startingFareFormatted})`
+                  : ""}{" "}
+                with zero return fare or a flexible multi-day round trip with
+                zero hidden charges.
               </p>
 
               {/* Verified Distance & Duration Facts (AEO/GEO) */}
-              {facts && (
+              {(displayDistance || displayDuration) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-indigo-100 shadow-sm">
-                    <Navigation className="w-5 h-5 text-indigo-600 shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold uppercase text-slate-400">
-                        Road Distance
-                      </p>
-                      <p className="text-sm font-black text-slate-900">
-                        {facts.distance}
-                      </p>
+                  {displayDistance && (
+                    <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-indigo-100 shadow-sm">
+                      <Navigation className="w-5 h-5 text-indigo-600 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold uppercase text-slate-400">
+                          Road Distance
+                        </p>
+                        <p className="text-sm font-black text-slate-900">
+                          {displayDistance}
+                        </p>
+                      </div>
                     </div>
-                  </div>
-                  <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-indigo-100 shadow-sm">
-                    <Clock className="w-5 h-5 text-indigo-600 shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold uppercase text-slate-400">
-                        Est. Travel Time
-                      </p>
-                      <p className="text-sm font-black text-slate-900">
-                        {facts.duration}
-                      </p>
+                  )}
+                  {displayDuration && (
+                    <div className="flex items-center gap-3 p-4 rounded-2xl bg-white border border-indigo-100 shadow-sm">
+                      <Clock className="w-5 h-5 text-indigo-600 shrink-0" />
+                      <div>
+                        <p className="text-xs font-bold uppercase text-slate-400">
+                          Est. Travel Time
+                        </p>
+                        <p className="text-sm font-black text-slate-900">
+                          {displayDuration}
+                        </p>
+                      </div>
                     </div>
-                  </div>
+                  )}
                 </div>
               )}
 
@@ -1115,9 +1364,16 @@ export default async function OutstationRoutePage({
               <div className="bg-white rounded-[32px] p-8 md:p-10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-slate-100 relative overflow-hidden">
                 <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-bl from-indigo-100 to-transparent rounded-full -z-0" />
 
-                <h2 className="text-2xl font-black text-slate-900 mb-8 relative z-10 flex items-center gap-3">
-                  <MapPin className="text-amber-500" /> Journey Details
-                </h2>
+                <div className="flex items-center justify-between gap-2 mb-8 relative z-10">
+                  <h2 className="text-2xl font-black text-slate-900 flex items-center gap-3">
+                    <MapPin className="text-amber-500" /> Journey Details
+                  </h2>
+                  {fareSummary && (
+                    <span className="rounded-full bg-indigo-50 px-3 py-1 text-xs font-black text-indigo-800">
+                      Starts @ {fareSummary.startingFareFormatted}
+                    </span>
+                  )}
+                </div>
 
                 <div className="relative border-l-[3px] border-dashed border-indigo-200 ml-5 pl-8 space-y-12 py-2">
                   <div className="relative">
@@ -1145,10 +1401,10 @@ export default async function OutstationRoutePage({
                   </div>
                 </div>
 
-                {facts && (
+                {displayHighway && (
                   <p className="mt-6 text-xs font-semibold text-slate-500">
                     Preferred Highway Corridor:{" "}
-                    <span className="text-slate-800">{facts.highway}</span>
+                    <span className="text-slate-800">{displayHighway}</span>
                   </p>
                 )}
 
@@ -1160,7 +1416,11 @@ export default async function OutstationRoutePage({
                     </p>
                     <p className="text-slate-800 font-semibold text-sm mt-0.5">
                       Why pay return fares? Book our one-way drop to{" "}
-                      {destination} and save up to 40% on your travel cost.
+                      {destination}
+                      {fareSummary
+                        ? ` starting @ ${fareSummary.startingFareFormatted}`
+                        : ""}{" "}
+                      and save up to 40% on your travel cost.
                     </p>
                   </div>
                 </div>
@@ -1234,7 +1494,7 @@ export default async function OutstationRoutePage({
             <div className="grid md:grid-cols-3 gap-6">
               <div className="border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all duration-300 hover:border-amber-300 group flex flex-col justify-between">
                 <div>
-                  <div className="flex justify-between items-start mb-6">
+                  <div className="flex justify-between items-start mb-4">
                     <div>
                       <h3 className="text-2xl font-black text-slate-900">
                         Sedan
@@ -1245,6 +1505,11 @@ export default async function OutstationRoutePage({
                     </div>
                     <CarFront className="w-10 h-10 text-slate-300 group-hover:text-amber-400 transition-colors" />
                   </div>
+                  <p className="text-lg font-black text-indigo-700 mb-4">
+                    {fareSummary
+                      ? `One-Way: ${formatINR(fareSummary.faresByVehicle.sedan.oneWay)}`
+                      : `Starts @ ₹${SEDAN_RATE}/km`}
+                  </p>
                   <div className="flex gap-4 mb-6">
                     <span className="flex items-center gap-1.5 text-sm font-bold text-slate-600">
                       <Users className="w-4 h-4" /> 4 Seats
@@ -1264,12 +1529,17 @@ export default async function OutstationRoutePage({
                   </div>
                 </div>
                 <a
-                  href={makeWhatsAppUrl("Swift Dzire Sedan")}
+                  href={makeWhatsAppUrl(
+                    "Swift Dzire Sedan",
+                    fareSummary?.faresByVehicle.sedan.oneWay
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-full py-3 rounded-xl bg-slate-900 text-white text-center text-sm font-bold hover:bg-indigo-700 transition-colors"
                 >
-                  Get Sedan Quote
+                  {fareSummary
+                    ? `Book Dzire @ ${formatINR(fareSummary.faresByVehicle.sedan.oneWay)}`
+                    : "Get Sedan Quote"}
                 </a>
               </div>
 
@@ -1278,7 +1548,7 @@ export default async function OutstationRoutePage({
                   Highway Favorite
                 </div>
                 <div>
-                  <div className="flex justify-between items-start mb-6 mt-2">
+                  <div className="flex justify-between items-start mb-4 mt-2">
                     <div>
                       <h3 className="text-2xl font-black text-slate-900">
                         SUV (7-Seater)
@@ -1289,6 +1559,11 @@ export default async function OutstationRoutePage({
                     </div>
                     <CarFront className="w-10 h-10 text-amber-400" />
                   </div>
+                  <p className="text-lg font-black text-indigo-700 mb-4">
+                    {fareSummary
+                      ? `One-Way: ${formatINR(fareSummary.faresByVehicle.ertiga.oneWay)}`
+                      : `Starts @ ₹${ERTIGA_RATE}/km`}
+                  </p>
                   <div className="flex gap-4 mb-6">
                     <span className="flex items-center gap-1.5 text-sm font-bold text-slate-600">
                       <Users className="w-4 h-4" /> 6+1 Seats
@@ -1308,18 +1583,23 @@ export default async function OutstationRoutePage({
                   </div>
                 </div>
                 <a
-                  href={makeWhatsAppUrl("Maruti Ertiga 7-Seater")}
+                  href={makeWhatsAppUrl(
+                    "Maruti Ertiga 7-Seater",
+                    fareSummary?.faresByVehicle.ertiga.oneWay
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-full py-3 rounded-xl bg-amber-400 text-slate-900 text-center text-sm font-black hover:bg-amber-500 transition-colors"
                 >
-                  Get Ertiga Quote
+                  {fareSummary
+                    ? `Book Ertiga @ ${formatINR(fareSummary.faresByVehicle.ertiga.oneWay)}`
+                    : "Get Ertiga Quote"}
                 </a>
               </div>
 
               <div className="border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all duration-300 hover:border-indigo-400 group flex flex-col justify-between">
                 <div>
-                  <div className="flex justify-between items-start mb-6">
+                  <div className="flex justify-between items-start mb-4">
                     <div>
                       <h3 className="text-2xl font-black text-slate-900">
                         Premium SUV
@@ -1330,6 +1610,11 @@ export default async function OutstationRoutePage({
                     </div>
                     <CarFront className="w-10 h-10 text-slate-300 group-hover:text-indigo-500 transition-colors" />
                   </div>
+                  <p className="text-lg font-black text-indigo-700 mb-4">
+                    {fareSummary
+                      ? `One-Way: ${formatINR(fareSummary.faresByVehicle.crysta.oneWay)}`
+                      : `Starts @ ₹${CRYSTA_RATE}/km`}
+                  </p>
                   <div className="flex gap-4 mb-6">
                     <span className="flex items-center gap-1.5 text-sm font-bold text-slate-600">
                       <Users className="w-4 h-4" /> 7 Seats
@@ -1349,12 +1634,17 @@ export default async function OutstationRoutePage({
                   </div>
                 </div>
                 <a
-                  href={makeWhatsAppUrl("Toyota Innova Crysta")}
+                  href={makeWhatsAppUrl(
+                    "Toyota Innova Crysta",
+                    fareSummary?.faresByVehicle.crysta.oneWay
+                  )}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="block w-full py-3 rounded-xl bg-slate-900 text-white text-center text-sm font-bold hover:bg-indigo-700 transition-colors"
                 >
-                  Get Innova Quote
+                  {fareSummary
+                    ? `Book Crysta @ ${formatINR(fareSummary.faresByVehicle.crysta.oneWay)}`
+                    : "Get Innova Quote"}
                 </a>
               </div>
             </div>

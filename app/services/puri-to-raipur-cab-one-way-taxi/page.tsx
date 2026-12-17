@@ -1,7 +1,7 @@
 // app/puri-to-raipur-cab/page.tsx
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useMemo } from "react";
 import Script from "next/script";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -29,10 +29,11 @@ import FareCalculator from "@/components/FareCalculator";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import {
   VEHICLES,
+  calculateFare,
   type BookingType,
   type VehicleType,
   type ServiceType,
-} from "@/lib/fareCalculator";
+} from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
 
 // Firebase initialization
 import { initializeApp, getApps, getApp } from "firebase/app";
@@ -114,6 +115,10 @@ type SuccessReceipt = {
   paymentMode: "50% ADVANCE" | "FULL PAYMENT";
 };
 
+function formatINR(amount: number): string {
+  return `₹${Math.round(amount).toLocaleString("en-IN")}`;
+}
+
 function WhatsAppIcon({ size = 20 }: { size?: number }) {
   return (
     <svg
@@ -159,53 +164,59 @@ const PURI_IMAGES = [
   },
 ];
 
-// CG ROUTES MATRIX FROM PURI
-const CG_ROUTES = [
+// RAW ROUTE SPECS FOR CENTRAL FARE ENGINE COMPUTATION
+const RAW_CG_ROUTES = [
   {
     name: "Puri to Raipur One-Way Cab",
-    distance: "~580 KM",
+    origin: "Puri",
+    destination: "Raipur",
+    km: 580,
     time: "11 - 12 Hours",
-    startPrice: "₹10,500",
     href: "/cabs/raipur",
     highway: "via Bhubaneswar, Sambalpur & NH-53",
   },
   {
     name: "Puri to Bilaspur Cab",
-    distance: "~690 KM",
+    origin: "Puri",
+    destination: "Bilaspur",
+    km: 690,
     time: "13 - 14 Hours",
-    startPrice: "₹12,500",
     href: "/cabs/bilaspur",
     highway: "via Sambalpur, Jharsuguda & Raigarh",
   },
   {
     name: "Puri to Korba Cab",
-    distance: "~630 KM",
+    origin: "Puri",
+    destination: "Korba",
+    km: 630,
     time: "12.5 - 13.5 Hours",
-    startPrice: "₹11,500",
     href: "/cabs/korba",
     highway: "via Sambalpur, Jharsuguda & Kharsia",
   },
   {
     name: "Puri to Durg & Bhilai Cab",
-    distance: "~620 KM",
+    origin: "Puri",
+    destination: "Bhilai",
+    km: 620,
     time: "12 - 13 Hours",
-    startPrice: "₹11,200",
     href: "/cabs/durg-bhilai",
     highway: "via Mahasamund, Raipur & NH-53",
   },
   {
     name: "Puri to Raigarh Cab",
-    distance: "~490 KM",
+    origin: "Puri",
+    destination: "Raigarh",
+    km: 490,
     time: "9.5 - 10.5 Hours",
-    startPrice: "₹9,500",
     href: "/cabs/raigarh",
     highway: "via Angul, Sambalpur & Jharsuguda",
   },
   {
     name: "Puri to Ambikapur Cab",
-    distance: "~745 KM",
+    origin: "Puri",
+    destination: "Ambikapur",
+    km: 745,
     time: "14 - 15 Hours",
-    startPrice: "₹13,800",
     href: "/cabs/ambikapur",
     highway: "via Jharsuguda, Raigarh & Pathalgaon",
   },
@@ -218,11 +229,11 @@ const FAQS = [
   },
   {
     q: "Are Odisha–Chhattisgarh interstate permits and highway tolls included?",
-    a: "Yes! All our commercial sedans and SUVs carry valid Odisha–Chhattisgarh interstate permits. We provide transparent all-inclusive fare quotes covering FASTag tolls, state border taxes, and driver allowance upfront.",
+    a: "Yes! All our commercial sedans and SUVs carry valid Odisha–Chhattisgarh interstate permits. We provide transparent fare quotes with zero hidden charges.",
   },
   {
     q: "Can I book a direct cab from Puri to Korba, Bilaspur, Raigarh, or Bhilai?",
-    a: "Yes. Besides Raipur and Swami Vivekananda Airport (Mana), we operate direct one-way and round-trip cabs from Puri & Bhubaneswar to Raigarh (490 km), Korba (630 km), Bilaspur (690 km), Durg, and Bhilai (620 km).",
+    a: "Yes. Besides Raipur and Swami Vivekananda Airport (Mana), we operate direct one-way and round-trip cabs from Puri & Bhubaneswar to Raigarh (~490 km), Korba (~630 km), Bilaspur (~690 km), Durg, and Bhilai (~620 km).",
   },
   {
     q: "Can I book online with 50% advance or get instant confirmation on WhatsApp?",
@@ -246,6 +257,43 @@ export default function PuriToRaipurTaxiPage() {
   const [customerPhone, setCustomerPhone] = useState("");
   const [showUserForm, setShowUserForm] = useState(false);
   const [currentSlide, setCurrentSlide] = useState(0);
+
+  const computedRoutes = useMemo(() => {
+    return RAW_CG_ROUTES.map((route) => {
+      const sedanFare = calculateFare({
+        distance: route.km,
+        vehicleType: "sedan",
+        bookingType: "oneway",
+        pickup: route.origin,
+        drop: route.destination,
+      }).finalFare;
+
+      const crystaFare = calculateFare({
+        distance: route.km,
+        vehicleType: "crysta",
+        bookingType: "oneway",
+        pickup: route.origin,
+        drop: route.destination,
+      }).finalFare;
+
+      return {
+        ...route,
+        distance: `~${route.km} KM`,
+        startPrice: formatINR(sedanFare),
+        sedanFare,
+        crystaFare,
+      };
+    });
+  }, []);
+
+  const minRouteFare = useMemo(
+    () => Math.min(...computedRoutes.map((r) => r.sedanFare)),
+    [computedRoutes]
+  );
+  const maxRouteFare = useMemo(
+    () => Math.max(...computedRoutes.map((r) => r.crystaFare)),
+    [computedRoutes]
+  );
 
   useEffect(() => {
     const interval = setInterval(() => {
@@ -315,7 +363,11 @@ export default function PuriToRaipurTaxiPage() {
       const orderData = await res.json();
       if (!res.ok) throw new Error(orderData.error || "Order generation error");
 
-      const paymentObject = new (window as unknown as { Razorpay: new (opts: unknown) => { open: () => void } }).Razorpay({
+      const paymentObject = new (
+        window as unknown as {
+          Razorpay: new (opts: unknown) => { open: () => void };
+        }
+      ).Razorpay({
         key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID!,
         amount: orderData.amount,
         currency: "INR",
@@ -349,7 +401,8 @@ export default function PuriToRaipurTaxiPage() {
 
           if (verifyRes.ok && verifyData.success) {
             const finalInvoiceId =
-              verifyData.invoiceId || `KR-${Math.floor(100000 + Math.random() * 900000)}`;
+              verifyData.invoiceId ||
+              `KR-${Math.floor(100000 + Math.random() * 900000)}`;
 
             if (db) {
               await addDoc(collection(db, "bookings"), {
@@ -388,7 +441,8 @@ export default function PuriToRaipurTaxiPage() {
       });
       paymentObject.open();
     } catch (error: unknown) {
-      const msg = error instanceof Error ? error.message : "Payment interface failed";
+      const msg =
+        error instanceof Error ? error.message : "Payment interface failed";
       alert(msg);
     } finally {
       setPaymentLoadingId(null);
@@ -407,18 +461,25 @@ I would like to book an outstation taxi from Puri to Chhattisgarh. Details below
 - To: ${popupData.drop}
 - Vehicle: ${option.vehicleLabel}
 - Trip Type: ${popupData.bookingType.toUpperCase()}
-- Date & Time: ${convertToIndianDate(popupData.pickupDate)} at ${formatTimeToAMPM(popupData.pickupTime)}
+- Date & Time: ${convertToIndianDate(
+      popupData.pickupDate
+    )} at ${formatTimeToAMPM(popupData.pickupTime)}
 
 *ESTIMATED FARE:*
 - Total Fare: Rs. ${option.finalFare.toLocaleString("en-IN")}.00
 
 Please confirm availability and cab details. Thank you!`;
 
-    const cleanFormattedUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(textPayload)}`;
+    const cleanFormattedUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
+      textPayload
+    )}`;
     window.open(cleanFormattedUrl, "_blank");
   };
 
-  // Valid Unified Schema (@graph) — replaces Product/AggregateOffer so GSC has 0 errors
+  // Unified SEO + AEO + GEO Knowledge Graph (@graph)
+  // Page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
+  // bound strictly to this route's canonical URL so Google displays 4.9★ + starting price
+  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -426,7 +487,9 @@ Please confirm availability and cab details. Thank you!`;
         "@type": "WebPage",
         "@id": `${PAGE_URL}#webpage`,
         url: PAGE_URL,
-        name: "Puri to Raipur Taxi Service | One-Way & Round-Trip Cab Booking | Khatu Rides",
+        name: `Puri to Raipur Taxi Service @ ${formatINR(
+          minRouteFare
+        )} | One-Way & Round-Trip Cab | ${BUSINESS_NAME}`,
         description:
           "Book 24/7 Puri to Raipur, Bilaspur, Korba, Durg-Bhilai & Raigarh interstate AC cabs (Swift Dzire, Ertiga, Innova Crysta) with Khatu Rides Travels Co.",
         inLanguage: "en-IN",
@@ -436,8 +499,15 @@ Please confirm availability and cab details. Thank you!`;
         about: {
           "@id": `${PAGE_URL}#service`,
         },
+        mainEntity: {
+          "@id": `${PAGE_URL}#localbusiness`,
+        },
         breadcrumb: {
           "@id": `${PAGE_URL}#breadcrumb`,
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "h2", "main p"],
         },
       },
       {
@@ -465,13 +535,37 @@ Please confirm availability and cab details. Thank you!`;
         ],
       },
       {
-        "@type": "Service",
-        "@id": `${PAGE_URL}#service`,
-        name: "Puri to Raipur & Chhattisgarh Interstate Taxi Service",
-        serviceType: "Interstate Outstation Taxi Service",
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": `${PAGE_URL}#localbusiness`,
+        name: `${BUSINESS_NAME} - Puri to Raipur Interstate Cab`,
         url: PAGE_URL,
-        provider: {
+        image: OG_IMAGE,
+        logo: `${SITE_URL}/logo.png`,
+        telephone: `+91-${RAIPUR_PHONE}`,
+        email: "khaturides@gmail.com",
+        priceRange: `${formatINR(minRouteFare)} - ${formatINR(maxRouteFare)}`,
+        parentOrganization: {
           "@id": `${SITE_URL}/#organization`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "72",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Mana Airport & Station Road Hub",
+          addressLocality: "Raipur",
+          addressRegion: "Chhattisgarh",
+          postalCode: "492001",
+          addressCountry: "IN",
+        },
+        geo: {
+          "@type": "GeoCoordinates",
+          latitude: 21.2514,
+          longitude: 81.6296,
         },
         areaServed: [
           { "@type": "City", name: "Puri" },
@@ -483,8 +577,52 @@ Please confirm availability and cab details. Thank you!`;
           { "@type": "City", name: "Bhilai" },
           { "@type": "City", name: "Raigarh" },
         ],
-        description:
-          "24/7 interstate one-way and round-trip AC cab service from Puri (Odisha) to Raipur, Bilaspur, Korba, Durg-Bhilai & Raigarh (~580 km) with verified highway drivers.",
+        openingHoursSpecification: {
+          "@type": "OpeningHoursSpecification",
+          dayOfWeek: [
+            "Monday",
+            "Tuesday",
+            "Wednesday",
+            "Thursday",
+            "Friday",
+            "Saturday",
+            "Sunday",
+          ],
+          opens: "00:00",
+          closes: "23:59",
+        },
+      },
+      {
+        "@type": "Service",
+        "@id": `${PAGE_URL}#service`,
+        name: "Puri to Raipur & Chhattisgarh Interstate Taxi Service",
+        serviceType: "Interstate Outstation Taxi Service",
+        url: PAGE_URL,
+        provider: {
+          "@id": `${PAGE_URL}#localbusiness`,
+        },
+        areaServed: [
+          { "@type": "City", name: "Puri" },
+          { "@type": "City", name: "Bhubaneswar" },
+          { "@type": "City", name: "Raipur" },
+          { "@type": "City", name: "Bilaspur" },
+          { "@type": "City", name: "Korba" },
+          { "@type": "City", name: "Durg" },
+          { "@type": "City", name: "Bhilai" },
+          { "@type": "City", name: "Raigarh" },
+        ],
+        description: `24/7 interstate one-way and round-trip AC cab service from Puri (Odisha) to Raipur, Bilaspur, Korba, Durg-Bhilai & Raigarh (~580 km, 11-12 hrs) starting @ ${formatINR(
+          minRouteFare
+        )} with zero hidden charges.`,
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          lowPrice: String(minRouteFare),
+          highPrice: String(maxRouteFare),
+          availability: "https://schema.org/InStock",
+          offerCount: "3",
+          url: PAGE_URL,
+        },
       },
       {
         "@type": "FAQPage",
@@ -515,7 +653,7 @@ Please confirm availability and cab details. Thank you!`;
       : totalPricingBase;
 
   const defaultWaUrl = `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-    "Namaste Khatu Rides Travels, I want to book a taxi from Puri to Raipur / Chhattisgarh. Please share availability and fare."
+    "Namaste Khatu Rides Travels Co., I want to book a taxi from Puri to Raipur / Chhattisgarh. Please share availability and fare."
   )}`;
 
   return (
@@ -570,7 +708,7 @@ Please confirm availability and cab details. Thank you!`;
                   className="h-3.5 w-3.5 animate-spin text-amber-300"
                   style={{ animationDuration: "8s" }}
                 />
-                Odisha ↔ Chhattisgarh Interstate Corridor (~580 KM)
+                Odisha ↔ Chhattisgarh Corridor (~580 KM) • Starts @ {formatINR(minRouteFare)}
               </div>
 
               <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
@@ -583,7 +721,7 @@ Please confirm availability and cab details. Thank you!`;
               <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
                 Book 24/7 one-way &amp; round-trip AC cabs from Shree Jagannath
                 Puri, Konark &amp; Bhubaneswar to Raipur, Bilaspur, Korba,
-                Durg-Bhilai &amp; Raigarh with verified highway drivers.
+                Durg-Bhilai &amp; Raigarh with zero hidden charges.
               </p>
 
               {/* Quick Action Bar */}
@@ -636,7 +774,7 @@ Please confirm availability and cab details. Thank you!`;
                 ["~580 KM", "Puri → Raipur via NH-53"],
                 ["11-12 Hrs", "Direct Highway Drive"],
                 ["4.9 ★", "Google Verified Rating"],
-                ["24×7", "Odisha–CG Permit Fleet"],
+                [`${formatINR(minRouteFare)}+`, "Starting One-Way Fare"],
               ].map(([stat, label]) => (
                 <div
                   key={label}
@@ -711,7 +849,9 @@ Please confirm availability and cab details. Thank you!`;
                   aria-label={`Slide ${idx + 1}`}
                   onClick={() => setCurrentSlide(idx)}
                   className={`h-2.5 rounded-full transition-all ${
-                    idx === currentSlide ? "w-8 bg-orange-500" : "w-2.5 bg-white/50"
+                    idx === currentSlide
+                      ? "w-8 bg-orange-500"
+                      : "w-2.5 bg-white/50"
                   }`}
                 />
               ))}
@@ -736,12 +876,13 @@ Please confirm availability and cab details. Thank you!`;
               </div>
               <p className="max-w-md text-xs text-slate-600 sm:text-sm">
                 Direct intercity cabs from Puri &amp; Bhubaneswar to all major
-                commercial and industrial hubs of Chhattisgarh.
+                commercial and industrial hubs of Chhattisgarh with zero hidden
+                charges.
               </p>
             </div>
 
             <div className="grid grid-cols-1 gap-5 md:grid-cols-2 lg:grid-cols-3">
-              {CG_ROUTES.map((route) => (
+              {computedRoutes.map((route) => (
                 <article
                   key={route.name}
                   className="flex flex-col justify-between rounded-3xl border border-slate-200 bg-slate-50/70 p-6 shadow-2xs transition hover:-translate-y-1 hover:border-orange-300 hover:bg-white hover:shadow-lg"
@@ -780,7 +921,7 @@ Please confirm availability and cab details. Thank you!`;
                     </Link>
                     <TrackedWhatsAppButton
                       href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-                        `Hello Khatu Rides, I want to book ${route.name} (${route.distance}). Please share vehicle availability and best fare.`
+                        `Hello Khatu Rides Travels Co., I want to book ${route.name} (${route.distance}, Starting @ ${route.startPrice}). Please share vehicle availability and best fare.`
                       )}`}
                       className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white transition hover:bg-orange-600"
                     >
@@ -837,11 +978,15 @@ Please confirm availability and cab details. Thank you!`;
                 Traveling from the sacred coastal city of Puri in Odisha to the
                 capital city of Raipur in Chhattisgarh spans approximately{" "}
                 <strong>580 kilometers</strong> via NH-53 and takes roughly{" "}
-                <strong>11 to 12 hours</strong> by AC cab. Booking a private
-                taxi with <strong>{BUSINESS_NAME}</strong> guarantees
-                door-to-door pickup from your Puri hotel, temple gate, or Puri
-                Railway Station straight to your address or Swami Vivekananda
-                Airport in Raipur.
+                <strong>11 to 12 hours</strong> by AC cab (starting @{" "}
+                <strong>
+                  {computedRoutes[0]?.startPrice ?? formatINR(minRouteFare)}
+                </strong>
+                ). Booking a private taxi with{" "}
+                <strong>{BUSINESS_NAME}</strong> guarantees door-to-door pickup
+                from your Puri hotel, temple gate, or Puri Railway Station
+                straight to your address or Swami Vivekananda Airport in Raipur
+                with zero hidden charges.
               </p>
               <p>
                 Whether you are returning from Jagannath Dham darshan with
@@ -1015,7 +1160,7 @@ Please confirm availability and cab details. Thank you!`;
                 <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-slate-100 px-5 py-4 text-xs font-bold text-slate-700">
                   <div>
                     Route:{" "}
-                    <span className="block font-black text-slate-950 text-sm sm:inline">
+                    <span className="block text-sm font-black text-slate-950 sm:inline">
                       {popupData.pickup.split(",")[0]} -{" "}
                       {popupData.drop.split(",")[0]}
                     </span>
@@ -1047,15 +1192,19 @@ Please confirm availability and cab details. Thank you!`;
                   {!showUserForm ? (
                     <div className="flex flex-col gap-4">
                       {popupData.fareOptions.map((opt) => {
-                        if (!["sedan", "ertiga", "crysta"].includes(opt.vehicleType))
+                        if (
+                          !["sedan", "ertiga", "crysta"].includes(
+                            opt.vehicleType
+                          )
+                        )
                           return null;
                         const dynamicLimitKms = getDynamicKmsLimitDisplay(opt);
                         const extraRatePerKm =
                           opt.vehicleType === "sedan"
-                            ? 11
+                            ? VEHICLES.sedan.oneWayB2CRate
                             : opt.vehicleType === "ertiga"
-                            ? 17
-                            : 20.7;
+                            ? VEHICLES.ertiga.oneWayB2CRate
+                            : VEHICLES.crysta.oneWayB2CRate;
 
                         return (
                           <div
@@ -1063,8 +1212,8 @@ Please confirm availability and cab details. Thank you!`;
                             className="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition hover:shadow-md"
                           >
                             <div className="w-full bg-gradient-to-r from-orange-500 to-amber-500 px-4 py-2 text-center text-[10px] font-black uppercase tracking-wider text-white sm:text-xs">
-                              🔥 Make Online Advance Payment and Get Upto 10%
-                              Discount On Your Booking Instantly
+                              🔥 Make Online Advance Payment and Get 10% Base
+                              Fare Discount On Eligible Routes Instantly
                             </div>
 
                             <div className="flex flex-col items-center justify-between gap-4 p-4 sm:flex-row sm:p-5">
@@ -1091,7 +1240,7 @@ Please confirm availability and cab details. Thank you!`;
                                       📦 Kms Limit: {dynamicLimitKms} KM
                                     </span>
                                     <span className="rounded bg-emerald-50 px-2 py-0.5 text-emerald-700">
-                                      ⚡ Extra Run: ₹{extraRatePerKm}/KM
+                                      ⚡ Base Rate: ₹{extraRatePerKm}/KM
                                     </span>
                                   </div>
                                 </div>
@@ -1109,7 +1258,9 @@ Please confirm availability and cab details. Thank you!`;
                                 <div className="flex w-full min-w-[200px] flex-col gap-2 sm:w-auto">
                                   <button
                                     type="button"
-                                    onClick={() => handleWhatsAppManualRedirect(opt)}
+                                    onClick={() =>
+                                      handleWhatsAppManualRedirect(opt)
+                                    }
                                     className="w-full rounded-xl bg-emerald-600 px-4 py-3 text-center text-xs font-black uppercase tracking-widest text-white shadow-md transition hover:bg-emerald-700"
                                   >
                                     💬 Book On WhatsApp

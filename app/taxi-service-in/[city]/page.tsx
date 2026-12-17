@@ -5,6 +5,8 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 
 import RouteHero from "@/components/RouteHero";
+import { VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary, formatINR } from "@/lib/routeFareHelper";
 import { PHONE } from "@/components/data";
 import Navbar from "@/components/landing/Navbar";
 import FloatingContact from "@/components/FloatingContact";
@@ -38,6 +40,10 @@ const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
 const RAIPUR_PHONE_TEL = "+919244137353";
 const RAIPUR_WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
+
+const SEDAN_RATE = VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = VEHICLES.crysta.oneWayB2CRate;
 
 /* =========================================================
    SLUG UTILITIES & LEGACY ALIASES (301 REDIRECTS)
@@ -388,9 +394,18 @@ function getPopularRoutesFromCity(current: CityHub) {
     .slice(0, 6)
     .map((destSlug) => {
       const destHub = HUBS.find((h) => h.slug === destSlug);
+      const destName = destHub?.name ?? destSlug;
+      const fareInfo = getRouteFareSummary(
+        current.slug,
+        destSlug,
+        current.name,
+        destName
+      );
       return {
-        name: `${current.name} to ${destHub?.name ?? destSlug} Taxi`,
+        name: `${current.name} to ${destName} Taxi`,
         href: `/cab-service/${current.slug}-to-${destSlug}`,
+        startingFare: fareInfo?.startingFareFormatted ?? null,
+        distanceLabel: fareInfo?.distanceLabel ?? null,
       };
     });
 }
@@ -418,7 +433,7 @@ function getNearbyCityPages(current: CityHub) {
 }
 
 /* =========================================================
-   SEO, AEO & GEO METADATA
+   SEO, AEO & GEO METADATA (SYNCED WITH CENTRAL FARE ENGINE)
 ========================================================= */
 
 export async function generateMetadata({
@@ -442,7 +457,7 @@ export async function generateMetadata({
   );
 
   // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `Best Taxi Service in ${cityName}, ${cityInfo.state} | 24/7 Local & Outstation Cabs`;
+  const title = `Taxi Service in ${cityName} @ ₹${SEDAN_RATE}/km | 24/7 Local & Outstation Cabs`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
   const localSnippet =
@@ -452,7 +467,7 @@ export async function generateMetadata({
       ? " Instant pickup from Swami Vivekananda Airport (Mana), Raipur Station, Telibandha, VIP Road & Nava Raipur."
       : "";
 
-  const description = `Book 24/7 taxi service in ${cityName}, ${cityInfo.state} with ${BUSINESS_NAME}.${localSnippet} Clean AC Swift Dzire, 7-seater Ertiga & Innova Crysta for one-way drops, round trips & airport transfers. Call ${activePhoneDisplay}.`;
+  const description = `Book 24/7 taxi service in ${cityName}, ${cityInfo.state} starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with ${BUSINESS_NAME}.${localSnippet} Zero hidden charges & zero return fare on one-way drops. Call ${activePhoneDisplay}.`;
   const canonical = `${SITE_URL}/taxi-service-in-${cityInfo.slug}`;
 
   const keywords = [
@@ -562,22 +577,39 @@ export default async function CityTaxiPage({
     cityInfo.slug
   );
 
+  const primaryRouteFare = getRouteFareSummary(
+    cityInfo.slug,
+    cityInfo.slug === "raipur" ? "bilaspur" : "raipur",
+    cityName,
+    cityInfo.slug === "raipur" ? "Bilaspur" : "Raipur"
+  );
+
   const faqs = [
     {
-      question: `How can I book a 24/7 taxi in ${cityName}, ${cityInfo.state} with ${BUSINESS_NAME}?`,
-      answer: `You can book a cab in ${cityName} anytime by calling or WhatsApping ${activePhoneDisplay}, or submitting your pickup details online. We confirm driver and vehicle details quickly with transparent pricing.`,
+      question: `How can I book a 24/7 taxi in ${cityName}, ${cityInfo.state} with ${BUSINESS_NAME} and what are starting rates?`,
+      answer: `You can book a cab in ${cityName} anytime by calling or WhatsApping ${activePhoneDisplay}. One-way rates start @ ₹${SEDAN_RATE}/km for Swift Dzire, ₹${ERTIGA_RATE}/km for Maruti Ertiga, and ₹${CRYSTA_RATE}/km for Toyota Innova Crysta (with 10% B2C online discount on eligible routes 70 km+ and zero hidden charges).${
+        primaryRouteFare
+          ? ` For example, ${cityName} to ${
+              cityInfo.slug === "raipur" ? "Bilaspur" : "Raipur"
+            } (${primaryRouteFare.distanceLabel}) starts @ ${
+              primaryRouteFare.startingFareFormatted
+            }.`
+          : ""
+      }`,
     },
     {
       question: `Which areas and localities in ${cityName} are covered for doorstep pickup?`,
-      answer: `We provide 24/7 doorstep pickup and drop across ${cityInfo.localities.join(", ")} and all surrounding areas in ${cityName}.`,
+      answer: `We provide 24/7 doorstep pickup and drop across ${cityInfo.localities.join(
+        ", "
+      )} and all surrounding areas in ${cityName}.`,
     },
     {
       question: `Do you provide one-way and round-trip outstation cabs from ${cityName}?`,
-      answer: `Yes! We operate dedicated one-way drop cabs (pay only for one side) as well as multi-day round-trip outstation taxis from ${cityName} across ${cityInfo.state} and neighboring states.`,
+      answer: `Yes! We operate dedicated one-way drop cabs (pay only for one side with zero return fare) as well as multi-day round-trip outstation taxis from ${cityName} across ${cityInfo.state} and neighboring states.`,
     },
     {
       question: `Which vehicles are available for taxi booking in ${cityName}?`,
-      answer: `Our clean AC fleet in ${cityName} includes 4-seater Sedans (Maruti Swift Dzire), 7-seater SUVs (Maruti Ertiga), and premium Toyota Innova Crysta cabs with verified local and highway drivers.`,
+      answer: `Our clean AC fleet in ${cityName} includes 4-seater Sedans (Maruti Swift Dzire @ ₹${SEDAN_RATE}/km), 7-seater SUVs (Maruti Ertiga @ ₹${ERTIGA_RATE}/km), and premium Toyota Innova Crysta cabs (@ ₹${CRYSTA_RATE}/km) with verified local and highway drivers.`,
     },
     {
       question: `Are early morning railway station and airport drops available from ${cityName}?`,
@@ -593,7 +625,7 @@ export default async function CityTaxiPage({
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: `Best Taxi Service in ${cityName}, ${cityInfo.state} | ${BUSINESS_NAME}`,
+        name: `Taxi Service in ${cityName} @ ₹${SEDAN_RATE}/km | ${BUSINESS_NAME}`,
         description: `24/7 local, one-way, airport, and outstation taxi service in ${cityName}, ${cityInfo.state}.`,
         inLanguage: "en-IN",
         isPartOf: {
@@ -604,6 +636,10 @@ export default async function CityTaxiPage({
         },
         breadcrumb: {
           "@id": `${canonical}#breadcrumb`,
+        },
+        speakable: {
+          "@type": "SpeakableSpecification",
+          cssSelector: ["h1", "h2", "main p"],
         },
       },
       {
@@ -625,14 +661,43 @@ export default async function CityTaxiPage({
         ],
       },
       {
+        "@type": ["LocalBusiness", "TravelAgency"],
+        "@id": `${canonical}#localbusiness`,
+        name: `${BUSINESS_NAME} - ${cityName} Taxi Hub`,
+        url: canonical,
+        image: OG_IMAGE,
+        logo: `${SITE_URL}/logo.png`,
+        telephone: activePhoneTel,
+        email: "khaturides@gmail.com",
+        priceRange: `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
+        parentOrganization: {
+          "@id": `${SITE_URL}/#organization`,
+        },
+        aggregateRating: {
+          "@type": "AggregateRating",
+          ratingValue: "4.9",
+          reviewCount: "72",
+          bestRating: "5",
+          worstRating: "1",
+        },
+        address: {
+          "@type": "PostalAddress",
+          streetAddress: "Bus Stand Road",
+          addressLocality: "Korba",
+          addressRegion: "Chhattisgarh",
+          postalCode: "495684",
+          addressCountry: "IN",
+        },
+      },
+      {
         "@type": "Service",
         "@id": `${canonical}#service`,
         serviceType: "Taxi & Outstation Cab Service",
         name: `24/7 Taxi & Cab Service in ${cityName}`,
         url: canonical,
-        description: `Reliable 24/7 taxi service in ${cityName}, ${cityInfo.state} offering local hourly rentals, one-way drops, airport transfers, corporate travel, and outstation cabs.`,
+        description: `Reliable 24/7 taxi service in ${cityName}, ${cityInfo.state} starting @ ₹${SEDAN_RATE}/km for local hourly rentals, one-way drops, airport transfers, corporate travel, and outstation cabs with zero hidden charges.`,
         provider: {
-          "@id": `${SITE_URL}/#organization`,
+          "@id": `${canonical}#localbusiness`,
         },
         areaServed: [
           { "@type": "City", name: cityName },
@@ -642,36 +707,54 @@ export default async function CityTaxiPage({
             name: `${loc}, ${cityName}`,
           })),
         ],
+        offers: {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          lowPrice: primaryRouteFare
+            ? String(primaryRouteFare.startingFare)
+            : String(SEDAN_RATE),
+          highPrice: primaryRouteFare
+            ? String(primaryRouteFare.highFare)
+            : String(CRYSTA_RATE),
+          availability: "https://schema.org/InStock",
+          offerCount: "3",
+          url: canonical,
+        },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
           name: `${cityName} Taxi & Cab Services`,
           itemListElement: [
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              price: String(SEDAN_RATE),
+              unitText: "KM",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `One-Way Outstation Cab from ${cityName}`,
+                name: `One-Way Outstation Cab from ${cityName} (Dzire @ ₹${SEDAN_RATE}/km)`,
               },
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              price: String(ERTIGA_RATE),
+              unitText: "KM",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Airport & Railway Station Taxi in ${cityName}`,
+                name: `7-Seater Ertiga Cab in ${cityName} (@ ₹${ERTIGA_RATE}/km)`,
               },
             },
             {
               "@type": "Offer",
+              priceCurrency: "INR",
+              price: String(CRYSTA_RATE),
+              unitText: "KM",
+              availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Local Hourly & Full-Day Car Rental in ${cityName}`,
-              },
-            },
-            {
-              "@type": "Offer",
-              itemOffered: {
-                "@type": "Service",
-                name: `Corporate & Wedding Fleet Hire in ${cityName}`,
+                name: `Toyota Innova Crysta Hire in ${cityName} (@ ₹${CRYSTA_RATE}/km)`,
               },
             },
           ],
@@ -706,7 +789,9 @@ export default async function CityTaxiPage({
   ];
 
   const whatsappMessage = encodeURIComponent(
-    `Hello ${BUSINESS_NAME}, I need a taxi in ${cityName}.\n\nPlease share cab availability and best fare details.`
+    `Hello ${BUSINESS_NAME}, I need a taxi in ${cityName} (Starts @ ₹${SEDAN_RATE}/km${
+      primaryRouteFare ? ` • ${primaryRouteFare.startingFareFormatted}` : ""
+    }).\n\nPlease share cab availability and best fare details.`
   );
   const whatsappUrl = `https://wa.me/${activeWhatsapp}?text=${whatsappMessage}`;
 
@@ -748,10 +833,10 @@ export default async function CityTaxiPage({
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center divide-x divide-white/20">
               <div className="px-2">
                 <p className="text-2xl md:text-3xl font-black text-amber-400">
-                  10K+
+                  ₹{SEDAN_RATE}/km
                 </p>
                 <p className="text-xs md:text-sm font-semibold uppercase tracking-wider mt-1 text-slate-300">
-                  Happy Customers
+                  Starting Cab Rate
                 </p>
               </div>
               <div className="px-2">
@@ -787,8 +872,8 @@ export default async function CityTaxiPage({
           <div className="flex flex-col lg:flex-row gap-12 items-center">
             <div className="lg:w-1/2 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-sm font-bold">
-                <Navigation className="w-4 h-4" /> 24/7 Cab Dispatch in{" "}
-                {cityName}
+                <Navigation className="w-4 h-4" /> Starts @ ₹{SEDAN_RATE}/km •
+                24/7 Cab Dispatch in {cityName}
               </div>
 
               <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
@@ -798,8 +883,9 @@ export default async function CityTaxiPage({
 
               <p className="text-lg text-slate-600 leading-relaxed">
                 Need a safe, punctual ride from <strong>{cityName}</strong> (
-                {cityInfo.state})? {BUSINESS_NAME} is your trusted travel
-                partner. We provide{" "}
+                {cityInfo.state}) starting @{" "}
+                <strong className="text-slate-900">₹{SEDAN_RATE}/km</strong>?{" "}
+                {BUSINESS_NAME} is your trusted travel partner. We provide{" "}
                 <strong className="text-slate-800">Outstation Cabs</strong>,{" "}
                 <strong className="text-slate-800">One-Way Drops</strong>,{" "}
                 <strong className="text-slate-800">Airport Transfers</strong>,
@@ -807,15 +893,15 @@ export default async function CityTaxiPage({
                 <strong className="text-slate-800">
                   Local Hourly Rentals
                 </strong>{" "}
-                right from your doorstep in {cityName}.
+                right from your doorstep in {cityName} with zero hidden charges.
               </p>
 
               <ul className="space-y-3 mt-4">
                 {[
-                  `Doorstep Pickup anywhere in ${cityName}`,
+                  `Doorstep Pickup anywhere in ${cityName} • Zero Hidden Charges`,
                   "Zero Return Fare for One-Way Outstation Trips",
                   "Verified, Local & Experienced Highway Chauffeurs",
-                  "Clean AC Swift Dzire, 7-Seater Ertiga & Innova Crysta",
+                  `Dzire @ ₹${SEDAN_RATE}/km, Ertiga @ ₹${ERTIGA_RATE}/km & Crysta @ ₹${CRYSTA_RATE}/km`,
                 ].map((item) => (
                   <li key={item} className="flex items-start gap-3">
                     <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0" />
@@ -847,9 +933,14 @@ export default async function CityTaxiPage({
             <div className="lg:w-1/2 w-full">
               <div className="bg-white rounded-3xl p-8 shadow-[0_8px_30px_rgb(0,0,0,0.08)] border border-slate-100 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-amber-400/10 rounded-bl-full z-0" />
-                <h2 className="text-2xl font-black text-slate-900 mb-8 relative z-10">
-                  Start Your Journey from {cityName}
-                </h2>
+                <div className="flex items-center justify-between gap-2 mb-8 relative z-10">
+                  <h2 className="text-2xl font-black text-slate-900">
+                    Start Your Journey from {cityName}
+                  </h2>
+                  <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800">
+                    From ₹{SEDAN_RATE}/km
+                  </span>
+                </div>
 
                 <div className="relative border-l-4 border-dashed border-slate-200 ml-4 pl-8 space-y-10 py-2">
                   <div className="relative">
@@ -872,7 +963,11 @@ export default async function CityTaxiPage({
                       Any Destination
                     </p>
                     <p className="text-xl font-black text-slate-400 italic">
-                      Local, Airport or Outstation
+                      {primaryRouteFare
+                        ? `${
+                            cityInfo.slug === "raipur" ? "Bilaspur" : "Raipur"
+                          } Starts @ ${primaryRouteFare.startingFareFormatted}`
+                        : "Local, Airport or Outstation"}
                     </p>
                   </div>
                 </div>
@@ -884,7 +979,8 @@ export default async function CityTaxiPage({
                       AC Fleet Available in {cityName}
                     </p>
                     <p className="text-slate-900 font-semibold">
-                      Swift Dzire, Maruti Ertiga &amp; Innova Crysta
+                      Dzire (₹{SEDAN_RATE}/km) • Ertiga (₹{ERTIGA_RATE}/km) •
+                      Crysta (₹{CRYSTA_RATE}/km)
                     </p>
                   </div>
                 </div>
@@ -937,7 +1033,7 @@ export default async function CityTaxiPage({
                   <CreditCard className="w-7 h-7 text-amber-400" />
                 </div>
                 <h3 className="text-xl font-bold text-white mb-3">
-                  Clear Pricing
+                  Clear Pricing (From ₹{SEDAN_RATE}/km)
                 </h3>
                 <p className="text-slate-400">
                   Get a transparent fare quote before you travel from {cityName}
@@ -988,7 +1084,7 @@ export default async function CityTaxiPage({
                 className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition hover:border-amber-400 hover:bg-amber-50"
               >
                 <span className="text-sm font-bold text-slate-800">
-                  One-Way Drop Taxi from {cityName}
+                  One-Way Drop Taxi from {cityName} (₹{SEDAN_RATE}/km+)
                 </span>
                 <ArrowRight className="w-4 h-4 text-amber-600 transition group-hover:translate-x-1" />
               </Link>
@@ -1016,10 +1112,18 @@ export default async function CityTaxiPage({
                   href={item.href}
                   className="group flex items-center justify-between rounded-xl border border-slate-200 bg-white px-4 py-4 transition hover:border-amber-400 hover:bg-amber-50"
                 >
-                  <span className="text-sm font-bold text-slate-800">
-                    {item.name}
-                  </span>
-                  <ArrowRight className="w-4 h-4 text-amber-600 transition group-hover:translate-x-1" />
+                  <div>
+                    <span className="block text-sm font-bold text-slate-800">
+                      {item.name}
+                    </span>
+                    {item.startingFare && (
+                      <span className="mt-0.5 block text-xs font-extrabold text-amber-700">
+                        Starts @ {item.startingFare}
+                        {item.distanceLabel ? ` • ${item.distanceLabel}` : ""}
+                      </span>
+                    )}
+                  </div>
+                  <ArrowRight className="w-4 h-4 text-amber-600 transition group-hover:translate-x-1 shrink-0" />
                 </Link>
               ))}
             </div>

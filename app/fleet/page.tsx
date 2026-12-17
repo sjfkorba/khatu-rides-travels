@@ -7,7 +7,6 @@ import {
   Award,
   Building2,
   Car,
-  CheckCircle2,
   ChevronRight,
   MapPin,
   MessageCircle,
@@ -26,6 +25,7 @@ import FleetInteractiveShowcase, {
   type FleetVehicle,
   RevealOnScroll,
 } from "@/components/FleetInteractiveShowcase";
+import { VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
 
 const SITE_URL = "https://khaturidescg.in";
 const BUSINESS_NAME = "Khatu Rides Travels Co.";
@@ -38,12 +38,19 @@ const PHONE_E164 = "+91-9244137353";
 const PHONE_DISPLAY = "+91 92441 37353";
 const WHATSAPP = "919244137353";
 
-export const metadata: Metadata = {
-  title:
-    "Fleet | Toyota Crysta, Ertiga, Dzire & Scorpio Taxi in Chhattisgarh | Khatu Rides Travels Co.",
+const SEDAN_ONEWAY_RATE = VEHICLES.sedan.oneWayB2CRate;
+const SEDAN_RT_RATE = VEHICLES.sedan.roundTripRate;
+const ERTIGA_ONEWAY_RATE = VEHICLES.ertiga.oneWayB2CRate;
+const ERTIGA_RT_RATE = VEHICLES.ertiga.roundTripRate;
+const CRYSTA_ONEWAY_RATE = VEHICLES.crysta.oneWayB2CRate;
+const CRYSTA_RT_RATE = VEHICLES.crysta.roundTripRate;
+const SCORPIO_ONEWAY_RATE = 16;
+const SCORPIO_RT_RATE = 18;
 
-  description:
-    "Explore the Khatu Rides Travels Co. fleet for 24/7 taxi booking in Chhattisgarh. Book sanitized AC Toyota Innova Crysta, Maruti Ertiga, Maruti Swift Dzire & Mahindra Scorpio for one-way cabs, round trips, Raipur & Jharsuguda airport transfers, and corporate rentals across Korba, Raipur, Bilaspur, Raigarh, Ambikapur & Jagdalpur.",
+export const metadata: Metadata = {
+  title: `Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | Khatu Rides Travels Co.`,
+
+  description: `Explore the Khatu Rides Travels Co. fleet for 24/7 taxi booking in Chhattisgarh. Book sanitized AC Maruti Swift Dzire (₹${SEDAN_ONEWAY_RATE}/km), Maruti Ertiga (₹${ERTIGA_ONEWAY_RATE}/km), Toyota Innova Crysta (₹${CRYSTA_ONEWAY_RATE}/km) & Mahindra Scorpio for one-way cabs, round trips, Raipur & Jharsuguda airport transfers across Korba, Raipur, Bilaspur, Raigarh, Ambikapur & Jagdalpur.`,
 
   keywords: [
     "Khatu Rides Travels fleet",
@@ -120,8 +127,7 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title:
-      "Our Fleet | Toyota Crysta, Ertiga, Dzire & Scorpio | Khatu Rides Travels Co.",
+    title: `Our Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | Khatu Rides Travels Co.`,
     description:
       "Explore our sedan, MUV and premium SUV cab options for airport, one-way, round trip and outstation travel across Chhattisgarh.",
     url: PAGE_URL,
@@ -142,8 +148,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title:
       "Our Fleet | Premium & Comfortable Cabs | Khatu Rides Travels Co.",
-    description:
-      "Book clean AC Toyota Crysta, Maruti Ertiga, Maruti Dzire & Mahindra Scorpio across Korba, Raipur, Bilaspur & Chhattisgarh.",
+    description: `Book clean AC Toyota Crysta (₹${CRYSTA_ONEWAY_RATE}/km), Maruti Ertiga (₹${ERTIGA_ONEWAY_RATE}/km), Maruti Dzire (₹${SEDAN_ONEWAY_RATE}/km) & Mahindra Scorpio across Korba, Raipur, Bilaspur & Chhattisgarh.`,
     images: [OG_IMAGE],
   },
 };
@@ -162,8 +167,8 @@ const vehicles: FleetVehicle[] = [
     seats: "6+1",
     maxPassengers: 7,
     luggage: "3–4 Bags",
-    rateHint: "Premium MUV",
-    pricePerKm: "18",
+    rateHint: `₹${CRYSTA_ONEWAY_RATE}/km`,
+    pricePerKm: String(CRYSTA_ONEWAY_RATE),
     ideal:
       "Premium family travel, corporate VIP journeys, Raipur & Jharsuguda airport transfers, and long-distance outstation trips.",
     description:
@@ -190,12 +195,12 @@ const vehicles: FleetVehicle[] = [
     seats: "6+1",
     maxPassengers: 7,
     luggage: "3–4 Bags",
-    rateHint: "Family Value",
-    pricePerKm: "14",
+    rateHint: `₹${ERTIGA_ONEWAY_RATE}/km`,
+    pricePerKm: String(ERTIGA_ONEWAY_RATE),
     ideal:
       "Family trips, Mainpat & Amarkantak tours, airport transfers, and comfortable 5–7 passenger city-to-city journeys.",
     description:
-      "A practical 7-seater family MUV offering an ideal balance of cabin space, roof-mounted AC vents, luggage flexibility, and economical per-km fares.",
+      "A practical 7-seater family MUV offering an ideal balance of space, roof-mounted AC vents, luggage flexibility, and economical per-km fares.",
     features: [
       "Family Friendly",
       "7-Seater Space",
@@ -218,8 +223,8 @@ const vehicles: FleetVehicle[] = [
     seats: "4+1",
     maxPassengers: 4,
     luggage: "2–3 Bags",
-    rateHint: "Lowest Fare",
-    pricePerKm: "11",
+    rateHint: `₹${SEDAN_ONEWAY_RATE}/km`,
+    pricePerKm: String(SEDAN_ONEWAY_RATE),
     ideal:
       "Solo executives, couples, small families, airport pickups/drops, and budget-friendly one-way intercity travel.",
     description:
@@ -246,8 +251,8 @@ const vehicles: FleetVehicle[] = [
     seats: "6+1",
     maxPassengers: 7,
     luggage: "3–4 Bags",
-    rateHint: "Rugged SUV",
-    pricePerKm: "16",
+    rateHint: `₹${SCORPIO_ONEWAY_RATE}/km`,
+    pricePerKm: String(SCORPIO_ONEWAY_RATE),
     ideal:
       "Outstation ghat journeys (Mainpat, Keshkal, Bastar, Amarkantak), industrial site visits, and group highway travel.",
     description:
@@ -267,24 +272,28 @@ const vehicles: FleetVehicle[] = [
   },
 ];
 
+const roundTripRatesByVehicle: Record<string, number> = {
+  "Toyota Crysta": CRYSTA_RT_RATE,
+  "Maruti Ertiga": ERTIGA_RT_RATE,
+  "Maruti Dzire": SEDAN_RT_RATE,
+  "Mahindra Scorpio": SCORPIO_RT_RATE,
+};
+
 const categories = [
   {
     icon: Car,
     title: "Comfort Sedans (4+1)",
-    description:
-      "Maruti Swift Dzire cabs ideal for 1–4 passengers, executive airport transfers, railway station pickups, and lowest-fare one-way intercity drops.",
+    description: `Maruti Swift Dzire cabs starting @ ₹${SEDAN_ONEWAY_RATE}/km — ideal for 1–4 passengers, executive airport transfers, railway station pickups, and lowest-fare one-way intercity drops.`,
   },
   {
     icon: Users,
     title: "Family MUVs (6+1)",
-    description:
-      "Maruti Ertiga & Toyota Innova Crysta offering generous legroom, rear AC vents, and flexible boot space for families and corporate groups.",
+    description: `Maruti Ertiga (₹${ERTIGA_ONEWAY_RATE}/km) & Toyota Innova Crysta (₹${CRYSTA_ONEWAY_RATE}/km) offering generous legroom, rear AC vents, and flexible boot space for families and corporate groups.`,
   },
   {
     icon: ShieldCheck,
     title: "Premium SUVs (6+1)",
-    description:
-      "Mahindra Scorpio and Crysta SUVs engineered for long-distance outstation trips, ghat circuits (Mainpat, Bastar, Amarkantak), and industrial visits.",
+    description: `Mahindra Scorpio (₹${SCORPIO_ONEWAY_RATE}/km) and Crysta SUVs engineered for long-distance outstation trips, ghat circuits (Mainpat, Bastar, Amarkantak), and industrial visits.`,
   },
 ];
 
@@ -356,19 +365,23 @@ const routes = [
 const industrialHubs = [
   {
     hub: "Korba Power & Coal Belt",
-    areas: "Bus Stand Road, Transport Nagar, Kosabadi, BALCO Nagar, NTPC Jamnipali, SECL Dipka, Gevra, Kusmunda & Katghora",
+    areas:
+      "Bus Stand Road, Transport Nagar, Kosabadi, BALCO Nagar, NTPC Jamnipali, SECL Dipka, Gevra, Kusmunda & Katghora",
   },
   {
     hub: "Raipur Capital & Airport Hub",
-    areas: "Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Nava Raipur Atal Nagar, AIIMS & Siltara–Urla",
+    areas:
+      "Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Nava Raipur Atal Nagar, AIIMS & Siltara–Urla",
   },
   {
     hub: "Bilaspur & High Court Corridor",
-    areas: "Bilaspur Junction, Uslapur Station, High Court Bodri, Vyapar Vihar, Chakarbhata Airport & NTPC Sipat",
+    areas:
+      "Bilaspur Junction, Uslapur Station, High Court Bodri, Vyapar Vihar, Chakarbhata Airport & NTPC Sipat",
   },
   {
     hub: "Raigarh, Ambikapur & Bastar Hubs",
-    areas: "JSPL Raigarh, Tamnar, Jharsuguda Airport (JRG), Darima Airport Ambikapur, Mainpat, Jagdalpur & NMDC Nagarnar",
+    areas:
+      "JSPL Raigarh, Tamnar, Jharsuguda Airport (JRG), Darima Airport Ambikapur, Mainpat, Jagdalpur & NMDC Nagarnar",
   },
 ];
 
@@ -388,9 +401,8 @@ const fleetKeywords = [
 const faqs = [
   {
     question:
-      "Which cars are available in the Khatu Rides Travels Co. fleet?",
-    answer:
-      "Our active commercial fleet includes Toyota Innova Crysta (6+1 Premium MUV), Maruti Ertiga (6+1 Family MUV), Maruti Swift Dzire (4+1 Comfort Sedan), and Mahindra Scorpio (6+1 SUV). All vehicles are clean, air-conditioned, and driven by verified highway chauffeurs.",
+      "Which cars are available in the Khatu Rides Travels Co. fleet and what are the per-km rates?",
+    answer: `Our active commercial fleet includes Maruti Swift Dzire (4+1 Sedan, starting @ ₹${SEDAN_ONEWAY_RATE}/km one-way / ₹${SEDAN_RT_RATE}/km round-trip), Maruti Ertiga (6+1 Family MUV, ₹${ERTIGA_ONEWAY_RATE}/km one-way / ₹${ERTIGA_RT_RATE}/km round-trip), Toyota Innova Crysta (6+1 Premium MUV, ₹${CRYSTA_ONEWAY_RATE}/km one-way / ₹${CRYSTA_RT_RATE}/km round-trip), and Mahindra Scorpio (6+1 SUV, ₹${SCORPIO_ONEWAY_RATE}/km). Eligible routes 70 km and above also receive a 10% B2C base-fare discount.`,
   },
   {
     question:
@@ -435,7 +447,7 @@ export default function FleetPage() {
         "@type": "WebPage",
         "@id": `${PAGE_URL}#webpage`,
         url: PAGE_URL,
-        name: "Fleet | Toyota Crysta, Ertiga, Dzire & Scorpio Taxi in Chhattisgarh | Khatu Rides Travels Co.",
+        name: `Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | Khatu Rides Travels Co.`,
         description:
           "Explore Toyota Crysta, Maruti Ertiga, Maruti Dzire and Mahindra Scorpio cabs for one-way, round-trip, airport and outstation travel across Chhattisgarh.",
         inLanguage: "en-IN",
@@ -480,7 +492,7 @@ export default function FleetPage() {
         logo: `${SITE_URL}/logo.png`,
         telephone: PHONE_E164,
         email: "khaturides@gmail.com",
-        priceRange: "₹₹",
+        priceRange: `₹${SEDAN_ONEWAY_RATE}/km - ₹${CRYSTA_ONEWAY_RATE}/km`,
         parentOrganization: {
           "@id": `${SITE_URL}/#organization`,
         },
@@ -622,9 +634,9 @@ export default function FleetPage() {
               </div>
 
               <div>
-                <p className="text-xl font-black">4 Fleet Categories</p>
+                <p className="text-xl font-black">Starts @ ₹{SEDAN_ONEWAY_RATE}/km</p>
                 <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
-                  Sedan, Family MUV &amp; SUV
+                  Sedan, Family MUV &amp; SUV Fleet
                 </p>
               </div>
             </div>
@@ -747,19 +759,19 @@ export default function FleetPage() {
               Compare Our Cabs at a Glance
             </h2>
             <p className="mt-3 text-sm font-medium leading-7 text-slate-500">
-              Compare seating capacity, luggage allowance, and ideal routes
-              across our sedan, MUV, and SUV options before booking.
+              Compare seating capacity, luggage allowance, and standard per-km
+              rates across our sedan, MUV, and SUV options before booking.
             </p>
           </div>
 
           <div className="mt-8 overflow-x-auto rounded-[24px] border border-slate-200 bg-white shadow-sm">
-            <table className="w-full min-w-[680px] text-left text-sm">
+            <table className="w-full min-w-[740px] text-left text-sm">
               <thead className="bg-[#071A3A] text-xs font-black uppercase tracking-wider text-white">
                 <tr>
                   <th className="px-6 py-4">Vehicle Model</th>
                   <th className="px-6 py-4">Category</th>
                   <th className="px-6 py-4">Seating</th>
-                  <th className="px-6 py-4">Luggage</th>
+                  <th className="px-6 py-4">One-Way / Round-Trip</th>
                   <th className="px-6 py-4">Best Suited For</th>
                   <th className="px-6 py-4 text-right">Booking</th>
                 </tr>
@@ -777,16 +789,18 @@ export default function FleetPage() {
                       {v.category}
                     </td>
                     <td className="px-6 py-4 font-bold text-slate-800">
-                      {v.seats}
+                      {v.seats} ({v.luggage})
                     </td>
-                    <td className="px-6 py-4 text-slate-600">{v.luggage}</td>
+                    <td className="px-6 py-4 font-black text-[#063B8F]">
+                      ₹{v.pricePerKm}/km • ₹{roundTripRatesByVehicle[v.name]}/km
+                    </td>
                     <td className="px-6 py-4 text-xs font-medium text-slate-600">
                       {v.useCases.join(", ")}
                     </td>
                     <td className="px-6 py-4 text-right">
                       <a
                         href={`https://wa.me/${WHATSAPP}?text=${encodeURIComponent(
-                          `Hello Khatu Rides Travels Co., I want to enquire about ${v.name} availability and fare.`
+                          `Hello Khatu Rides Travels Co., I want to enquire about ${v.name} (₹${v.pricePerKm}/km) availability and fare.`
                         )}`}
                         target="_blank"
                         rel="noopener noreferrer"

@@ -6,10 +6,10 @@ import {
   ArrowRight,
   Building2,
   Car,
-  CheckCircle2,
   ChevronRight,
   Clock3,
   Factory,
+  IndianRupee,
   MapPin,
   Phone,
   Plane,
@@ -29,6 +29,8 @@ import TrackedWhatsAppButton from "@/components/TrackedWhatsAppButton";
 import TrackedCallButton from "@/components/TrackedCallButton";
 import ReviewsCarousel from "@/components/ReviewsCarousel";
 import Footer from "@/components/Footer";
+import { VEHICLES as ENGINE_VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { getRouteFareSummary } from "@/lib/routeFareHelper";
 
 /* =========================================================
    SITE & KORBA HEAD OFFICE CONFIGURATION (SYNCED WITH app/layout.tsx)
@@ -46,12 +48,72 @@ const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
 const WHATSAPP = "919893694232";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
+const SEDAN_RATE = ENGINE_VEHICLES.sedan.oneWayB2CRate;
+const ERTIGA_RATE = ENGINE_VEHICLES.ertiga.oneWayB2CRate;
+const CRYSTA_RATE = ENGINE_VEHICLES.crysta.oneWayB2CRate;
+
+// Live Central Fare Engine Computation for All 9 Major Korba Corridors
+const FARE_KORBA_RAIPUR = getRouteFareSummary(
+  "korba",
+  "raipur",
+  "Korba",
+  "Raipur"
+);
+const FARE_KORBA_BILASPUR = getRouteFareSummary(
+  "korba",
+  "bilaspur",
+  "Korba",
+  "Bilaspur"
+);
+const FARE_KORBA_MAINPAT = getRouteFareSummary(
+  "korba",
+  "mainpat",
+  "Korba",
+  "Mainpat"
+);
+const FARE_KORBA_AMARKANTAK = getRouteFareSummary(
+  "korba",
+  "amarkantak",
+  "Korba",
+  "Amarkantak"
+);
+const FARE_KORBA_RAIGARH = getRouteFareSummary(
+  "korba",
+  "raigarh",
+  "Korba",
+  "Raigarh"
+);
+const FARE_KORBA_AMBIKAPUR = getRouteFareSummary(
+  "korba",
+  "ambikapur",
+  "Korba",
+  "Ambikapur"
+);
+const FARE_KORBA_DIPKA = getRouteFareSummary(
+  "korba",
+  "dipka",
+  "Korba",
+  "Dipka"
+);
+const FARE_KORBA_RANCHI = getRouteFareSummary(
+  "korba",
+  "ranchi",
+  "Korba",
+  "Ranchi"
+);
+const FARE_KORBA_VARANASI = getRouteFareSummary(
+  "korba",
+  "varanasi",
+  "Korba",
+  "Varanasi"
+);
+
 function waLink(message: string) {
   return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(message)}`;
 }
 
 const DEFAULT_WHATSAPP_MESSAGE =
-  "Namaste Khatu Rides Travels, mujhe Korba se taxi book karni hai. Please vehicle availability aur one-way/round-trip fare share karein.";
+  "Namaste Khatu Rides Travels Co., mujhe Korba se taxi book karni hai. Please vehicle availability aur one-way/round-trip fare share karein.";
 
 /* =========================================================
    WHATSAPP ICON
@@ -86,14 +148,20 @@ const MAJOR_HUBS = [
   {
     name: "Raipur & Mana Airport",
     slug: "raipur",
-    distance: "200 - 210 km • ~4 - 4.5 hrs",
+    distance: FARE_KORBA_RAIPUR
+      ? `${FARE_KORBA_RAIPUR.distanceLabel} • ${FARE_KORBA_RAIPUR.durationLabel}`
+      : "~200 - 210 km • ~4 - 4.5 hrs",
+    startingFare: FARE_KORBA_RAIPUR?.startingFareFormatted ?? null,
     highway: "via Champa, Bilaspur & NH-130",
     region: "Capital & Airport Corridor",
     routeHref: "/cab-service/korba-to-raipur",
     description:
       "Most booked Korba to Raipur & Swami Vivekananda Airport (Mana) one-way cab with zero return fare for flights, AIIMS visits, Mantralaya & business trips.",
     subHubs: [
-      { label: "Korba → Raipur Airport", href: "/airport-taxi/korba-to-raipur-airport" },
+      {
+        label: "Korba → Raipur Airport",
+        href: "/airport-taxi/korba-to-raipur-airport",
+      },
       { label: "Naya Raipur", href: "/taxi-service-in-naya-raipur" },
       { label: "Bhilai", href: "/taxi-service-in-bhilai" },
       { label: "Durg", href: "/taxi-service-in-durg" },
@@ -102,7 +170,10 @@ const MAJOR_HUBS = [
   {
     name: "Bilaspur & Uslapur",
     slug: "bilaspur",
-    distance: "95 - 105 km • ~2 - 2.5 hrs",
+    distance: FARE_KORBA_BILASPUR
+      ? `${FARE_KORBA_BILASPUR.distanceLabel} • ${FARE_KORBA_BILASPUR.durationLabel}`
+      : "~95 - 105 km • ~2 - 2.5 hrs",
+    startingFare: FARE_KORBA_BILASPUR?.startingFareFormatted ?? null,
     highway: "via Pali–Katghora or Champa–Akaltara",
     region: "High Court & SECR Railway Hub",
     routeHref: "/cab-service/korba-to-bilaspur",
@@ -110,7 +181,10 @@ const MAJOR_HUBS = [
       "Fast 24/7 Korba to Bilaspur Junction, Uslapur Railway Station, Chakarbhata Airport, Chhattisgarh High Court (Bodri) & Apollo Hospital one-way cabs.",
     subHubs: [
       { label: "Uslapur Station", href: "/taxi-service-in-uslapur" },
-      { label: "Bilaspur Airport", href: "/airport-taxi/korba-to-bilaspur-airport" },
+      {
+        label: "Bilaspur Airport",
+        href: "/airport-taxi/korba-to-bilaspur-airport",
+      },
       { label: "Akaltara", href: "/taxi-service-in-akaltara" },
       { label: "Ratanpur", href: "/taxi-service-in-ratanpur" },
     ],
@@ -118,7 +192,10 @@ const MAJOR_HUBS = [
   {
     name: "Mainpat Hill Station",
     slug: "mainpat",
-    distance: "165 km • ~3.5 - 4 hrs",
+    distance: FARE_KORBA_MAINPAT
+      ? `${FARE_KORBA_MAINPAT.distanceLabel} • ${FARE_KORBA_MAINPAT.durationLabel}`
+      : "~165 km • ~3.5 - 4 hrs",
+    startingFare: FARE_KORBA_MAINPAT?.startingFareFormatted ?? null,
     highway: "via Katghora, Pasan & Udaipur",
     region: "Shimla of Chhattisgarh • Weekend Tour",
     routeHref: "/tour-packages/korba-to-mainpat-tour",
@@ -133,7 +210,10 @@ const MAJOR_HUBS = [
   {
     name: "Amarkantak Pilgrimage",
     slug: "amarkantak",
-    distance: "145 km • ~3.5 hrs",
+    distance: FARE_KORBA_AMARKANTAK
+      ? `${FARE_KORBA_AMARKANTAK.distanceLabel} • ${FARE_KORBA_AMARKANTAK.durationLabel}`
+      : "~145 km • ~3.5 hrs",
+    startingFare: FARE_KORBA_AMARKANTAK?.startingFareFormatted ?? null,
     highway: "via Katghora, Pali & Pendra Road",
     region: "Narmada Udgam Tour",
     routeHref: "/tour-packages/korba-to-amarkantak-tour",
@@ -148,14 +228,20 @@ const MAJOR_HUBS = [
   {
     name: "Raigarh & Jharsuguda Airport",
     slug: "raigarh",
-    distance: "115 - 180 km • ~2.5 - 4 hrs",
+    distance: FARE_KORBA_RAIGARH
+      ? `${FARE_KORBA_RAIGARH.distanceLabel} • ${FARE_KORBA_RAIGARH.durationLabel}`
+      : "~115 - 180 km • ~2.5 - 4 hrs",
+    startingFare: FARE_KORBA_RAIGARH?.startingFareFormatted ?? null,
     highway: "via Champa, Sakti & Kharsia (NH-49)",
     region: "Eastern Industrial & Odisha Airport",
     routeHref: "/cab-service/korba-to-raigarh",
     description:
       "Direct Korba to Raigarh (JSPL Jindal Nagar) and Veer Surendra Sai Airport Jharsuguda (JRG) one-way cabs for flights & corporate visits.",
     subHubs: [
-      { label: "Jharsuguda Airport", href: "/airport-taxi/korba-to-jharsuguda-airport" },
+      {
+        label: "Jharsuguda Airport",
+        href: "/airport-taxi/korba-to-jharsuguda-airport",
+      },
       { label: "Champa", href: "/taxi-service-in-champa" },
       { label: "Janjgir", href: "/taxi-service-in-janjgir" },
       { label: "Sakti", href: "/taxi-service-in-sakti" },
@@ -165,7 +251,10 @@ const MAJOR_HUBS = [
   {
     name: "Ambikapur & Surguja",
     slug: "ambikapur",
-    distance: "185 km • ~4 hrs",
+    distance: FARE_KORBA_AMBIKAPUR
+      ? `${FARE_KORBA_AMBIKAPUR.distanceLabel} • ${FARE_KORBA_AMBIKAPUR.durationLabel}`
+      : "~185 km • ~4 hrs",
+    startingFare: FARE_KORBA_AMBIKAPUR?.startingFareFormatted ?? null,
     highway: "via Katghora, Pasan & Udaipur (NH-130)",
     region: "Northern Chhattisgarh Hub",
     routeHref: "/cab-service/korba-to-ambikapur",
@@ -180,7 +269,10 @@ const MAJOR_HUBS = [
   {
     name: "Dipka, Gevra, Kusmunda & Katghora",
     slug: "dipka",
-    distance: "25 - 45 km • ~40 - 60 mins",
+    distance: FARE_KORBA_DIPKA
+      ? `${FARE_KORBA_DIPKA.distanceLabel} • ${FARE_KORBA_DIPKA.durationLabel}`
+      : "~25 - 45 km • ~40 - 60 mins",
+    startingFare: FARE_KORBA_DIPKA?.startingFareFormatted ?? null,
     highway: "via Darri & Korba Industrial Belt",
     region: "SECL Coalfield & Local Belt",
     routeHref: "/cab-service/korba-to-dipka",
@@ -197,7 +289,10 @@ const MAJOR_HUBS = [
   {
     name: "Ranchi, Garhwa & Jharkhand",
     slug: "ranchi",
-    distance: "310 - 430 km • ~7 - 9 hrs",
+    distance: FARE_KORBA_RANCHI
+      ? `${FARE_KORBA_RANCHI.distanceLabel} • ${FARE_KORBA_RANCHI.durationLabel}`
+      : "~310 - 430 km • ~7 - 9 hrs",
+    startingFare: FARE_KORBA_RANCHI?.startingFareFormatted ?? null,
     highway: "via Katghora, Ambikapur & Gumla / Ramanujganj",
     region: "Jharkhand Interstate Corridor",
     routeHref: "/outstation-cabs/korba-to-ranchi",
@@ -212,15 +307,24 @@ const MAJOR_HUBS = [
   {
     name: "Varanasi, Prayagraj & Ayodhya",
     slug: "varanasi",
-    distance: "500 - 680 km • Overnight / Multi-Day",
+    distance: FARE_KORBA_VARANASI
+      ? `${FARE_KORBA_VARANASI.distanceLabel} • ${FARE_KORBA_VARANASI.durationLabel}`
+      : "~500 - 680 km • Overnight / Multi-Day",
+    startingFare: FARE_KORBA_VARANASI?.startingFareFormatted ?? null,
     highway: "via Ambikapur, Renukoot & Robertsganj",
     region: "UP Pilgrimage & Interstate",
     routeHref: "/outstation-cabs/korba-to-varanasi",
     description:
       "Comfortable multi-day pilgrimage & outstation cabs from Korba to Kashi Vishwanath (Varanasi), Prayagraj Sangam & Ayodhya Ram Mandir.",
     subHubs: [
-      { label: "Korba → Varanasi", href: "/outstation-cabs/korba-to-varanasi" },
-      { label: "Korba → Prayagraj", href: "/outstation-cabs/korba-to-prayagraj" },
+      {
+        label: "Korba → Varanasi",
+        href: "/outstation-cabs/korba-to-varanasi",
+      },
+      {
+        label: "Korba → Prayagraj",
+        href: "/outstation-cabs/korba-to-prayagraj",
+      },
       { label: "Korba → Ayodhya", href: "/outstation-cabs/korba-to-ayodhya" },
     ],
   },
@@ -272,8 +376,7 @@ const SERVICES = [
     icon: Route,
     title: "One-Way Taxi Service",
     href: "/one-way-taxi/korba",
-    description:
-      "Pay strictly for one side from Korba to Raipur, Mana Airport, Bilaspur, Uslapur, Raigarh, Ambikapur & Jharsuguda with zero return fare.",
+    description: `Pay strictly for one side from Korba starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with zero return fare.`,
   },
   {
     icon: Plane,
@@ -294,7 +397,7 @@ const SERVICES = [
     title: "NTPC, BALCO & SECL Corporate Fleet",
     href: "/corporate-taxi/korba",
     description:
-      "100% GST-compliant invoicing and monthly commercial car attachments for NTPC Jamnipali, BALCO, SECL, CSEB & LANCO contractors.",
+      "GST-compliant invoicing and monthly commercial car attachments for NTPC Jamnipali, BALCO, SECL, CSEB & LANCO contractors.",
   },
   {
     icon: TrainFront,
@@ -320,11 +423,23 @@ const TRAVEL_INTENTS = [
   { label: "Korba Taxi Service", href: "/taxi-service-in-korba" },
   { label: "Korba One-Way Cab", href: "/one-way-taxi/korba" },
   { label: "Korba to Raipur Taxi", href: "/cab-service/korba-to-raipur" },
-  { label: "Korba to Raipur Airport", href: "/airport-taxi/korba-to-raipur-airport" },
+  {
+    label: "Korba to Raipur Airport",
+    href: "/airport-taxi/korba-to-raipur-airport",
+  },
   { label: "Korba to Bilaspur Cab", href: "/cab-service/korba-to-bilaspur" },
-  { label: "Korba to Mainpat Tour", href: "/tour-packages/korba-to-mainpat-tour" },
-  { label: "Korba to Amarkantak Cab", href: "/tour-packages/korba-to-amarkantak-tour" },
-  { label: "Korba to Jharsuguda Airport", href: "/airport-taxi/korba-to-jharsuguda-airport" },
+  {
+    label: "Korba to Mainpat Tour",
+    href: "/tour-packages/korba-to-mainpat-tour",
+  },
+  {
+    label: "Korba to Amarkantak Cab",
+    href: "/tour-packages/korba-to-amarkantak-tour",
+  },
+  {
+    label: "Korba to Jharsuguda Airport",
+    href: "/airport-taxi/korba-to-jharsuguda-airport",
+  },
   { label: "Local Hourly Rental", href: "/car-rental/korba" },
   { label: "NTPC / BALCO Corporate Taxi", href: "/corporate-taxi/korba" },
   { label: "Wedding Car Rental", href: "/wedding-taxi/korba" },
@@ -352,13 +467,13 @@ const LOCAL_AREAS = [
 ];
 
 /* =========================================================
-   VEHICLES
+   VEHICLES (SYNCED WITH CENTRAL FARE ENGINE RATES)
 ========================================================= */
 
 const VEHICLES = [
   {
     name: "Maruti Suzuki Dzire",
-    type: "AC Sedan • Best Value",
+    type: `AC Sedan • Starts @ ₹${SEDAN_RATE}/km`,
     image: "/dezire.png",
     details: [
       "4+1 Seats",
@@ -369,7 +484,7 @@ const VEHICLES = [
   },
   {
     name: "Maruti Suzuki Ertiga",
-    type: "7-Seater MUV • Most Popular",
+    type: `7-Seater MUV • Starts @ ₹${ERTIGA_RATE}/km`,
     image: "/ertiga.png",
     details: [
       "6+1 Seats",
@@ -380,7 +495,7 @@ const VEHICLES = [
   },
   {
     name: "Toyota Innova Crysta",
-    type: "Premium SUV • VIP Comfort",
+    type: `Premium SUV • Starts @ ₹${CRYSTA_RATE}/km`,
     image: "/crysta.png",
     details: [
       "6+1 / 7+1 Seats",
@@ -398,11 +513,17 @@ const VEHICLES = [
 const FAQS = [
   {
     q: "How much is the one-way taxi fare from Korba to Raipur, Mana Airport, and Bilaspur?",
-    a: "At Khatu Rides Travels Co. (Bus Stand Road, Korba), you pay strictly for a single-side drop with zero return fare. Korba to Bilaspur / Uslapur (95–105 km) and Korba to Raipur / Swami Vivekananda Airport (200–210 km) operate 24/7 in Swift Dzire, Ertiga, and Innova Crysta. Use our live Fare Calculator above or call +91 98936 94232.",
+    a: `At Khatu Rides Travels Co. (Bus Stand Road, Korba), you pay strictly for a single-side drop with zero return fare (including 10% B2C online discount): Korba to Bilaspur (~100 km) starts @ ${
+      FARE_KORBA_BILASPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } and Korba to Raipur (~205 km) starts @ ${
+      FARE_KORBA_RAIPUR?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } in Maruti Swift Dzire, with Ertiga and Innova Crysta available 24/7 — call +91 98936 94232.`,
   },
   {
     q: "What is the distance and taxi fare from Korba to Mainpat (कोरबा से मैनपाट की दूरी कितनी है)?",
-    a: "The road distance from Korba to Mainpat is approx. 165 km via Katghora–Pasan–Udaipur (~3.5 to 4 hours drive). We offer one-way drops as well as same-day and 2-day weekend Mainpat sightseeing packages in clean AC sedans and SUVs.",
+    a: `The road distance from Korba to Mainpat is about 165 km via Katghora–Pasan–Udaipur (~3.5 to 4 hours drive), starting @ ${
+      FARE_KORBA_MAINPAT?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } one-way. We offer single-side drops as well as same-day and 2-day weekend Mainpat sightseeing packages in clean AC sedans and SUVs.`,
   },
   {
     q: "Do you provide 24/7 pickup across BALCO, NTPC Jamnipali, Dipka, Gevra, and Kusmunda?",
@@ -410,19 +531,27 @@ const FAQS = [
   },
   {
     q: "Can I book a taxi from Korba to Jharsuguda Airport (JRG) or Raigarh?",
-    a: "Yes! Korba to Raigarh is approx. 115–125 km (~2.5 hours) and Korba to Veer Surendra Sai Airport Jharsuguda (JRG) is approx. 180 km (~4 hours) via Kharsia & Raigarh with valid Odisha–Chhattisgarh commercial permits.",
+    a: `Yes! Korba to Raigarh (~120 km, ~2.5 hours) starts @ ${
+      FARE_KORBA_RAIGARH?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } and Korba to Veer Surendra Sai Airport Jharsuguda (~180 km, ~4 hours) operates daily via Kharsia & Raigarh with valid Odisha–Chhattisgarh commercial permits.`,
   },
   {
     q: "Do you offer same-day round-trip cabs from Korba to Amarkantak or Satrenga?",
-    a: "Yes! Korba to Amarkantak is approx. 145 km (~3.5 hours) via Katghora–Pendra. We also offer local full-day sightseeing cabs for Satrenga, Bukka Waterfall, Kendai Waterfall, and Devpahari.",
+    a: `Yes! Korba to Amarkantak (~145 km, ~3.5 hours via Katghora–Pendra) starts @ ${
+      FARE_KORBA_AMARKANTAK?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    } one-way, with same-day darshan packages also available. We also offer local full-day sightseeing cabs for Satrenga, Bukka Waterfall, Kendai Waterfall, and Devpahari.`,
   },
   {
     q: "Do you offer corporate & monthly car rentals with GST billing for NTPC, BALCO, SECL, and CSEB?",
-    a: "Yes. Khatu Rides Travels Co. is a registered commercial cab provider supplying verified Dzire, Ertiga, and Innova Crysta vehicles on daily and monthly contracts with 100% GST invoices for NTPC Jamnipali, BALCO, SECL, CSEB, and LANCO.",
+    a: "Yes. Khatu Rides Travels Co. is a registered commercial cab provider supplying verified Dzire, Ertiga, and Innova Crysta vehicles on daily and monthly contracts with GST invoices for NTPC Jamnipali, BALCO, SECL, CSEB, and LANCO.",
   },
   {
     q: "Can I book an interstate cab from Korba to Ranchi, Garhwa, Varanasi, Prayagraj, or Ayodhya?",
-    a: "Yes! We run direct interstate cabs from Korba via Katghora & Ambikapur to Ranchi (430 km), Garhwa (310 km), Varanasi (500 km), Prayagraj (590 km), and Ayodhya (680 km).",
+    a: `Yes! We run direct interstate cabs from Korba via Katghora & Ambikapur to Ranchi (~430 km, starting @ ${
+      FARE_KORBA_RANCHI?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }), Garhwa (~310 km), Varanasi (~505 km, starting @ ${
+      FARE_KORBA_VARANASI?.startingFareFormatted ?? `₹${SEDAN_RATE}/km`
+    }), Prayagraj (~590 km), and Ayodhya (~685 km).`,
   },
   {
     q: "How can I book a 24/7 taxi in Korba immediately?",
@@ -493,14 +622,18 @@ function ExpandableFloatingActions() {
 }
 
 /* =========================================================
-   SEO, AEO & GEO METADATA (NON-WWW CANONICAL SYNCED)
+   SEO, AEO & GEO METADATA (NON-WWW CANONICAL + STARTING FARE)
 ========================================================= */
 
 export const metadata: Metadata = {
-  title:
-    "Korba Taxi Service | #1 Cab Booking, Raipur Airport, Bilaspur & Mainpat Cabs",
-  description:
-    "Book 24/7 Korba Taxi Service from Bus Stand Road, BALCO, NTPC Jamnipali & Korba Station with Khatu Rides Travels Co. Lowest one-way & round-trip fares from Korba to Raipur Airport, Bilaspur, Mainpat, Amarkantak, Raigarh, Ambikapur & Jharsuguda in Dzire, Ertiga & Innova Crysta. Call +91 98936 94232.",
+  title: `Korba Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport, Bilaspur & Mainpat Cabs`,
+  description: `Book 24/7 Korba Taxi Service from Bus Stand Road, BALCO, NTPC Jamnipali & Korba Station starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta) with ${BUSINESS_NAME}. One-way fares from Korba to Bilaspur (${
+    FARE_KORBA_BILASPUR?.startingFareFormatted ?? ""
+  }), Raipur (${
+    FARE_KORBA_RAIPUR?.startingFareFormatted ?? ""
+  }) & Mainpat (${
+    FARE_KORBA_MAINPAT?.startingFareFormatted ?? ""
+  }) with zero hidden charges. Call +91 98936 94232.`,
   keywords: [
     "Korba taxi service",
     "best taxi service in Korba",
@@ -527,8 +660,7 @@ export const metadata: Metadata = {
     },
   },
   openGraph: {
-    title:
-      "Korba Taxi Service | Raipur Airport, Bilaspur & Mainpat Cabs - Khatu Rides",
+    title: `Korba Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport, Bilaspur & Mainpat Cabs - Khatu Rides`,
     description:
       "24/7 one-way, round-trip, Raipur & Jharsuguda Airport, NTPC/BALCO corporate & Mainpat tour cabs from Korba with zero hidden charges.",
     url: PAGE_URL,
@@ -546,9 +678,9 @@ export const metadata: Metadata = {
   },
   twitter: {
     card: "summary_large_image",
-    title: "Korba Taxi Service | Raipur Airport, Bilaspur & Mainpat Cabs - Khatu Rides",
-    description:
-      "Book 24/7 AC cabs from Korba to Raipur Airport, Bilaspur, Mainpat, Amarkantak & Raigarh.",
+    title:
+      "Korba Taxi Service | Raipur Airport, Bilaspur & Mainpat Cabs - Khatu Rides",
+    description: `Book 24/7 AC cabs starting @ ₹${SEDAN_RATE}/km from Korba to Raipur Airport, Bilaspur, Mainpat, Amarkantak & Raigarh.`,
     images: [OG_IMAGE],
   },
   robots: {
@@ -575,7 +707,7 @@ const structuredData = {
       "@type": "WebPage",
       "@id": `${PAGE_URL}#webpage`,
       url: PAGE_URL,
-      name: "Korba Taxi Service | #1 Cab Booking, Raipur Airport, Bilaspur & Mainpat Cabs",
+      name: `Korba Taxi Service @ ₹${SEDAN_RATE}/km | Raipur Airport, Bilaspur & Mainpat Cabs`,
       description:
         "24/7 Korba taxi service from Bus Stand Road, BALCO, NTPC Jamnipali, Dipka & Korba Station for Raipur Airport, Bilaspur, Mainpat & Amarkantak.",
       inLanguage: "en-IN",
@@ -585,8 +717,15 @@ const structuredData = {
       about: {
         "@id": `${PAGE_URL}#service`,
       },
+      mainEntity: {
+        "@id": `${PAGE_URL}#business`,
+      },
       breadcrumb: {
         "@id": `${PAGE_URL}#breadcrumb`,
+      },
+      speakable: {
+        "@type": "SpeakableSpecification",
+        cssSelector: ["h1", "h2", "main p"],
       },
     },
     {
@@ -622,7 +761,7 @@ const structuredData = {
       email: "khaturides@gmail.com",
       image: OG_IMAGE,
       logo: `${SITE_URL}/logo.png`,
-      priceRange: "₹₹",
+      priceRange: `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
       parentOrganization: {
         "@id": `${SITE_URL}/#organization`,
       },
@@ -691,12 +830,21 @@ const structuredData = {
       serviceType: "Taxi & Outstation Cab Service",
       url: PAGE_URL,
       provider: {
-        "@id": `${SITE_URL}/#organization`,
+        "@id": `${PAGE_URL}#business`,
       },
       areaServed: [
         { "@type": "City", name: "Korba" },
         { "@type": "State", name: "Chhattisgarh" },
       ],
+      offers: {
+        "@type": "AggregateOffer",
+        priceCurrency: "INR",
+        lowPrice: String(SEDAN_RATE),
+        highPrice: String(CRYSTA_RATE),
+        availability: "https://schema.org/InStock",
+        offerCount: "3",
+        url: PAGE_URL,
+      },
     },
     {
       "@type": "FAQPage",
@@ -773,7 +921,7 @@ export default function KorbaCabPage() {
                   className="h-3.5 w-3.5 animate-spin text-amber-300"
                   style={{ animationDuration: "8s" }}
                 />
-                #1 Korba Taxi Service • Bus Stand Road, BALCO, NTPC &amp; Airport Cabs
+                Korba Head Office • Starts @ ₹{SEDAN_RATE}/km • Raipur Airport &amp; Mainpat
               </div>
 
               <h1 className="mt-4 text-3xl font-black leading-[1.08] tracking-tight text-white sm:text-5xl lg:text-[56px]">
@@ -784,7 +932,8 @@ export default function KorbaCabPage() {
               </h1>
 
               <p className="mx-auto mt-3 max-w-2xl text-sm font-medium leading-6 text-slate-200 sm:text-base sm:leading-7">
-                Book 24/7 one-way cabs, round trips &amp; airport transfers from
+                Book 24/7 one-way cabs starting @ ₹{SEDAN_RATE}/km (Dzire), ₹
+                {ERTIGA_RATE}/km (Ertiga) &amp; ₹{CRYSTA_RATE}/km (Crysta) from
                 Korba (Bus Stand Road, BALCO, NTPC Jamnipali, Dipka) to Raipur
                 Airport, Bilaspur, Mainpat, Amarkantak, Raigarh &amp; Jharsuguda.
               </p>
@@ -826,7 +975,7 @@ export default function KorbaCabPage() {
             <div className="mx-auto mt-6 grid max-w-[1240px] grid-cols-2 gap-2.5 sm:grid-cols-4 sm:gap-4">
               {[
                 ["4.9 ★", "72+ Google Reviews"],
-                ["₹0", "Return Fare on One-Way"],
+                [`₹${SEDAN_RATE}/km`, "Starting One-Way Rate"],
                 ["24×7", "Korba & Airport Dispatch"],
                 ["50+", "CG & Interstate Hubs"],
               ].map(([stat, label]) => (
@@ -915,8 +1064,14 @@ export default function KorbaCabPage() {
                       </div>
                     </div>
 
-                    {/* Distance & Highway Pill */}
+                    {/* Starting Fare, Distance & Highway Pills */}
                     <div className="mt-3.5 flex flex-wrap items-center gap-2 text-[11px] font-bold">
+                      {hub.startingFare && (
+                        <span className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-white">
+                          <IndianRupee size={11} />
+                          Starts @ {hub.startingFare}
+                        </span>
+                      )}
                       <span className="rounded-lg border border-orange-200/70 bg-orange-50 px-2.5 py-1 text-orange-800">
                         {hub.distance}
                       </span>
@@ -957,7 +1112,11 @@ export default function KorbaCabPage() {
                     </Link>
                     <TrackedWhatsAppButton
                       href={waLink(
-                        `Namaste Khatu Rides, mujhe Korba se ${hub.name} ke liye cab book karni hai. Please available vehicles aur one-way/round-trip fare share karein.`
+                        `Namaste Khatu Rides, mujhe Korba se ${hub.name} ke liye cab book karni hai${
+                          hub.startingFare
+                            ? ` (Starting @ ${hub.startingFare})`
+                            : ""
+                        }. Please available vehicles aur one-way/round-trip fare share karein.`
                       )}
                       className="flex h-10 items-center justify-center gap-1.5 rounded-xl bg-orange-500 text-xs font-black text-white shadow-xs transition hover:bg-orange-600"
                     >
@@ -1071,8 +1230,8 @@ export default function KorbaCabPage() {
 
                   <div className="mt-5 grid grid-cols-2 gap-2">
                     {[
-                      "Korba → Raipur Airport (215 km)",
-                      "Korba → Jharsuguda Airport (180 km)",
+                      "Korba → Raipur Airport (~215 km)",
+                      "Korba → Jharsuguda Airport (~180 km)",
                       "Korba → Chakarbhata Airport",
                       "Early Morning Flight Drops",
                     ].map((item) => (
@@ -1124,8 +1283,8 @@ export default function KorbaCabPage() {
 
                   <p className="mt-3 text-sm font-medium leading-6 text-slate-300">
                     Doorstep pickup &amp; drop for Korba Railway Station, Gevra
-                    Road Station, Champa Junction (42 km), Bilaspur Junction (95
-                    km), and Uslapur Station (102 km) 24/7.
+                    Road Station, Champa Junction (~42 km), Bilaspur Junction (~95
+                    km), and Uslapur Station (~102 km) 24/7.
                   </p>
 
                   <div className="mt-5 grid grid-cols-2 gap-2">
@@ -1389,7 +1548,7 @@ export default function KorbaCabPage() {
                 {
                   icon: WalletCards,
                   title: "Zero Return Fare",
-                  text: "Pay strictly for one-way drops to Raipur Airport, Bilaspur, Raigarh & Ambikapur.",
+                  text: `Starts @ ₹${SEDAN_RATE}/km for one-way drops to Raipur Airport, Bilaspur, Raigarh & Ambikapur.`,
                 },
                 {
                   icon: Clock3,
@@ -1399,7 +1558,7 @@ export default function KorbaCabPage() {
                 {
                   icon: Zap,
                   title: "GST Corporate Billing",
-                  text: "Proper GST invoices for NTPC Jamnipali, BALCO, SECL, CSEB & LANCO contractors.",
+                  text: "GST invoices for NTPC Jamnipali, BALCO, SECL, CSEB & LANCO contractors.",
                 },
               ].map((item) => {
                 const Icon = item.icon;
