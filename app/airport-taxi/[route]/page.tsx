@@ -39,6 +39,57 @@ const WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
 /* =========================================================
+   20% DISPLAY FARE MARKUP (ONE-WAY + ROUND-TRIP)
+   Applies 1.2x multiplier rounded up to nearest ₹10 across
+   Metadata, JSON-LD Schema, Trust Strip, Cards & FAQs.
+========================================================= */
+
+const DISPLAY_FARE_MULTIPLIER = 1.2;
+
+function roundUpToTen(amount: number): number {
+  return Math.ceil((amount * DISPLAY_FARE_MULTIPLIER) / 10) * 10;
+}
+
+function applyDisplayMarkup<
+  T extends NonNullable<ReturnType<typeof getRouteFareSummary>>
+>(summary: T | null): T | null {
+  if (!summary) return null;
+
+  const sedanOneWay = roundUpToTen(summary.faresByVehicle.sedan.oneWay);
+  const ertigaOneWay = roundUpToTen(summary.faresByVehicle.ertiga.oneWay);
+  const crystaOneWay = roundUpToTen(summary.faresByVehicle.crysta.oneWay);
+
+  const sedanRoundTrip = roundUpToTen(summary.faresByVehicle.sedan.roundTrip);
+  const ertigaRoundTrip = roundUpToTen(summary.faresByVehicle.ertiga.roundTrip);
+  const crystaRoundTrip = roundUpToTen(summary.faresByVehicle.crysta.roundTrip);
+
+  return {
+    ...summary,
+    startingFare: sedanOneWay,
+    startingFareFormatted: formatINR(sedanOneWay),
+    highFare: Math.max(sedanOneWay, ertigaOneWay, crystaOneWay),
+    faresByVehicle: {
+      ...summary.faresByVehicle,
+      sedan: {
+        ...summary.faresByVehicle.sedan,
+        oneWay: sedanOneWay,
+        roundTrip: sedanRoundTrip,
+      },
+      ertiga: {
+        ...summary.faresByVehicle.ertiga,
+        oneWay: ertigaOneWay,
+        roundTrip: ertigaRoundTrip,
+      },
+      crysta: {
+        ...summary.faresByVehicle.crysta,
+        oneWay: crystaOneWay,
+        roundTrip: crystaRoundTrip,
+      },
+    },
+  };
+}
+
+/* =========================================================
    SLUG UTILITIES & LEGACY TYPO ALIASES (301 REDIRECTS)
 ========================================================= */
 
@@ -230,7 +281,8 @@ const HUBS: Hub[] = [
     slug: "korba",
     category: "major-city",
     region: "North Chhattisgarh",
-    corridorNote: "Korba–Champa–Bilaspur Highway, Bus Stand Road, Kosabadi & Transport Nagar",
+    corridorNote:
+      "Korba–Champa–Bilaspur Highway, Bus Stand Road, Kosabadi & Transport Nagar",
     context:
       "Korba is Chhattisgarh's power and industrial capital (NTPC, BALCO, SECL) with 24/7 intercity and airport transfer requirements.",
   },
@@ -333,7 +385,7 @@ const HUBS: Hub[] = [
     category: "district" as const,
     region: "Chhattisgarh District Network",
     corridorNote: `${name} District Headquarters, Bus Stand & Residential Pickup`,
-    context: `${name} is part of our 24/7 district-to-airport coverage across Chhattisgarh. Share your exact pickup and drop locations to confirm vehicle availability and fixed fare.`,
+    context: `${name} is part of our 24/7 district-to-airport coverage across Chhattisgarh. Share your exact pickup and drop locations to confirm vehicle availability and estimated fare.`,
   })),
 
   // Tourism Destinations
@@ -520,7 +572,9 @@ function getRouteContent(
   const { origin, destination, airport, hub, isAirportPickup } = route;
 
   const fareHighlight = fareSummary
-    ? ` Starting fare @ ${fareSummary.startingFareFormatted} (Dzire) | Distance: ${fareSummary.distanceLabel} (${fareSummary.durationLabel}) | Zero hidden charges.`
+    ? ` Est. one-way from ${fareSummary.startingFareFormatted} (Dzire) & round-trip from ${formatINR(
+        fareSummary.faresByVehicle.sedan.roundTrip
+      )} | Distance: ${fareSummary.distanceLabel} (${fareSummary.durationLabel}) | Tolls & state tax as applicable.`
     : "";
 
   const categoryGuidance: Record<HubCategory, string> = {
@@ -535,7 +589,7 @@ function getRouteContent(
     return {
       eyebrow: `24/7 ${airport.code} Airport Pickup`,
       h1: `Airport Taxi from ${origin} to ${destination}`,
-      intro: `Arriving at ${airport.name} (${airport.code}) and travelling to ${destination}? ${BUSINESS_NAME} provides 24/7 private one-way cabs for ${origin} to ${destination}.${fareHighlight} ${categoryGuidance[hub.category]}`,
+      intro: `Arriving at ${airport.name} (${airport.code}) and travelling to ${destination}? ${BUSINESS_NAME} provides 24/7 private one-way & round-trip cabs for ${origin} to ${destination}.${fareHighlight} ${categoryGuidance[hub.category]}`,
       routeDescription: `This route connects ${airport.name} (${airport.city}, ${airport.state}) directly with ${hub.name} (${hub.region}). Route coverage includes ${hub.corridorNote}.`,
       planningTitle: `Plan Your ${origin} (${airport.code}) Arrival Transfer`,
       planningDescription: airport.pickupTip,
@@ -547,8 +601,18 @@ function getRouteContent(
         ...(fareSummary
           ? [
               {
-                question: `What is the starting cab fare, distance, and travel time from ${origin} to ${destination}?`,
-                answer: `One-way airport taxi from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(fareSummary.faresByVehicle.ertiga.oneWay)} for Maruti Ertiga, and ${formatINR(fareSummary.faresByVehicle.crysta.oneWay)} for Toyota Innova Crysta (including 10% B2C online discount). The road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}) with an estimated travel time of ${fareSummary.durationLabel} and zero hidden charges.`,
+                question: `What is the estimated one-way and round-trip cab fare, distance, and travel time from ${origin} to ${destination}?`,
+                answer: `Estimated one-way airport taxi from ${origin} to ${destination} starts from ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
+                  fareSummary.faresByVehicle.ertiga.oneWay
+                )} for Maruti Ertiga, and ${formatINR(
+                  fareSummary.faresByVehicle.crysta.oneWay
+                )} for Toyota Innova Crysta. Estimated round-trip fares start from ${formatINR(
+                  fareSummary.faresByVehicle.sedan.roundTrip
+                )} (Dzire), ${formatINR(
+                  fareSummary.faresByVehicle.ertiga.roundTrip
+                )} (Ertiga), and ${formatINR(
+                  fareSummary.faresByVehicle.crysta.roundTrip
+                )} (Crysta). Road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}) with an estimated travel time of ${fareSummary.durationLabel}; tolls, parking & state tax apply as applicable.`,
               },
             ]
           : []),
@@ -570,7 +634,7 @@ function getRouteContent(
         },
         {
           question: `Are toll and airport parking charges included in the ${origin} to ${destination} fare?`,
-          answer: `We share a transparent all-inclusive or itemized fare quote (covering base fare, highway tolls, parking and applicable state permit for ${hub.region}) before trip confirmation with zero hidden charges.`,
+          answer: `We share an upfront estimated quote before dispatch; highway tolls, airport parking and applicable interstate permit charges for ${hub.region} are confirmed clearly per trip.`,
         },
       ],
     };
@@ -579,7 +643,7 @@ function getRouteContent(
   return {
     eyebrow: `24/7 ${airport.code} Airport Drop`,
     h1: `Taxi from ${origin} to ${destination}`,
-    intro: `Need a punctual cab from ${origin} to ${airport.name} (${airport.code})? ${BUSINESS_NAME} operates 24/7 doorstep airport drops from ${origin} to ${destination}.${fareHighlight} ${categoryGuidance[hub.category]}`,
+    intro: `Need a punctual cab from ${origin} to ${airport.name} (${airport.code})? ${BUSINESS_NAME} operates 24/7 doorstep airport drops & round trips from ${origin} to ${destination}.${fareHighlight} ${categoryGuidance[hub.category]}`,
     routeDescription: `This transfer connects ${hub.name} (${hub.region}) directly with ${airport.name} (${airport.city}, ${airport.state}), covering pickups across ${hub.corridorNote}.`,
     planningTitle: `Plan Your ${destination} (${airport.code}) Drop`,
     planningDescription: airport.dropTip,
@@ -591,14 +655,24 @@ function getRouteContent(
       ...(fareSummary
         ? [
             {
-              question: `What is the starting cab fare, distance, and travel time from ${origin} to ${destination}?`,
-              answer: `One-way airport drop taxi from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(fareSummary.faresByVehicle.ertiga.oneWay)} for Maruti Ertiga, and ${formatINR(fareSummary.faresByVehicle.crysta.oneWay)} for Toyota Innova Crysta (including 10% B2C online discount). The road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}) taking ${fareSummary.durationLabel} with zero return fare and zero hidden charges.`,
+              question: `What is the estimated one-way and round-trip cab fare, distance, and travel time from ${origin} to ${destination}?`,
+              answer: `Estimated one-way airport drop taxi from ${origin} to ${destination} starts from ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
+                fareSummary.faresByVehicle.ertiga.oneWay
+              )} for Maruti Ertiga, and ${formatINR(
+                fareSummary.faresByVehicle.crysta.oneWay
+              )} for Toyota Innova Crysta. Estimated round-trip fares start from ${formatINR(
+                fareSummary.faresByVehicle.sedan.roundTrip
+              )} (Dzire), ${formatINR(
+                fareSummary.faresByVehicle.ertiga.roundTrip
+              )} (Ertiga), and ${formatINR(
+                fareSummary.faresByVehicle.crysta.roundTrip
+              )} (Crysta). Road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}) taking ${fareSummary.durationLabel}; tolls, parking & state tax apply as applicable.`,
             },
           ]
         : []),
       {
         question: `Can I book a one-way airport drop cab from ${origin} to ${destination}?`,
-        answer: `Yes. ${BUSINESS_NAME} offers dedicated one-way cabs from ${origin} to ${airport.name} where you pay only for the drop without return-fare penalties. Call ${PHONE_DISPLAY}.`,
+        answer: `Yes. ${BUSINESS_NAME} offers dedicated one-way & round-trip cabs from ${origin} to ${airport.name}. Call ${PHONE_DISPLAY}.`,
       },
       {
         question: `How much in advance should I schedule my ${origin} to ${destination} taxi?`,
@@ -636,7 +710,6 @@ function getRelatedRoutes(route: RouteInfo) {
     },
   ];
 
-  // Also link the same hub to another major airport (e.g., Raipur or Bilaspur)
   const alternateAirport =
     AIRPORTS.find((a) => a.slug !== airport.slug) ?? AIRPORTS[0];
   links.push({
@@ -658,7 +731,6 @@ function getRelatedRoutes(route: RouteInfo) {
     (h) => h.slug !== hub.slug && h.category !== hub.category
   );
 
-  // Rotate deterministically so every page links to different nearby/relevant hubs
   const pool = [...sameCategoryHubs, ...otherHubs];
   const offset = currentIndex >= 0 ? (currentIndex * 3) % pool.length : 0;
 
@@ -680,7 +752,7 @@ function getRelatedRoutes(route: RouteInfo) {
 }
 
 /* =========================================================
-   METADATA (CANONICAL-SAFE SEO + STARTING FARE + GEO TAGS)
+   METADATA (20% MARKUP + CANONICAL-SAFE SEO + GEO TAGS)
 ========================================================= */
 
 export async function generateMetadata({
@@ -701,33 +773,32 @@ export async function generateMetadata({
     };
   }
 
-  const fareSummary = getRouteFareSummary(
+  const rawFareSummary = getRouteFareSummary(
     route.originSlug,
     route.destinationSlug,
     route.origin,
     route.destination
   );
+  const fareSummary = applyDisplayMarkup(rawFareSummary);
   const content = getRouteContent(route, fareSummary);
   const keywords = getRouteKeywords(route);
   const { origin, destination, airport, hub } = route;
 
-  // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
   const title = fareSummary
-    ? `${content.h1} @ ${fareSummary.startingFareFormatted} | Zero Hidden Charges`
+    ? `${content.h1} | Est. From ${fareSummary.startingFareFormatted} • One-Way & Round-Trip`
     : `${content.h1} | One-Way & Round-Trip Cab`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
   const description = fareSummary
-    ? `Book ${origin} to ${destination} one-way taxi starting @ ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
+    ? `Book ${origin} to ${destination} taxi. Est. one-way from ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
         fareSummary.faresByVehicle.ertiga.oneWay
       )} (Ertiga) & ${formatINR(
         fareSummary.faresByVehicle.crysta.oneWay
-      )} (Crysta). Distance: ${fareSummary.distanceLabel} (${
-        fareSummary.durationLabel
-      }). Zero hidden charges. Call ${PHONE_DISPLAY}.`
+      )} (Crysta); round-trip from ${formatINR(
+        fareSummary.faresByVehicle.sedan.roundTrip
+      )}. Distance: ${fareSummary.distanceLabel} (${fareSummary.durationLabel}). Call ${PHONE_DISPLAY}.`
     : `${content.intro.slice(0, 145)} Call ${PHONE_DISPLAY} for instant booking.`;
 
-  // Strictly matches this exact route's non-www URL so GSC never flags duplicate canonicals
   const canonical = `${SITE_URL}/airport-taxi/${route.canonicalSlug}`;
 
   return {
@@ -808,28 +879,28 @@ export default async function AirportRoutePage({
     permanentRedirect(`/airport-taxi/${route.canonicalSlug}`);
   }
 
-  const { origin, destination, originSlug, destinationSlug, airport, hub, isAirportPickup } = route;
+  const {
+    origin,
+    destination,
+    originSlug,
+    destinationSlug,
+    airport,
+    hub,
+    isAirportPickup,
+  } = route;
 
-  const fareSummary = getRouteFareSummary(
+  const rawFareSummary = getRouteFareSummary(
     originSlug,
     destinationSlug,
     origin,
     destination
   );
+  const fareSummary = applyDisplayMarkup(rawFareSummary);
   const content = getRouteContent(route, fareSummary);
   const seoKeywords = getRouteKeywords(route);
   const relatedRoutes = getRelatedRoutes(route);
 
   const canonical = `${SITE_URL}/airport-taxi/${route.canonicalSlug}`;
-
-  /* =======================================================
-     UNIFIED SEO + AEO + GEO STRUCTURED DATA (@graph)
-     - Page-scoped LocalBusiness + TravelAgency with AggregateRating
-       bound strictly to this route's canonical URL (zero canonical conflict)
-     - AggregateOffer with lowPrice & highPrice from central fare engine
-     - Speakable + FAQPage + HowTo for AEO / AI Overviews
-     - Airport & GeoCoordinates nodes for GEO Entity Linking
-  ======================================================= */
 
   const structuredData = {
     "@context": "https://schema.org",
@@ -892,8 +963,10 @@ export default async function AirportRoutePage({
         telephone: PHONE_E164,
         email: "khaturides@gmail.com",
         priceRange: fareSummary
-          ? `${fareSummary.startingFareFormatted} - ${formatINR(fareSummary.highFare)}`
-          : "₹₹",
+          ? `Est. ${fareSummary.startingFareFormatted} - ${formatINR(
+              fareSummary.highFare
+            )}`
+          : "Est. by route & vehicle",
         parentOrganization: {
           "@id": `${SITE_URL}/#organization`,
         },
@@ -1073,9 +1146,13 @@ export default async function AirportRoutePage({
   };
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Khatu Rides Travels Co., I want to enquire about an airport taxi.\n\nFrom: ${origin}\nTo: ${destination}\nAirport: ${airport.name}\nTrip Type: ${isAirportPickup ? "Airport Pickup" : "Airport Drop"}${
+    `Hello Khatu Rides Travels Co., I want to enquire about an airport taxi.\n\nFrom: ${origin}\nTo: ${destination}\nAirport: ${airport.name}\nTrip Type: ${
+      isAirportPickup ? "Airport Pickup" : "Airport Drop"
+    }${
       fareSummary
-        ? `\nEst. Starting Fare: ${fareSummary.startingFareFormatted} (${fareSummary.distanceLabel})`
+        ? `\nEst. One-Way Fare: ${fareSummary.startingFareFormatted} | Est. Round-Trip: ${formatINR(
+            fareSummary.faresByVehicle.sedan.roundTrip
+          )} (${fareSummary.distanceLabel})`
         : ""
     }\n\nPlease share vehicle availability and fare details.`
   );
@@ -1117,7 +1194,7 @@ export default async function AirportRoutePage({
                 icon: PlaneTakeoff,
                 title: "Airport Transfers",
                 description: fareSummary
-                  ? `Starting @ ${fareSummary.startingFareFormatted}`
+                  ? `Est. from ${fareSummary.startingFareFormatted}`
                   : "Pickup & Drop Enquiries",
               },
               {
@@ -1134,8 +1211,8 @@ export default async function AirportRoutePage({
               },
               {
                 icon: MapPin,
-                title: "Zero Hidden Charges",
-                description: "Doorstep Pickup Requests",
+                title: "Clear Quote Terms",
+                description: "Tolls & State Tax as Applicable",
               },
             ].map((item) => {
               const Icon = item.icon;
@@ -1247,7 +1324,7 @@ export default async function AirportRoutePage({
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-[#fff5d6] px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-amber-800">
                     {fareSummary
-                      ? `Starts @ ${fareSummary.startingFareFormatted}`
+                      ? `Est. From ${fareSummary.startingFareFormatted}`
                       : "Your Journey"}
                   </span>
 
@@ -1303,12 +1380,15 @@ export default async function AirportRoutePage({
                     <div>
                       <p className="text-sm font-black text-slate-900">
                         {fareSummary
-                          ? `${fareSummary.distanceLabel} • ${fareSummary.durationLabel} • Zero Hidden Charges`
+                          ? `${fareSummary.distanceLabel} • ${fareSummary.durationLabel} • RT from ${formatINR(
+                              fareSummary.faresByVehicle.sedan.roundTrip
+                            )}`
                           : "Choose a Suitable Vehicle"}
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-slate-600">
-                        Share passenger and luggage details to request a suitable sedan or SUV.
+                        Share passenger and luggage details to request a suitable
+                        sedan or SUV.
                       </p>
                     </div>
                   </div>
@@ -1372,7 +1452,9 @@ export default async function AirportRoutePage({
                 </p>
 
                 <p className="mt-3 text-sm leading-7 text-slate-200">
-                  The final fare depends on the confirmed travel details, vehicle selection, route and applicable charges. Ask the booking team for the complete quotation before confirming.
+                  The final fare depends on the confirmed travel details, vehicle
+                  selection, route and applicable charges. Ask the booking team
+                  for the complete quotation before confirming.
                 </p>
               </div>
             </div>
@@ -1395,7 +1477,8 @@ export default async function AirportRoutePage({
               </h2>
 
               <p className="mt-4 leading-7 text-slate-600">
-                Select a vehicle according to your group size, luggage and comfort requirements. Availability is confirmed at booking.
+                Select a vehicle according to your group size, luggage and
+                comfort requirements. Availability is confirmed at booking.
               </p>
             </div>
 
@@ -1407,7 +1490,8 @@ export default async function AirportRoutePage({
                   passengers: "Up to 4 passengers",
                   luggage: "Standard luggage",
                   image: "/dezire.png",
-                  fare: fareSummary?.faresByVehicle.sedan.oneWay,
+                  oneWayFare: fareSummary?.faresByVehicle.sedan.oneWay,
+                  roundTripFare: fareSummary?.faresByVehicle.sedan.roundTrip,
                 },
                 {
                   name: "Maruti Ertiga",
@@ -1415,7 +1499,8 @@ export default async function AirportRoutePage({
                   passengers: "Family and group travel",
                   luggage: "Additional luggage space",
                   image: "/ertiga.png",
-                  fare: fareSummary?.faresByVehicle.ertiga.oneWay,
+                  oneWayFare: fareSummary?.faresByVehicle.ertiga.oneWay,
+                  roundTripFare: fareSummary?.faresByVehicle.ertiga.roundTrip,
                 },
                 {
                   name: "Toyota Innova / Crysta",
@@ -1423,7 +1508,8 @@ export default async function AirportRoutePage({
                   passengers: "Group and executive travel",
                   luggage: "Spacious cabin",
                   image: "/crysta.png",
-                  fare: fareSummary?.faresByVehicle.crysta.oneWay,
+                  oneWayFare: fareSummary?.faresByVehicle.crysta.oneWay,
+                  roundTripFare: fareSummary?.faresByVehicle.crysta.roundTrip,
                 },
               ].map((vehicle) => (
                 <div
@@ -1444,9 +1530,9 @@ export default async function AirportRoutePage({
                       <span className="rounded-full bg-blue-50 px-3 py-1 text-[10px] font-black uppercase tracking-wider text-blue-800">
                         {vehicle.type}
                       </span>
-                      {vehicle.fare && (
+                      {vehicle.oneWayFare && (
                         <span className="text-sm font-black text-[#063b8f]">
-                          Starts @ {formatINR(vehicle.fare)}
+                          OW @ {formatINR(vehicle.oneWayFare)}
                         </span>
                       )}
                     </div>
@@ -1454,6 +1540,12 @@ export default async function AirportRoutePage({
                     <h3 className="mt-3 text-xl font-black text-slate-950">
                       {vehicle.name}
                     </h3>
+
+                    {vehicle.roundTripFare && (
+                      <p className="mt-1 text-xs font-bold text-amber-700">
+                        Est. Round-Trip: {formatINR(vehicle.roundTripFare)}
+                      </p>
+                    )}
 
                     <div className="mt-4 space-y-2 text-sm text-slate-600">
                       <p className="flex items-center gap-2">
@@ -1500,7 +1592,8 @@ export default async function AirportRoutePage({
               </h2>
 
               <p className="mt-4 leading-7 text-slate-300">
-                Plan your airport journey with clear booking communication, suitable vehicle options and route-specific travel coordination.
+                Plan your airport journey with clear booking communication,
+                suitable vehicle options and route-specific travel coordination.
               </p>
             </div>
 
@@ -1641,7 +1734,8 @@ export default async function AirportRoutePage({
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Explore reverse and nearby airport transfer routes available for enquiry through {BUSINESS_NAME}.
+              Explore reverse and nearby airport transfer routes available for
+              enquiry through {BUSINESS_NAME}.
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1673,7 +1767,9 @@ export default async function AirportRoutePage({
             </h2>
 
             <p className="mt-4 leading-7 text-blue-100">
-              Share your travel date, pickup details and vehicle preference. Contact {BUSINESS_NAME} for availability and a route-specific quotation.
+              Share your travel date, pickup details and vehicle preference.
+              Contact {BUSINESS_NAME} for availability and a route-specific
+              quotation.
             </p>
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">

@@ -23,6 +23,12 @@ import {
   ArrowRight,
   Navigation,
   Building2,
+  Info,
+  AlertCircle,
+  MessageCircle,
+  Route as RouteIcon,
+  CalendarCheck,
+  PhoneCall,
 } from "lucide-react";
 
 /* =========================================================
@@ -38,6 +44,57 @@ const RAIPUR_PHONE_DISPLAY = "+91 92441 37353";
 const RAIPUR_PHONE_TEL = "+919244137353";
 const RAIPUR_WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
+
+/* =========================================================
+   20% DISPLAY FARE MARKUP (ONE-WAY + ROUND-TRIP)
+   Applies 1.2x multiplier rounded up to nearest ₹10 across
+   Metadata, JSON-LD Schema, Trust Bar, FAQs & Fare Cards.
+========================================================= */
+
+const DISPLAY_FARE_MULTIPLIER = 1.2;
+
+function roundUpToTen(amount: number): number {
+  return Math.ceil((amount * DISPLAY_FARE_MULTIPLIER) / 10) * 10;
+}
+
+function applyDisplayMarkup<
+  T extends NonNullable<ReturnType<typeof getRouteFareSummary>>
+>(summary: T | null): T | null {
+  if (!summary) return null;
+
+  const sedanOneWay = roundUpToTen(summary.faresByVehicle.sedan.oneWay);
+  const ertigaOneWay = roundUpToTen(summary.faresByVehicle.ertiga.oneWay);
+  const crystaOneWay = roundUpToTen(summary.faresByVehicle.crysta.oneWay);
+
+  const sedanRoundTrip = roundUpToTen(summary.faresByVehicle.sedan.roundTrip);
+  const ertigaRoundTrip = roundUpToTen(summary.faresByVehicle.ertiga.roundTrip);
+  const crystaRoundTrip = roundUpToTen(summary.faresByVehicle.crysta.roundTrip);
+
+  return {
+    ...summary,
+    startingFare: sedanOneWay,
+    startingFareFormatted: formatINR(sedanOneWay),
+    highFare: Math.max(sedanOneWay, ertigaOneWay, crystaOneWay),
+    faresByVehicle: {
+      ...summary.faresByVehicle,
+      sedan: {
+        ...summary.faresByVehicle.sedan,
+        oneWay: sedanOneWay,
+        roundTrip: sedanRoundTrip,
+      },
+      ertiga: {
+        ...summary.faresByVehicle.ertiga,
+        oneWay: ertigaOneWay,
+        roundTrip: ertigaRoundTrip,
+      },
+      crysta: {
+        ...summary.faresByVehicle.crysta,
+        oneWay: crystaOneWay,
+        roundTrip: crystaRoundTrip,
+      },
+    },
+  };
+}
 
 /* =========================================================
    SLUG UTILITIES & LEGACY TYPO ALIASES (301 REDIRECTS)
@@ -483,6 +540,11 @@ const KNOWN_ROUTE_FACTS: Record<string, RouteFacts> = {
     duration: "Approx. 4 - 4.5 hours",
     highway: "via Kharsia, Raigarh & Belpahar",
   },
+  "jharsuguda__raigarh": {
+    distance: "Approx. 70 - 75 km",
+    duration: "Approx. 1.5 - 2 hours",
+    highway: "via Kanaktora, Belpahar & NH-49",
+  },
   "bhilai__korba": {
     distance: "Approx. 240 km",
     duration: "Approx. 5 - 5.5 hours",
@@ -731,8 +793,6 @@ function resolveRoute(route: string): ResolvedRoute | null {
     RAIPUR_BELT_SLUGS.has(originHub.slug) ||
     RAIPUR_BELT_SLUGS.has(destinationHub.slug);
 
-  // Route to Korba head office number when Korba belt is origin/primary,
-  // or Raipur hub number when Raipur is origin.
   const useKorbaDesk =
     KORBA_BELT_SLUGS.has(originHub.slug) ||
     (involvesKorba && !RAIPUR_BELT_SLUGS.has(originHub.slug));
@@ -800,12 +860,11 @@ function getRelatedRoutes(resolved: ResolvedRoute) {
 
   const links: { name: string; href: string }[] = [
     {
-      name: `${destinationHub.name} to ${originHub.name} Taxi`,
+      name: `${destinationHub.name} to ${originHub.name} Taxi & Cab`,
       href: `/cab-service/${reverseSlug}`,
     },
   ];
 
-  // Prioritize Korba & Raipur hubs in internal links if not already active
   const anchorSlugs = ["korba", "raipur", "bilaspur", "ambikapur", "raigarh"];
   for (const anchor of anchorSlugs) {
     if (
@@ -816,7 +875,7 @@ function getRelatedRoutes(resolved: ResolvedRoute) {
       const target = HUBS.find((h) => h.slug === anchor);
       if (target) {
         links.push({
-          name: `${originHub.name} to ${target.name} Taxi`,
+          name: `${originHub.name} to ${target.name} Taxi & Cab`,
           href: `/cab-service/${createRouteSlug(originHub.slug, target.slug)}`,
         });
       }
@@ -835,7 +894,7 @@ function getRelatedRoutes(resolved: ResolvedRoute) {
   for (let i = 0; links.length < 6 && i < candidates.length; i++) {
     const target = candidates[(offset + i) % candidates.length];
     links.push({
-      name: `${originHub.name} to ${target.name} Taxi`,
+      name: `${originHub.name} to ${target.name} Taxi & Cab`,
       href: `/cab-service/${createRouteSlug(originHub.slug, target.slug)}`,
     });
   }
@@ -844,7 +903,7 @@ function getRelatedRoutes(resolved: ResolvedRoute) {
 }
 
 /* =========================================================
-   METADATA (CANONICAL-SAFE SEO, STARTING FARE, AEO & GEO)
+   METADATA (20% MARKUP + LOSS-SAFE ESTIMATE + SEO/AEO/GEO)
 ========================================================= */
 
 export async function generateMetadata({
@@ -874,47 +933,43 @@ export async function generateMetadata({
     activePhoneDisplay,
   } = resolved;
 
-  const fareSummary = getRouteFareSummary(
+  const rawFareSummary = getRouteFareSummary(
     originHub.slug,
     destinationHub.slug,
     origin,
     destination
   );
+  const fareSummary = applyDisplayMarkup(rawFareSummary);
 
   const regionTag =
     involvesKorba || involvesRaipur ? " (Chhattisgarh)" : "";
 
-  // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
   const title = fareSummary
-    ? `${origin} to ${destination} Cab @ ${fareSummary.startingFareFormatted} | One-Way Taxi & Zero Hidden Charges`
-    : `${origin} to ${destination} Taxi${regionTag} | One-Way & Outstation Cab`;
+    ? `${origin} to ${destination} Taxi & Cab | Est. From ${fareSummary.startingFareFormatted} • One-Way & Round-Trip`
+    : `${origin} to ${destination} Taxi & Cab Service${regionTag} | One-Way & Outstation`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
-  const distanceText =
-    fareSummary?.distanceLabel ?? facts?.distance ?? "";
-  const durationText =
-    fareSummary?.durationLabel ?? facts?.duration ?? "";
-
+  const distanceText = fareSummary?.distanceLabel ?? facts?.distance ?? "";
+  const durationText = fareSummary?.durationLabel ?? facts?.duration ?? "";
   const factSnippet = distanceText
-    ? ` Distance: ${distanceText}${durationText ? ` (${durationText})` : ""}.`
+    ? ` Est. ${distanceText}${durationText ? ` (${durationText})` : ""}.`
     : "";
 
   const localityHint =
     originHub.slug === "korba"
-      ? " Doorstep pickup across Bus Stand Road, Transport Nagar, Kosabadi, BALCO & NTPC Jamnipali."
+      ? " Pickup via Bus Stand Road, Transport Nagar, Kosabadi, BALCO & NTPC Jamnipali."
       : originHub.slug === "raipur"
-      ? " Pickup from Swami Vivekananda Airport (Mana), Raipur Station, Telibandha & Nava Raipur."
+      ? " Pickup via Raipur Airport (Mana), Station, Telibandha & Nava Raipur."
       : "";
 
   const description = fareSummary
-    ? `Book 24/7 ${origin} to ${destination} one-way taxi starting @ ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
+    ? `Book 24/7 ${origin} to ${destination} taxi & cab service. Est. one-way fares from ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
         fareSummary.faresByVehicle.ertiga.oneWay
       )} (Ertiga) & ${formatINR(
         fareSummary.faresByVehicle.crysta.oneWay
-      )} (Crysta).${factSnippet} Zero return fare & zero hidden charges. Call ${activePhoneDisplay}.`
-    : `Book 24/7 ${origin} to ${destination} one-way taxi & round-trip AC cabs (Dzire, Ertiga, Innova Crysta) with ${BUSINESS_NAME}.${factSnippet}${localityHint} Zero hidden charges. Call ${activePhoneDisplay}.`;
+      )} (Crysta).${factSnippet} Tolls, parking & interstate tax as applicable. Call ${activePhoneDisplay}.`
+    : `Book 24/7 ${origin} to ${destination} one-way taxi & round-trip AC cab service (Dzire, Ertiga, Innova Crysta) with ${BUSINESS_NAME}.${factSnippet}${localityHint} Tolls & state tax as applicable. Call ${activePhoneDisplay}.`;
 
-  // Strictly bound to this exact route's non-www URL so GSC never flags canonical conflicts
   const canonical = `${SITE_URL}/cab-service/${canonicalSlug}`;
 
   const geoMeta =
@@ -927,9 +982,12 @@ export async function generateMetadata({
 
   const keywords = [
     `${origin} to ${destination} taxi`,
+    `${origin} to ${destination} cab`,
     `${origin} to ${destination} taxi service`,
+    `${origin} to ${destination} cab service`,
     `${origin} to ${destination} one way cab`,
-    `${origin} to ${destination} cab fare`,
+    `${origin} to ${destination} one way taxi`,
+    `${origin} to ${destination} cab fare estimate`,
     `${origin} to ${destination} round trip cab`,
     `outstation cab ${origin} to ${destination}`,
     `cab service in ${origin}`,
@@ -937,7 +995,7 @@ export async function generateMetadata({
     ...(involvesKorba
       ? [
           "taxi service in korba chhattisgarh",
-          "korba cab booking contact number",
+          "korba cab service bus stand road",
           "balco ntpc korba taxi service",
         ]
       : []),
@@ -993,7 +1051,7 @@ export async function generateMetadata({
           url: OG_IMAGE,
           width: 1200,
           height: 630,
-          alt: `${origin} to ${destination} Taxi Service - ${BUSINESS_NAME}`,
+          alt: `${origin} to ${destination} Taxi & Cab Service - ${BUSINESS_NAME}`,
         },
       ],
     },
@@ -1041,19 +1099,17 @@ export default async function DynamicRoutePage({
     activeWhatsapp,
   } = resolved;
 
-  const fareSummary = getRouteFareSummary(
+  const rawFareSummary = getRouteFareSummary(
     originHub.slug,
     destinationHub.slug,
     origin,
     destination
   );
+  const fareSummary = applyDisplayMarkup(rawFareSummary);
 
-  const displayDistance =
-    fareSummary?.distanceLabel ?? facts?.distance ?? null;
-  const displayDuration =
-    fareSummary?.durationLabel ?? facts?.duration ?? null;
-  const displayHighway =
-    fareSummary?.highwayCorridor ?? facts?.highway ?? null;
+  const displayDistance = fareSummary?.distanceLabel ?? facts?.distance ?? null;
+  const displayDuration = fareSummary?.durationLabel ?? facts?.duration ?? null;
+  const displayHighway = fareSummary?.highwayCorridor ?? facts?.highway ?? null;
 
   const canonical = `${SITE_URL}/cab-service/${canonicalSlug}`;
   const relatedRoutes = getRelatedRoutes(resolved);
@@ -1069,52 +1125,63 @@ export default async function DynamicRoutePage({
     ...(fareSummary
       ? [
           {
-            question: `What is the starting taxi fare, distance, and travel time from ${origin} to ${destination}?`,
-            answer: `One-way cab fare from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(fareSummary.faresByVehicle.ertiga.oneWay)} for Maruti Ertiga, and ${formatINR(fareSummary.faresByVehicle.crysta.oneWay)} for Toyota Innova Crysta (including 10% B2C online booking discount). The road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}), taking ${fareSummary.durationLabel} with zero return fare and zero hidden charges.`,
+            question: `What is the estimated taxi fare, distance, and travel time from ${origin} to ${destination}?`,
+            answer: `Estimated one-way cab fares from ${origin} to ${destination} start from ${fareSummary.startingFareFormatted} for Maruti Swift Dzire (4+1 AC Sedan), ${formatINR(
+              fareSummary.faresByVehicle.ertiga.oneWay
+            )} for Maruti Ertiga (6+1 AC MUV), and ${formatINR(
+              fareSummary.faresByVehicle.crysta.oneWay
+            )} for Toyota Innova Crysta (6+1 / 7+1 Premium SUV). Estimated round-trip fares start from ${formatINR(
+              fareSummary.faresByVehicle.sedan.roundTrip
+            )} (Dzire), ${formatINR(
+              fareSummary.faresByVehicle.ertiga.roundTrip
+            )} (Ertiga), and ${formatINR(
+              fareSummary.faresByVehicle.crysta.roundTrip
+            )} (Crysta). The approximate road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}), taking ${fareSummary.durationLabel}. Final fare is confirmed before dispatch; tolls, parking, state border taxes, and extra detours apply as applicable.`,
           },
         ]
       : facts
       ? [
           {
-            question: `What is the distance and travel time from ${origin} to ${destination} by taxi?`,
-            answer: `The road distance from ${origin} to ${destination} is ${facts.distance} (${facts.highway}), taking ${facts.duration} by AC cab depending on traffic and road conditions.`,
+            question: `What is the approximate distance and travel time from ${origin} to ${destination} by cab?`,
+            answer: `The approximate road distance from ${origin} to ${destination} is ${facts.distance} (${facts.highway}), taking ${facts.duration} by AC cab depending on traffic, route detours, and highway conditions.`,
           },
         ]
       : []),
     {
-      question: `Do you provide one-way cabs from ${origin} to ${destination}?`,
-      answer: `Yes! ${BUSINESS_NAME} specializes in dedicated one-way drops. You pay only for the single-side journey from ${origin} to ${destination}, saving you from return fare charges with zero hidden charges.`,
+      question: `What is included and excluded in the ${origin} to ${destination} cab fare estimate?`,
+      answer: `Your displayed amount covers the base estimated route distance, AC vehicle, and driver assignment. Highway FASTag tolls, airport/railway parking fees, interstate border taxes/permits (where applicable), night/waiting allowances, and extra pickup/drop detours are clarified upfront before trip confirmation.`,
+    },
+    {
+      question: `Do you provide one-way and round-trip taxi service from ${origin} to ${destination}?`,
+      answer: `Yes, we provide both single-side one-way cab drops (on eligible corridors) and multi-day round-trip or corporate packages from ${origin} to ${destination}.`,
     },
     ...(involvesKorba
       ? [
           {
-            question: `Which localities in Korba, Chhattisgarh do you cover for pickup and drop?`,
-            answer: `Our Korba head office (Bus Stand Road) provides 24/7 doorstep pickup across Transport Nagar, Kosabadi, MP Nagar, Niharika, Ghantaghar, Power House Road, Rampur, Korba Railway Station, BALCO Nagar, NTPC Jamnipali, Darri, Dipka, Gevra, Kusmunda, and Katghora. Call ${KORBA_PHONE_DISPLAY}.`,
+            question: `Which localities in Korba, Chhattisgarh do you cover for taxi and cab pickup?`,
+            answer: `Our Korba desk covers Bus Stand Road, Transport Nagar, Kosabadi, MP Nagar, Niharika, Ghantaghar, Power House Road, Rampur, Korba Railway Station, BALCO Nagar, NTPC Jamnipali, Darri, Dipka, Gevra, Kusmunda, and Katghora. Call ${KORBA_PHONE_DISPLAY}.`,
           },
         ]
       : []),
     ...(involvesRaipur
       ? [
           {
-            question: `Do you provide Raipur Airport (Mana) and Raipur Railway Station pickup/drop for ${origin} to ${destination}?`,
-            answer: `Yes! Our Raipur hub covers Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Shankar Nagar, VIP Road, AIIMS Raipur, Bhatagaon ISBT, and Nava Raipur Atal Nagar 24/7. Call ${RAIPUR_PHONE_DISPLAY}.`,
+            question: `Do you provide Raipur Airport (Mana) and Raipur Railway Station cab service for ${origin} to ${destination}?`,
+            answer: `Yes, we serve Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Shankar Nagar, VIP Road, AIIMS Raipur, Bhatagaon ISBT, and Nava Raipur Atal Nagar. Call ${RAIPUR_PHONE_DISPLAY}.`,
           },
         ]
       : []),
     {
-      question: `How can I book a ${origin} to ${destination} cab and get instant confirmation?`,
-      answer: `Call or WhatsApp our dispatch desk at ${activePhoneDisplay} with your pickup locality in ${origin}, drop point in ${destination}, travel date, and preferred AC vehicle (Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta) for instant confirmation with zero hidden charges.`,
+      question: `Which vehicle is best for ${origin} to ${destination} travel?`,
+      answer: `Maruti Swift Dzire (4+1) works well for solo travellers, couples, and small families with 2–3 bags. Maruti Ertiga (6+1) is a practical value choice for families, while Toyota Innova Crysta offers extra legroom and luggage space for long highway runs and corporate travel.`,
     },
     {
-      question: `What types of cars are available for ${origin} to ${destination}?`,
-      answer: `Depending on your group size and luggage, you can book clean AC 4-seater Sedans (Swift Dzire), 7-seater SUVs/MUVs (Maruti Ertiga), or premium Toyota Innova Crysta cabs with verified highway chauffeurs.`,
+      question: `Is GST billing available for corporate or PSU travel between ${origin} and ${destination}?`,
+      answer: `Yes, commercial-permit vehicles with GST invoicing are available for business and PSU bookings on prior request. Share your company billing details when confirming on WhatsApp or call ${activePhoneDisplay}.`,
     },
   ];
 
   // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
-  // bound strictly to this route's canonical URL so Google displays 4.9★ stars + starting price
-  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -1123,9 +1190,9 @@ export default async function DynamicRoutePage({
         "@id": `${canonical}#webpage`,
         url: canonical,
         name: fareSummary
-          ? `${origin} to ${destination} Cab @ ${fareSummary.startingFareFormatted} | ${BUSINESS_NAME}`
-          : `${origin} to ${destination} Taxi | One-Way & Outstation Cab | ${BUSINESS_NAME}`,
-        description: `24/7 one-way, round-trip, and outstation cab service from ${origin} to ${destination} by ${BUSINESS_NAME}.`,
+          ? `${origin} to ${destination} Taxi & Cab | Est. From ${fareSummary.startingFareFormatted} | ${BUSINESS_NAME}`
+          : `${origin} to ${destination} Taxi & Cab Service | ${BUSINESS_NAME}`,
+        description: `24/7 one-way, round-trip, and outstation taxi and cab service from ${origin} to ${destination} by ${BUSINESS_NAME}.`,
         inLanguage: "en-IN",
         isPartOf: {
           "@id": `${SITE_URL}/#website`,
@@ -1171,15 +1238,17 @@ export default async function DynamicRoutePage({
       {
         "@type": ["LocalBusiness", "TravelAgency"],
         "@id": `${canonical}#localbusiness`,
-        name: `${BUSINESS_NAME} - ${origin} to ${destination} Taxi Service`,
+        name: `${BUSINESS_NAME} - ${origin} to ${destination} Taxi & Cab Service`,
         url: canonical,
         image: OG_IMAGE,
         logo: `${SITE_URL}/logo.png`,
         telephone: activePhoneTel,
         email: "khaturides@gmail.com",
         priceRange: fareSummary
-          ? `${fareSummary.startingFareFormatted} - ${formatINR(fareSummary.highFare)}`
-          : "₹₹",
+          ? `Est. ${fareSummary.startingFareFormatted} - ${formatINR(
+              fareSummary.highFare
+            )}`
+          : "Est. by route & vehicle",
         parentOrganization: {
           "@id": `${SITE_URL}/#organization`,
         },
@@ -1239,7 +1308,7 @@ export default async function DynamicRoutePage({
         "@type": "Service",
         "@id": `${canonical}#service`,
         name: `${origin} to ${destination} Taxi & Outstation Cab Service`,
-        serviceType: "Outstation Taxi Service",
+        serviceType: "Taxi & Outstation Cab Service",
         url: canonical,
         provider: {
           "@id": `${canonical}#localbusiness`,
@@ -1256,11 +1325,13 @@ export default async function DynamicRoutePage({
             name: loc,
           })),
         ],
-        description: `Book reliable 24/7 one-way, round-trip, and outstation AC cabs from ${origin} to ${destination}${
+        description: `24/7 taxi and cab service from ${origin} to ${destination}${
           displayDistance
-            ? ` (${displayDistance}${displayDuration ? `, ${displayDuration}` : ""})`
+            ? ` (${displayDistance}${
+                displayDuration ? `, ${displayDuration}` : ""
+              })`
             : ""
-        } with verified drivers and zero hidden charges.`,
+        } with upfront estimated quotes and clear toll/permit terms.`,
         offers: {
           "@type": "AggregateOffer",
           priceCurrency: "INR",
@@ -1276,7 +1347,7 @@ export default async function DynamicRoutePage({
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: `${origin} to ${destination} Cab Fleet`,
+          name: `${origin} to ${destination} Taxi & Cab Fleet`,
           itemListElement: [
             {
               "@type": "Offer",
@@ -1287,7 +1358,7 @@ export default async function DynamicRoutePage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Swift Dzire Sedan (${origin} to ${destination})`,
+                name: `Swift Dzire Taxi & Cab (${origin} to ${destination})`,
               },
             },
             {
@@ -1299,7 +1370,7 @@ export default async function DynamicRoutePage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Maruti Ertiga 7-Seater SUV (${origin} to ${destination})`,
+                name: `Maruti Ertiga 7-Seater Cab (${origin} to ${destination})`,
               },
             },
             {
@@ -1311,7 +1382,7 @@ export default async function DynamicRoutePage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Toyota Innova Crysta (${origin} to ${destination})`,
+                name: `Toyota Innova Crysta Cab (${origin} to ${destination})`,
               },
             },
           ],
@@ -1320,26 +1391,26 @@ export default async function DynamicRoutePage({
       {
         "@type": "HowTo",
         "@id": `${canonical}#howto`,
-        name: `How to Book ${origin} to ${destination} One-Way or Round-Trip Cab`,
-        description: `Quick booking steps for 24/7 outstation taxi from ${origin} to ${destination} with ${BUSINESS_NAME}.`,
+        name: `How to Book ${origin} to ${destination} Taxi or Cab`,
+        description: `Booking steps for 24/7 taxi and cab service from ${origin} to ${destination} with ${BUSINESS_NAME}.`,
         step: [
           {
             "@type": "HowToStep",
             position: 1,
-            name: "Share Pickup & Drop Locations",
-            text: `Specify your pickup locality in ${origin} and drop address in ${destination} along with travel date and time.`,
+            name: "Share Pickup, Drop & Trip Type",
+            text: `Provide pickup locality in ${origin}, drop point in ${destination}, travel date/time, and whether you need a one-way drop or round trip.`,
           },
           {
             "@type": "HowToStep",
             position: 2,
-            name: "Choose One-Way or Round-Trip Cab",
-            text: "Select single-side one-way drop (zero return fare) or round-trip package in Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta.",
+            name: "Select Suitable Cab Category",
+            text: "Choose Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta based on passenger count, luggage, and route.",
           },
           {
             "@type": "HowToStep",
             position: 3,
-            name: "Confirm Transparent Fare & Driver",
-            text: `Call or WhatsApp ${activePhoneDisplay} to receive your upfront fare quote and verified driver details before pickup.`,
+            name: "Confirm Final Quote & Applicable Charges",
+            text: `Call or WhatsApp ${activePhoneDisplay} to confirm the final quote along with applicable highway tolls, parking, or state border permits.`,
           },
         ],
       },
@@ -1358,40 +1429,41 @@ export default async function DynamicRoutePage({
     ],
   };
 
-  // Visible Route-Specific & Hyper-Local Intent Keywords
   const seoKeywords = [
     `${origin} to ${destination} taxi service`,
-    `One way cab from ${origin} to ${destination}`,
+    `${origin} to ${destination} cab service`,
+    `One way taxi ${origin} to ${destination}`,
+    `One way cab ${origin} to ${destination}`,
     `${origin} to ${destination} round trip cab`,
-    `Outstation taxi ${origin} to ${destination}`,
-    `Affordable cab fare ${origin} to ${destination}`,
-    `Book Innova Crysta from ${origin} to ${destination}`,
-    `${origin} to ${destination} Ertiga 7-seater taxi`,
-    `Swift Dzire cab ${origin} to ${destination}`,
+    `${origin} to ${destination} outstation taxi`,
+    `Estimated cab fare ${origin} to ${destination}`,
+    `Swift Dzire taxi ${origin} to ${destination}`,
+    `Ertiga 7-seater cab ${origin} to ${destination}`,
+    `Innova Crysta cab ${origin} to ${destination}`,
     ...(involvesKorba
       ? [
           "Taxi service in Korba Chhattisgarh",
-          "Bus Stand Road & Transport Nagar Korba cab",
+          "Cab service in Korba Bus Stand Road",
           "BALCO & NTPC Jamnipali Korba taxi",
-          "Korba Railway Station pickup & drop cab",
+          "Korba railway station cab booking",
         ]
       : []),
     ...(involvesRaipur
       ? [
-          "Raipur Airport (Mana) taxi service",
-          "Raipur Railway Station to outstation cab",
+          "Raipur Airport (Mana) taxi & cab service",
+          "Raipur railway station outstation cab",
           "Telibandha & Nava Raipur Atal Nagar taxi",
         ]
       : []),
-    `24x7 taxi booking ${origin} to ${destination}`,
+    `24x7 taxi & cab booking ${origin} to ${destination}`,
   ];
 
   const whatsappMessage = encodeURIComponent(
-    `Hello ${BUSINESS_NAME}, I want to book a cab.\n\nFrom: ${origin}\nTo: ${destination}${
+    `Hello ${BUSINESS_NAME}, I want a taxi/cab quote.\n\nFrom: ${origin}\nTo: ${destination}${
       fareSummary
         ? `\nEst. Starting Fare: ${fareSummary.startingFareFormatted} (${fareSummary.distanceLabel})`
         : ""
-    }\n\nPlease share vehicle availability and best one-way/round-trip fare.`
+    }\n\nPlease share cab availability and final quote (including applicable tolls/state tax).`
   );
   const whatsappUrl = `https://wa.me/${activeWhatsapp}?text=${whatsappMessage}`;
 
@@ -1419,26 +1491,34 @@ export default async function DynamicRoutePage({
             <div className="grid grid-cols-2 md:grid-cols-4 gap-4 text-center divide-x divide-white/20">
               <div className="px-2">
                 <p className="text-2xl md:text-3xl font-black text-amber-400">
-                  {fareSummary ? fareSummary.startingFareFormatted : "10K+"}
+                  {fareSummary
+                    ? `From ${fareSummary.startingFareFormatted}`
+                    : "24/7"}
                 </p>
                 <p className="text-xs md:text-sm font-semibold uppercase tracking-wider mt-1 text-slate-300">
-                  {fareSummary ? "Starting One-Way Fare" : "Happy Customers"}
+                  {fareSummary ? "Est. One-Way Fare" : "Taxi & Cab Dispatch"}
                 </p>
               </div>
               <div className="px-2">
-                <p className="text-2xl md:text-3xl font-black text-amber-400">4.9/5</p>
+                <p className="text-2xl md:text-3xl font-black text-amber-400">
+                  4.9/5
+                </p>
                 <p className="text-xs md:text-sm font-semibold uppercase tracking-wider mt-1 text-slate-300">
                   Customer Ratings
                 </p>
               </div>
               <div className="px-2">
-                <p className="text-2xl md:text-3xl font-black text-amber-400">₹0</p>
+                <p className="text-2xl md:text-3xl font-black text-amber-400">
+                  Upfront
+                </p>
                 <p className="text-xs md:text-sm font-semibold uppercase tracking-wider mt-1 text-slate-300">
-                  Hidden Charges
+                  Clear Quote Terms
                 </p>
               </div>
               <div className="px-2">
-                <p className="text-2xl md:text-3xl font-black text-amber-400">24/7</p>
+                <p className="text-2xl md:text-3xl font-black text-amber-400">
+                  24/7
+                </p>
                 <p className="text-xs md:text-sm font-semibold uppercase tracking-wider mt-1 text-slate-300">
                   Booking Support
                 </p>
@@ -1447,7 +1527,7 @@ export default async function DynamicRoutePage({
           </div>
         </div>
 
-        {/* LIVE STARTING FARE & VEHICLE BREAKDOWN TABLE */}
+        {/* LIVE STARTING FARE & VEHICLE BREAKDOWN TABLE (20% MARKUP ON ONE-WAY + ROUND-TRIP) */}
         {fareSummary && (
           <RouteStartingFareCard
             origin={origin}
@@ -1464,30 +1544,31 @@ export default async function DynamicRoutePage({
           <div className="flex flex-col lg:flex-row gap-12 items-center">
             <div className="lg:w-1/2 space-y-6">
               <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-amber-100 text-amber-800 text-sm font-bold">
-                <MapPin className="w-4 h-4" /> 24/7 Outstation & One-Way Route
+                <MapPin className="w-4 h-4" /> 24/7 Taxi &amp; Cab Service
               </div>
 
               <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
-                Reliable Cab Service from{" "}
-                <span className="text-amber-500">{origin}</span> to{" "}
-                <span className="text-amber-500">{destination}</span>
+                {origin} to <span className="text-amber-500">{destination}</span>{" "}
+                Taxi &amp; Cab Service
               </h1>
 
               <p className="text-lg text-slate-600 leading-relaxed">
-                Traveling between <strong>{origin}</strong> ({originHub.state})
-                and <strong>{destination}</strong> ({destinationHub.state}) has
-                never been easier. At {BUSINESS_NAME}, we specialize in safe
-                intercity travel across Chhattisgarh and neighbouring states.
-                Whether you need a{" "}
-                <strong className="text-slate-800">One-Way Drop</strong>
+                Book dependable taxi and cab service between{" "}
+                <strong>{origin}</strong> ({originHub.state}) and{" "}
+                <strong>{destination}</strong> ({destinationHub.state}) with{" "}
+                {BUSINESS_NAME}. Whether you need a{" "}
+                <strong className="text-slate-800">One-Way Cab</strong>
                 {fareSummary
-                  ? ` (starting @ ${fareSummary.startingFareFormatted})`
+                  ? ` (estimated from ${fareSummary.startingFareFormatted})`
                   : ""}
-                , a <strong className="text-slate-800">Round Trip</strong>, or an{" "}
+                , a <strong className="text-slate-800">Round-Trip Taxi</strong>,
+                or an{" "}
                 <strong className="text-slate-800">
                   Airport / Railway Transfer
                 </strong>
-                , we provide clean AC taxis with zero hidden charges.
+                , we provide clean AC vehicles with upfront estimated quotes and
+                clear terms on applicable tolls, parking, and state border
+                taxes.
               </p>
 
               {(displayDistance || displayDuration) && (
@@ -1497,7 +1578,7 @@ export default async function DynamicRoutePage({
                       <Navigation className="w-5 h-5 text-amber-500 shrink-0" />
                       <div>
                         <p className="text-xs font-bold uppercase text-slate-400">
-                          Road Distance
+                          Approx. Road Distance
                         </p>
                         <p className="text-sm font-black text-slate-900">
                           {displayDistance}
@@ -1523,12 +1604,14 @@ export default async function DynamicRoutePage({
 
               <ul className="space-y-3 mt-4">
                 {[
-                  `Direct One-Way Taxis from ${origin} to ${destination}${
-                    fareSummary ? ` starting @ ${fareSummary.startingFareFormatted}` : ""
+                  `One-Way & Outstation Cabs from ${origin} to ${destination}${
+                    fareSummary
+                      ? ` (Est. from ${fareSummary.startingFareFormatted})`
+                      : ""
                   }`,
-                  "Flexible Round-Trip Outstation & Corporate PSU Packages",
-                  "Verified, Experienced & Polite Highway Chauffeurs",
-                  "Doorstep Pickup and Exact Drop Locations 24/7",
+                  "Round-Trip, Corporate PSU & Multi-Day Cab Packages",
+                  "Verified Highway Drivers & Clean AC Fleet",
+                  "Tolls, Parking & State Tax Clearly Stated Before Dispatch",
                 ].map((item, idx) => (
                   <li key={idx} className="flex items-start gap-3">
                     <CheckCircle2 className="w-6 h-6 text-green-500 shrink-0" />
@@ -1548,7 +1631,7 @@ export default async function DynamicRoutePage({
                   </h2>
                   {fareSummary && (
                     <span className="rounded-full bg-amber-100 px-3 py-1 text-xs font-black text-amber-800">
-                      Starts @ {fareSummary.startingFareFormatted}
+                      Est. From {fareSummary.startingFareFormatted}
                     </span>
                   )}
                 </div>
@@ -1561,7 +1644,9 @@ export default async function DynamicRoutePage({
                     <p className="text-xs font-bold text-slate-500 uppercase tracking-widest">
                       Pickup Origin ({originHub.state})
                     </p>
-                    <p className="text-xl font-black text-slate-900">{origin}</p>
+                    <p className="text-xl font-black text-slate-900">
+                      {origin}
+                    </p>
                   </div>
 
                   <div className="relative">
@@ -1588,13 +1673,13 @@ export default async function DynamicRoutePage({
                   <CarFront className="w-10 h-10 text-slate-400 shrink-0" />
                   <div>
                     <p className="text-sm font-bold text-slate-500">
-                      Available AC Fleet
+                      Available AC Fleet (Est. One-Way)
                     </p>
                     <p className="text-slate-900 font-semibold">
                       {fareSummary
-                        ? `Dzire (${fareSummary.startingFareFormatted}) | Ertiga (${formatINR(
+                        ? `Dzire (From ${fareSummary.startingFareFormatted}) | Ertiga (From ${formatINR(
                             fareSummary.faresByVehicle.ertiga.oneWay
-                          )}) | Crysta (${formatINR(
+                          )}) | Crysta (From ${formatINR(
                             fareSummary.faresByVehicle.crysta.oneWay
                           )})`
                         : "Sedan (Swift Dzire) | SUV (Ertiga / Innova Crysta)"}
@@ -1602,6 +1687,157 @@ export default async function DynamicRoutePage({
                   </div>
                 </div>
               </div>
+            </div>
+          </div>
+        </section>
+
+        {/* DETAILED TRIP OPTIONS COMPARISON */}
+        <section className="bg-white py-14 border-t border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="max-w-3xl mb-8">
+              <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-50 text-amber-800 text-xs font-bold uppercase tracking-wider mb-3">
+                <RouteIcon className="w-3.5 h-3.5" /> Trip Options Guide
+              </div>
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900">
+                Choose the Right {origin} to {destination} Booking Type
+              </h2>
+              <p className="text-slate-600 mt-2 text-sm md:text-base">
+                Compare single-side drops, flexible round trips, and corporate
+                travel options before confirming your quote.
+              </p>
+            </div>
+
+            <div className="overflow-x-auto rounded-2xl border border-slate-200 shadow-sm">
+              <table className="w-full min-w-[680px] text-left text-sm">
+                <thead className="bg-slate-900 text-white text-xs font-black uppercase tracking-wider">
+                  <tr>
+                    <th className="px-6 py-4">Booking Type</th>
+                    <th className="px-6 py-4">Best For</th>
+                    <th className="px-6 py-4">Pricing Basis</th>
+                    <th className="px-6 py-4">Applicable Add-Ons</th>
+                  </tr>
+                </thead>
+                <tbody className="divide-y divide-slate-100 bg-white">
+                  <tr className="hover:bg-amber-50/40">
+                    <td className="px-6 py-4 font-black text-slate-900">
+                      One-Way Drop Cab
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">
+                      Direct point-to-point drops, airport/station transfers &amp;
+                      relocations
+                    </td>
+                    <td className="px-6 py-4 font-bold text-slate-800">
+                      {fareSummary
+                        ? `Est. from ${fareSummary.startingFareFormatted} (Dzire)`
+                        : "Single-side route estimate"}
+                    </td>
+                    <td className="px-6 py-4 text-xs text-slate-600">
+                      Tolls, parking &amp; interstate tax as per actuals
+                    </td>
+                  </tr>
+                  <tr className="hover:bg-amber-50/40">
+                    <td className="px-6 py-4 font-black text-slate-900">
+                      Round-Trip Outstation
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">
+                      Same-day returns, family tours &amp; multi-day itineraries
+                    </td>
+                    <td className="px-6 py-4 font-bold text-slate-800">
+                      {fareSummary
+                        ? `Est. from ${formatINR(
+                            fareSummary.faresByVehicle.sedan.roundTrip
+                          )} (Dzire)`
+                        : "Total km (min. daily km limit applies)"}
+                    </td>
+                    <td className="px-6 py-4 text-xs text-slate-600">
+                      Driver allowance, tolls, parking &amp; night halts (if any)
+                    </td>
+                  </tr>
+                  <tr className="hover:bg-amber-50/40">
+                    <td className="px-6 py-4 font-black text-slate-900">
+                      Corporate &amp; PSU Travel
+                    </td>
+                    <td className="px-6 py-4 text-slate-600">
+                      Plant visits, audits, executive transfers &amp; GST billing
+                    </td>
+                    <td className="px-6 py-4 font-bold text-slate-800">
+                      Custom trip or monthly attachment quote
+                    </td>
+                    <td className="px-6 py-4 text-xs text-slate-600">
+                      GST invoice, tolls &amp; waiting hours per agreement
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        {/* TRANSPARENT INCLUSIONS & EXCLUSIONS (LOSS-SAFE CLARITY) */}
+        <section className="bg-slate-50 py-14 border-t border-slate-200">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="grid md:grid-cols-2 gap-6">
+              <div className="rounded-2xl border border-emerald-200 bg-white p-6 shadow-sm">
+                <div className="flex items-center gap-2 text-emerald-700 font-black text-lg mb-4">
+                  <CheckCircle2 className="w-5 h-5" />
+                  What Is Included in Base Estimate
+                </div>
+                <ul className="space-y-2.5 text-sm text-slate-700 font-medium">
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-emerald-600 font-black">•</span>
+                    Clean, air-conditioned commercial-permit vehicle (Dzire,
+                    Ertiga, or Innova Crysta)
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-emerald-600 font-black">•</span>
+                    Verified highway chauffeur experienced on{" "}
+                    {origin}–{destination} routes
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-emerald-600 font-black">•</span>
+                    Estimated base point-to-point distance between city hubs
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-emerald-600 font-black">•</span>
+                    24/7 phone and WhatsApp dispatch coordination
+                  </li>
+                </ul>
+              </div>
+
+              <div className="rounded-2xl border border-amber-200 bg-white p-6 shadow-sm">
+                <div className="flex items-center gap-2 text-amber-700 font-black text-lg mb-4">
+                  <AlertCircle className="w-5 h-5" />
+                  Charged as Applicable / Actuals
+                </div>
+                <ul className="space-y-2.5 text-sm text-slate-700 font-medium">
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-amber-600 font-black">•</span>
+                    Highway FASTag toll charges, airport entry &amp; parking fees
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-amber-600 font-black">•</span>
+                    Interstate border tax / permit fees (for cross-state trips
+                    between {originHub.state} &amp; {destinationHub.state})
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-amber-600 font-black">•</span>
+                    Extra km or detours beyond the agreed pickup/drop points
+                  </li>
+                  <li className="flex items-start gap-2.5">
+                    <span className="text-amber-600 font-black">•</span>
+                    Extended waiting time or late-night driving allowances (if
+                    applicable)
+                  </li>
+                </ul>
+              </div>
+            </div>
+            <div className="mt-4 flex items-start gap-2.5 text-xs text-slate-500">
+              <Info className="w-4 h-4 shrink-0 mt-0.5 text-slate-400" />
+              <p>
+                Displayed amounts are estimated starting fares with a standard
+                buffer for seasonal/fuel variations. Exact payable fare is
+                confirmed on call or WhatsApp before vehicle dispatch.
+              </p>
             </div>
           </div>
         </section>
@@ -1615,10 +1851,10 @@ export default async function DynamicRoutePage({
                 Locality Coverage
               </div>
               <h2 className="text-2xl md:text-3xl font-black text-slate-900">
-                Pickup Points in {origin} & Drop Points in {destination}
+                Pickup Points in {origin} &amp; Drop Points in {destination}
               </h2>
               <p className="text-slate-600 mt-2 text-sm md:text-base">
-                Get doorstep pickup and exact drop across major colonies,
+                Get taxi and cab pickup and drop across major colonies,
                 industrial townships, railway stations, and airport terminals.
               </p>
             </div>
@@ -1659,6 +1895,58 @@ export default async function DynamicRoutePage({
           </div>
         </section>
 
+        {/* 3-STEP BOOKING PROCESS (SYNCED WITH HowTo SCHEMA) */}
+        <section className="py-14 bg-slate-50">
+          <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div className="text-center mb-10">
+              <h2 className="text-2xl md:text-3xl font-black text-slate-900">
+                How to Book {origin} to {destination} Taxi
+              </h2>
+              <p className="text-slate-600 mt-2 text-sm md:text-base">
+                Confirm your AC cab in 3 quick steps.
+              </p>
+            </div>
+            <div className="grid md:grid-cols-3 gap-6">
+              <div className="rounded-2xl bg-white border border-slate-200 p-6 text-center shadow-sm">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                  <PhoneCall className="w-7 h-7" />
+                </div>
+                <h3 className="text-lg font-black text-slate-900">
+                  1. Share Route Details
+                </h3>
+                <p className="text-sm text-slate-600 mt-2">
+                  Call or WhatsApp your pickup in {origin}, drop in{" "}
+                  {destination}, date, time, and passenger count.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white border border-slate-200 p-6 text-center shadow-sm">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                  <CarFront className="w-7 h-7" />
+                </div>
+                <h3 className="text-lg font-black text-slate-900">
+                  2. Pick Your Vehicle
+                </h3>
+                <p className="text-sm text-slate-600 mt-2">
+                  Choose Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta
+                  with clear upfront terms.
+                </p>
+              </div>
+              <div className="rounded-2xl bg-white border border-slate-200 p-6 text-center shadow-sm">
+                <div className="w-14 h-14 mx-auto rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mb-4">
+                  <CalendarCheck className="w-7 h-7" />
+                </div>
+                <h3 className="text-lg font-black text-slate-900">
+                  3. Confirm &amp; Travel
+                </h3>
+                <p className="text-sm text-slate-600 mt-2">
+                  Receive verified driver and vehicle details for a punctual,
+                  comfortable highway ride.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
         {/* OUR FEATURES */}
         <section className="bg-slate-900 py-16 md:py-24 relative overflow-hidden">
           <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,rgba(251,191,36,0.1),transparent_50%)]" />
@@ -1668,8 +1956,8 @@ export default async function DynamicRoutePage({
                 Why Choose Us for {origin} to {destination}?
               </h2>
               <p className="text-slate-400 mt-4 text-lg">
-                We focus on your safety, comfort, and pocket. Experience standard
-                cab services elevated to a reliable intercity standard.
+                Reliable taxi and cab service with clear fare estimates,
+                verified drivers, and transparent add-on rules.
               </p>
             </div>
 
@@ -1679,12 +1967,12 @@ export default async function DynamicRoutePage({
                   <CreditCard className="w-7 h-7 text-amber-400" />
                 </div>
                 <h3 className="text-xl font-bold text-white mb-3">
-                  Transparent Billing
+                  Loss-Safe Rate Clarity
                 </h3>
                 <p className="text-slate-400">
-                  No hidden tolls or surprise driver allowances at the end of the
-                  trip. The fare quote you confirm for the {destination} drop is
-                  clear upfront.
+                  Displayed amounts are upfront route estimates; highway tolls,
+                  parking, state border permits/taxes, and extra detours are
+                  clearly accounted for so quotes stay fair and sustainable.
                 </p>
               </div>
               <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300">
@@ -1692,12 +1980,12 @@ export default async function DynamicRoutePage({
                   <ShieldCheck className="w-7 h-7 text-blue-400" />
                 </div>
                 <h3 className="text-xl font-bold text-white mb-3">
-                  Safe & Verified
+                  Safe &amp; Verified
                 </h3>
                 <p className="text-slate-400">
-                  All our vehicles undergo regular maintenance and sanitation.
-                  Our drivers are verified and experienced on Chhattisgarh and
-                  interstate highway routes.
+                  Well-maintained AC taxis and verified chauffeurs experienced
+                  on Chhattisgarh and interstate highways between {origin} and{" "}
+                  {destination}.
                 </p>
               </div>
               <div className="bg-slate-800/50 backdrop-blur-sm border border-slate-700 p-8 rounded-3xl hover:-translate-y-2 transition-transform duration-300">
@@ -1705,12 +1993,12 @@ export default async function DynamicRoutePage({
                   <Clock className="w-7 h-7 text-green-400" />
                 </div>
                 <h3 className="text-xl font-bold text-white mb-3">
-                  On-Time Always
+                  24/7 On-Time Dispatch
                 </h3>
                 <p className="text-slate-400">
-                  Whether it is an early morning train/flight connection or a
-                  late-night arrival at {destination}, our cabs coordinate
-                  punctual doorstep pickups.
+                  Early morning flight/train transfers or daytime outstation
+                  cabs from {origin} to {destination} with dedicated phone and
+                  WhatsApp coordination.
                 </p>
               </div>
             </div>
@@ -1746,12 +2034,12 @@ export default async function DynamicRoutePage({
             {/* CTA inside FAQ */}
             <div className="mt-12 text-center bg-amber-50 p-8 rounded-3xl border border-amber-200">
               <h3 className="text-2xl font-bold text-slate-900 mb-4">
-                Ready to book your {origin} to {destination} ride?
+                Ready to book your {origin} to {destination} taxi or cab?
               </h3>
               <p className="text-slate-600 mb-6">
                 Call our dedicated {origin} / {destination} dispatch desk at{" "}
-                <strong>{activePhoneDisplay}</strong> for instant fare &amp; cab
-                confirmation.
+                <strong>{activePhoneDisplay}</strong> for an instant estimated
+                quote and cab availability.
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-4">
                 <a
@@ -1766,6 +2054,7 @@ export default async function DynamicRoutePage({
                   rel="noopener noreferrer"
                   className="bg-green-600 text-white font-bold py-4 px-8 rounded-xl hover:bg-green-700 transition shadow-lg flex justify-center items-center gap-2"
                 >
+                  <MessageCircle className="w-5 h-5" />
                   WhatsApp for Fare <ArrowRight className="w-4 h-4" />
                 </a>
               </div>
@@ -1779,7 +2068,7 @@ export default async function DynamicRoutePage({
             <div className="flex items-center gap-2 mb-6">
               <Search className="w-5 h-5 text-amber-500" />
               <h2 className="text-lg font-bold text-slate-800">
-                Popular Searches for {origin} to {destination}
+                Popular Taxi &amp; Cab Searches for {origin} to {destination}
               </h2>
             </div>
             <div className="flex flex-wrap gap-2.5">
@@ -1799,11 +2088,11 @@ export default async function DynamicRoutePage({
         <section className="py-12 bg-white border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-black text-slate-900">
-              Explore More Intercity Cab Routes
+              Explore More Taxi &amp; Cab Routes
             </h2>
             <p className="mt-2 text-sm text-slate-500">
-              Check return trips and popular outstation cab connections from{" "}
-              {origin}.
+              Check return trips and popular outstation taxi &amp; cab
+              connections from {origin}.
             </p>
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
               {relatedRoutes.map((item) => (
