@@ -246,21 +246,51 @@ export default function RouteHero({
       <div className="pointer-events-none absolute -left-24 top-1/3 -z-10 h-80 w-80 rounded-full bg-blue-500/20 blur-[120px]" />
       <div className="pointer-events-none absolute -right-20 bottom-0 -z-10 h-96 w-96 rounded-full bg-amber-400/10 blur-[130px]" />
       
-      <div className="absolute top-0 z-20 w-full border-b border-amber-400/70 bg-[#041027]/85 shadow-lg shadow-black/20 backdrop-blur-md">
-        <div className="flex h-10 items-center overflow-hidden max-w-7xl mx-auto px-4">
-          <div className="flex shrink-0 animate-marquee items-center gap-12 text-[13px] font-medium tracking-wide text-white">
-            <span className="inline-flex items-center gap-2">
-              <span className="rounded bg-amber-400 px-2 py-0.5 text-[10px] font-bold text-slate-900 uppercase">Discount</span>
-              कोरबा से रायपुर / बिलासपुर वन-वे टैक्सी. एडवांस बुकिंग पर विशेष छूट!
-            </span>
-            <span className="h-1.5 w-1.5 rounded-full bg-slate-500" />
-            <span className="inline-flex items-center gap-2">
-              <span className="rounded bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white uppercase">24/7 Service</span>
-              छत्तीसगढ़ में एयरपोर्ट ड्रॉप और कमर्शियल बुकिंग के लिए तुरंत कॉल करें.
-            </span>
-          </div>
-        </div>
-      </div>
+    <div className="absolute top-0 z-20 w-full border-b-2 border-amber-600 bg-gradient-to-r from-amber-400 via-yellow-300 to-amber-400 shadow-md shadow-amber-900/30">
+  <div className="flex h-10 items-center overflow-hidden max-w-7xl mx-auto px-4">
+    <div className="flex shrink-0 animate-marquee items-center gap-10 text-[13px] font-bold tracking-wide text-slate-950">
+      
+      {/* Item 1 */}
+      <span className="inline-flex items-center gap-2">
+        <span className="rounded bg-slate-950 px-2 py-0.5 text-[10px] font-extrabold text-amber-300 uppercase tracking-wider">
+          Flat Fare
+        </span>
+        One-Way Taxi &amp; Outstation Cab Bookings — No Return Fare Charged!
+      </span>
+
+      <span className="h-1.5 w-1.5 rounded-full bg-slate-900/50" />
+
+      {/* Item 2 */}
+      <span className="inline-flex items-center gap-2">
+        <span className="rounded bg-emerald-700 px-2 py-0.5 text-[10px] font-extrabold text-white uppercase tracking-wider">
+          24/7 Live
+        </span>
+        On-Time Airport Transfers &amp; Instant AC Cab Confirmation.
+      </span>
+
+      <span className="h-1.5 w-1.5 rounded-full bg-slate-900/50" />
+
+      {/* Item 3 */}
+      <span className="inline-flex items-center gap-2">
+        <span className="rounded bg-blue-700 px-2 py-0.5 text-[10px] font-extrabold text-white uppercase tracking-wider">
+          Save More
+        </span>
+        Special Discount on Advance Round-Trip &amp; Family SUV Bookings • Call Now!
+      </span>
+
+      <span className="h-1.5 w-1.5 rounded-full bg-slate-900/50" />
+
+      {/* Item 4 */}
+      <span className="inline-flex items-center gap-2 text-red-900">
+        <span className="rounded bg-red-600 px-2 py-0.5 text-[10px] font-extrabold text-white uppercase tracking-wider">
+          Notice
+        </span>
+        Passenger Bookings Only • No Driver / Vehicle Attachment
+      </span>
+
+    </div>
+  </div>
+</div>
 
       <div className="relative mx-auto mt-12 max-w-7xl px-4 sm:px-6 lg:px-8 lg:mt-16">
         <div className="grid items-center gap-10 lg:grid-cols-12">
