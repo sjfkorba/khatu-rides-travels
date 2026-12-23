@@ -2,13 +2,53 @@
 import { jsPDF } from "jspdf";
 import autoTable from "jspdf-autotable";
 
+const SERVICE_CITIES = [
+  "Raipur",
+  "Korba",
+  "Bilaspur",
+  "Raigarh",
+  "Jharsuguda",
+  "Ambikapur",
+  "Ranchi",
+  "Patna",
+  "Varanasi",
+  "Rourkela",
+] as const;
+
+const COMPANY = {
+  name: "KHATU RIDES TRAVELS CO.",
+  phone: "+91 98936 94232  |  +91 92441 37353",
+  website: "www.khaturidescg.in",
+  logoCandidates: ["/new_logo.png", "/nav_logo.png"],
+  watermarkCandidates: ["/new_logo_icon.png", "/new_logo.png", "/nav_logo.png"],
+};
+
+const COLORS = {
+  navy: [5, 27, 58] as [number, number, number],
+  indigo: [79, 70, 229] as [number, number, number],
+  teal: [13, 148, 136] as [number, number, number],
+  amber: [245, 158, 11] as [number, number, number],
+  orange: [249, 115, 22] as [number, number, number],
+  textDark: [15, 23, 42] as [number, number, number],
+  textMuted: [100, 116, 139] as [number, number, number],
+  bgLight: [248, 250, 252] as [number, number, number],
+  bgStripe: [244, 247, 251] as [number, number, number],
+  bgOrangeTint: [255, 247, 237] as [number, number, number],
+  border: [226, 232, 240] as [number, number, number],
+  borderStrong: [203, 213, 225] as [number, number, number],
+  greenText: [21, 128, 61] as [number, number, number],
+  greenBg: [220, 252, 231] as [number, number, number],
+  redText: [185, 28, 28] as [number, number, number],
+  redBg: [254, 226, 226] as [number, number, number],
+};
+
 // Helper for converting numbers to English words (Indian numbering system)
 const convertNumberToWords = (num: number): string => {
   if (num <= 0) return "Zero Rupees Only";
 
   const a = [
     "", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten",
-    "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen"
+    "Eleven", "Twelve", "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen",
   ];
   const b = ["", "", "Twenty", "Thirty", "Forty", "Fifty", "Sixty", "Seventy", "Eighty", "Ninety"];
 
@@ -24,340 +64,643 @@ const convertNumberToWords = (num: number): string => {
   return `${numToWords(Math.floor(num))} Rupees Only`;
 };
 
-export const generateTravelInvoicePdf = (receiptData: any) => {
+function money(value: number) {
+  return `Rs. ${Math.round(Number(value || 0)).toLocaleString("en-IN")}`;
+}
+
+function safe(value: unknown, fallback = "-") {
+  const s = String(value ?? "").trim();
+  return s || fallback;
+}
+
+function formatDate(value?: string) {
+  if (!value) return "-";
+  const raw = value.trim();
+  if (raw.includes("-")) {
+    const parts = raw.split("-");
+    if (parts[0]?.length === 4) {
+      const d = new Date(`${raw}T00:00:00`);
+      if (!Number.isNaN(d.getTime())) {
+        return d.toLocaleDateString("en-IN", {
+          day: "2-digit",
+          month: "short",
+          year: "numeric",
+        });
+      }
+    }
+    return parts.reverse().join("/");
+  }
+  return raw;
+}
+
+async function loadImageAsset(
+  url?: string
+): Promise<{ dataUrl: string; aspect: number } | null> {
+  if (!url || typeof window === "undefined") return null;
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      try {
+        const w = img.naturalWidth || img.width;
+        const h = img.naturalHeight || img.height;
+        if (!w || !h) return resolve(null);
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) return resolve(null);
+        ctx.drawImage(img, 0, 0);
+        resolve({
+          dataUrl: canvas.toDataURL("image/png"),
+          aspect: w / h,
+        });
+      } catch {
+        resolve(null);
+      }
+    };
+    img.onerror = () => resolve(null);
+    img.src = url;
+  });
+}
+
+async function loadFirstAvailable(candidates: readonly string[]) {
+  for (const path of candidates) {
+    const asset = await loadImageAsset(path);
+    if (asset) return asset;
+  }
+  return null;
+}
+
+function drawTopMulticolorBar(doc: jsPDF, pageWidth: number) {
+  doc.setFillColor(...COLORS.navy);
+  doc.rect(0, 0, pageWidth * 0.52, 3.5, "F");
+  doc.setFillColor(...COLORS.teal);
+  doc.rect(pageWidth * 0.52, 0, pageWidth * 0.16, 3.5, "F");
+  doc.setFillColor(...COLORS.amber);
+  doc.rect(pageWidth * 0.68, 0, pageWidth * 0.12, 3.5, "F");
+  doc.setFillColor(...COLORS.orange);
+  doc.rect(pageWidth * 0.8, 0, pageWidth * 0.2, 3.5, "F");
+}
+
+function drawCenterWatermark(
+  doc: jsPDF,
+  watermark: { dataUrl: string; aspect: number } | null,
+  pageWidth: number,
+  pageHeight: number
+) {
+  if (!watermark) return;
+
+  const GStateCtor = (
+    doc as unknown as {
+      GState?: new (opts: { opacity: number; "stroke-opacity"?: number }) => unknown;
+    }
+  ).GState;
+  const setGStateFn = (
+    doc as unknown as { setGState?: (gState: unknown) => void }
+  ).setGState;
+
+  doc.saveGraphicsState();
+  if (GStateCtor && setGStateFn) {
+    setGStateFn.call(
+      doc,
+      new GStateCtor({ opacity: 0.065, "stroke-opacity": 0.065 })
+    );
+  }
+
+  const maxSize = 86;
+  let w = maxSize;
+  let h = maxSize;
+  if (watermark.aspect >= 1) {
+    h = maxSize / watermark.aspect;
+  } else {
+    w = maxSize * watermark.aspect;
+  }
+
+  const x = (pageWidth - w) / 2;
+  const y = (pageHeight - h) / 2 - 4;
+  doc.addImage(watermark.dataUrl, "PNG", x, y, w, h);
+  doc.restoreGraphicsState();
+}
+
+function drawPremiumFooter(doc: jsPDF, pageWidth: number, pageHeight: number) {
+  const footerH = 24;
+  const topY = pageHeight - footerH;
+
+  const segments: Array<{ color: [number, number, number]; ratio: number }> = [
+    { color: COLORS.navy, ratio: 0.24 },
+    { color: COLORS.indigo, ratio: 0.16 },
+    { color: COLORS.teal, ratio: 0.18 },
+    { color: COLORS.amber, ratio: 0.18 },
+    { color: COLORS.orange, ratio: 0.24 },
+  ];
+
+  let cursorX = 0;
+  segments.forEach((seg) => {
+    const segW = pageWidth * seg.ratio;
+    doc.setFillColor(...seg.color);
+    doc.rect(cursorX, topY, segW + 0.3, 2.2, "F");
+    cursorX += segW;
+  });
+
+  doc.setFillColor(...COLORS.navy);
+  doc.rect(0, topY + 2.2, pageWidth, footerH - 2.2, "F");
+
+  doc.setFillColor(...COLORS.teal);
+  doc.rect(0, topY + 2.2, 4.5, footerH - 2.2, "F");
+  doc.setFillColor(...COLORS.orange);
+  doc.rect(pageWidth - 4.5, topY + 2.2, 4.5, footerH - 2.2, "F");
+
+  const centerX = pageWidth / 2;
+  const line1Y = pageHeight - 13.8;
+
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(9.5);
+  doc.setTextColor(255, 255, 255);
+  doc.text("Thank you for travelling with ", centerX - 18, line1Y, {
+    align: "right",
+  });
+  doc.setTextColor(...COLORS.amber);
+  doc.text("Khatu Rides", centerX - 18, line1Y, { align: "left" });
+  doc.setTextColor(255, 255, 255);
+  doc.text("!", centerX + 12.5, line1Y, { align: "left" });
+
+  const dotY = pageHeight - 9.8;
+  const dotColors = [COLORS.orange, COLORS.amber, COLORS.teal, COLORS.indigo];
+  dotColors.forEach((col, i) => {
+    doc.setFillColor(...col);
+    doc.circle(centerX - 9 + i * 6, dotY, 1.05, "F");
+  });
+
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(7.1);
+  doc.setTextColor(226, 232, 240);
+  doc.text(
+    `${COMPANY.website}   •   ${COMPANY.phone}   •   CG • JH • BR • UP • OD`,
+    centerX,
+    pageHeight - 4.8,
+    { align: "center" }
+  );
+}
+
+async function drawAuthorisedSignatory(
+  doc: jsPDF,
+  receiptData: any,
+  x: number,
+  y: number,
+  width: number
+) {
+  const signatory = receiptData?.signatory || {};
+  const name = safe(signatory.signatoryName, "Authorised Signatory");
+  const designation = safe(signatory.designation, `For ${COMPANY.name}`);
+  const showDigitalSeal = signatory.showDigitalSeal ?? true;
+
+  const [sigImg, sealImg] = await Promise.all([
+    loadImageAsset(signatory.signatureImageUrl),
+    loadImageAsset(signatory.sealImageUrl),
+  ]);
+
+  const boxH = 34;
+  doc.setFillColor(...COLORS.bgLight);
+  doc.setDrawColor(...COLORS.borderStrong);
+  doc.setLineWidth(0.35);
+  doc.roundedRect(x, y, width, boxH, 2.5, 2.5, "FD");
+
+  doc.setFillColor(...COLORS.navy);
+  doc.rect(x + 2, y, width * 0.55, 1.2, "F");
+  doc.setFillColor(...COLORS.orange);
+  doc.rect(x + 2 + width * 0.55, y, width * 0.45 - 4, 1.2, "F");
+
+  const sealCenterX = x + 17;
+  const sealCenterY = y + 16.5;
+
+  if (sealImg) {
+    const size = 22;
+    doc.addImage(
+      sealImg.dataUrl,
+      "PNG",
+      sealCenterX - size / 2,
+      sealCenterY - size / 2,
+      size,
+      size
+    );
+  } else if (showDigitalSeal) {
+    doc.saveGraphicsState();
+    doc.setDrawColor(...COLORS.navy);
+    doc.setLineWidth(0.8);
+    doc.circle(sealCenterX, sealCenterY, 9.5, "S");
+    doc.setDrawColor(...COLORS.orange);
+    doc.setLineWidth(0.45);
+    doc.circle(sealCenterX, sealCenterY, 7.6, "S");
+
+    doc.setTextColor(...COLORS.navy);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(5.1);
+    doc.text("KHATU RIDES", sealCenterX, sealCenterY - 1.5, { align: "center" });
+    doc.setTextColor(...COLORS.orange);
+    doc.setFontSize(4.7);
+    doc.text("VERIFIED SEAL", sealCenterX, sealCenterY + 2.4, { align: "center" });
+    doc.restoreGraphicsState();
+  }
+
+  const sigAreaX = x + 31;
+  const sigAreaW = width - 35;
+
+  if (sigImg) {
+    const maxW = Math.min(sigAreaW, 38);
+    const maxH = 12;
+    let drawW = maxW;
+    let drawH = maxW / sigImg.aspect;
+    if (drawH > maxH) {
+      drawH = maxH;
+      drawW = maxH * sigImg.aspect;
+    }
+    doc.addImage(
+      sigImg.dataUrl,
+      "PNG",
+      sigAreaX + (sigAreaW - drawW) / 2,
+      y + 4.2,
+      drawW,
+      drawH
+    );
+  } else {
+    doc.setTextColor(...COLORS.textMuted);
+    doc.setFont("times", "italic");
+    doc.setFontSize(10);
+    doc.text("Khatu Rides", sigAreaX + sigAreaW / 2, y + 13, {
+      align: "center",
+    });
+  }
+
+  doc.setDrawColor(...COLORS.navy);
+  doc.setLineWidth(0.5);
+  doc.line(sigAreaX, y + 19.5, sigAreaX + sigAreaW, y + 19.5);
+
+  doc.setTextColor(...COLORS.navy);
+  doc.setFont("helvetica", "bold");
+  doc.setFontSize(7.4);
+  doc.text(name, sigAreaX + sigAreaW / 2, y + 24.5, { align: "center" });
+
+  doc.setTextColor(...COLORS.textMuted);
+  doc.setFont("helvetica", "normal");
+  doc.setFontSize(6.4);
+  doc.text(designation, sigAreaX + sigAreaW / 2, y + 29.5, {
+    align: "center",
+  });
+}
+
+export const generateTravelInvoicePdf = async (receiptData: any) => {
   try {
     const doc = new jsPDF({ orientation: "portrait", unit: "mm", format: "a4" });
+    const pageWidth = 210;
+    const pageHeight = 297;
+    const margin = 14;
+    const contentWidth = pageWidth - margin * 2;
 
-    // Premium Dark Theme Colors
-    const bgDark = [26, 32, 44];         // Main background (Dark slate)
-    const cardBg = [45, 55, 72];         // Card background
-    const navyDeep = [15, 23, 42];       // Table Header
-    const orange = [249, 115, 22];       // Brand Orange
-    const textMain = [247, 250, 252];    // White/Light Gray
-    const textMuted = [160, 174, 192];   // Muted Gray
-    const borderDark = [74, 85, 104];    // Borders
-
-    // Financial Data
+    // Financial Data (same logic)
     const totalGrossFare = Number(receiptData?.totalFare || receiptData?.amount || 1999);
     const advancePaid = Number(receiptData?.amount || 1);
     const discountUsed = Number(receiptData?.discountUsed || 0);
     const balanceDue = Math.max(0, totalGrossFare - advancePaid - discountUsed);
+    const isPaid = balanceDue <= 0;
 
-    // Cab assignment
+    // Cab assignment (same logic)
     const assignedCab = receiptData?.vehicleLabel || receiptData?.vehicle || "";
-    const isCabAssigned = assignedCab && assignedCab !== "Currently cab not assigned" && assignedCab !== "N/A";
-    const vehicleDisplay = isCabAssigned ? assignedCab.replace(/ \(.*\)/, "") : "Maruti Suzuki Entra";
+    const isCabAssigned =
+      assignedCab && assignedCab !== "Currently cab not assigned" && assignedCab !== "N/A";
+    const vehicleDisplay = isCabAssigned
+      ? String(assignedCab).replace(/ \(.*\)/, "")
+      : "Maruti Suzuki Ertiga";
 
-    // Date formatting
-    const rawDate = receiptData?.date || "07/09/2026";
-    const formattedDate = rawDate.includes("-") ? rawDate.split("-").reverse().join("/") : rawDate;
+    const formattedDate = formatDate(receiptData?.date || "07/09/2026");
+    const invoiceCode = `KRLS${safe(receiptData?.invoiceId, "31206")}`;
 
-    // 1. Page background
-    doc.setFillColor(bgDark[0], bgDark[1], bgDark[2]);
-    doc.rect(0, 0, 210, 297, "F");
-
-    // 2. Header Section
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(28);
-    doc.text("KHATU RIDES", 14, 22);
-
-    doc.setFontSize(10);
-    doc.setFont("helvetica", "normal");
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.text("Premium Intercity Car Service | Travels Co.", 14, 28);
-
-    // Header Contact Info (Left)
-    doc.setFontSize(8);
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.text("Search    :", 14, 38);
-    doc.text("Email       :", 14, 43);
-    doc.text("Support   :", 14, 48);
-
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.text("Premium Intercity Car Service", 32, 38);
-    doc.text("+91 797644783", 32, 43);
-    doc.text("+91 94360 1130", 32, 48);
-
-    // 3. Tax Invoice Badge (Top Right)
-    doc.setFillColor(textMain[0], textMain[1], textMain[2]);
-    doc.roundedRect(130, 12, 66, 16, 2, 2, "F");
-    doc.setTextColor(15, 23, 42); // Dark text for light badge
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.text("TAX INVOICE", 163, 18, { align: "center" });
-    
-    // Booking confirmed small inner badge
-    doc.setFillColor(254, 243, 199);
-    doc.roundedRect(130, 21, 66, 7, 2, 2, "F");
-    doc.setFontSize(7.5);
-    doc.text("✓ BOOKING CONFIRMED", 163, 26, { align: "center" });
-
-    // Invoice Meta Card (Right)
-    doc.setFillColor(textMain[0], textMain[1], textMain[2]);
-    doc.roundedRect(130, 32, 66, 18, 2, 2, "F");
-    doc.setTextColor(45, 55, 72);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.text(`Invoice No: KRLS${receiptData?.invoiceId || "31206"}`, 133, 37);
-    doc.text(`Date          : ${formattedDate}`, 133, 42);
-    doc.text(`Time          : ${receiptData?.time || "11:30"}`, 133, 47);
-
-    // Divider
-    doc.setDrawColor(borderDark[0], borderDark[1], borderDark[2]);
-    doc.setLineWidth(0.5);
-    doc.line(14, 55, 196, 55);
-
-    // Tagline
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.setFont("times", "italic");
-    doc.setFontSize(10);
-    doc.text("Safe Journey • Happy Memories • Verified Intercity Cabs", 105, 61, { align: "center" });
-
-    // Status Pills
-    doc.setFillColor(cardBg[0], cardBg[1], cardBg[2]);
-    doc.roundedRect(28, 65, 40, 7, 3.5, 3.5, "F");
-    doc.roundedRect(72, 65, 34, 7, 3.5, 3.5, "F");
-    doc.setTextColor(253, 230, 138); // Yellowish
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(7);
-    doc.text("BOOKING CONFIRMED", 48, 69.6, { align: "center" });
-    doc.setTextColor(147, 197, 253); // Blueish
-    doc.text("PARTIALLY PAID", 89, 69.6, { align: "center" });
-
-    // 4. MAIN CARDS: Customer & Trip (Dark Theme)
-    const cardY = 75;
-    
-    // Customer Card
-    doc.setFillColor(cardBg[0], cardBg[1], cardBg[2]);
-    doc.setDrawColor(borderDark[0], borderDark[1], borderDark[2]);
-    doc.roundedRect(14, cardY, 90, 43, 3, 3, "FD");
-    
-    doc.setDrawColor(borderDark[0], borderDark[1], borderDark[2]);
-    doc.line(14, cardY + 9, 104, cardY + 9); // Header line
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8.5);
-    doc.text("CUSTOMER DETAILS", 18, cardY + 6);
-
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    const customerName = receiptData?.customerName || "Pramod Sharma";
-    const customerPhone = receiptData?.customerPhone || "+47 767644783";
-    const pickupLocation = receiptData?.pickup || "Korba, Chhattisgarh, India";
-
-    doc.text("Customer Name", 18, cardY + 16);
-    doc.text("Customer Contact", 18, cardY + 23);
-    doc.text("Pickup Location", 18, cardY + 30);
-    doc.text("Pickup Date & Time", 18, cardY + 37);
-
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "bold");
-    doc.text(customerName, 50, cardY + 16);
-    doc.text(customerPhone, 50, cardY + 23);
-    doc.text(pickupLocation, 50, cardY + 30);
-    doc.text(`${receiptData?.phone || "97693668"} / ${receiptData?.time || "11:30"}`, 50, cardY + 37);
-
-    // Trip Details Card
-    doc.setFillColor(cardBg[0], cardBg[1], cardBg[2]);
-    doc.roundedRect(106, cardY, 90, 43, 3, 3, "FD");
-    doc.line(106, cardY + 9, 196, cardY + 9); // Header line
-    
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFontSize(8.5);
-    doc.text("TRIP DETAILS", 110, cardY + 6);
-
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.text("Drop Location", 110, cardY + 16);
-    doc.text("Vehicle Type", 110, cardY + 23);
-    doc.text("Cab assignment", 110, cardY + 30);
-    doc.text("Payment Mode", 110, cardY + 37);
-
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "bold");
-    doc.text(receiptData?.drop || "Champa, Chhattisgarh, India", 140, cardY + 16);
-    doc.text(vehicleDisplay, 140, cardY + 23);
-    doc.text(vehicleDisplay, 140, cardY + 30);
-    doc.text(receiptData?.paymentMode || "*1 TRIAL ADVANCE", 140, cardY + 37);
-
-    // 5. FARE SUMMARY
-    doc.setFillColor(cardBg[0], cardBg[1], cardBg[2]);
-    doc.roundedRect(14, 126, 42, 7, 3.5, 3.5, "F");
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(8);
-    doc.text("FARE SUMMARY", 22, 131);
-
-    const tableBody: any[] = [];
-    tableBody.push([
-      `Contract Fixed Fare Booking Model (${receiptData?.bookingType === "roundtrip" ? "Round Trip" : "One Way"})`,
-      "",
-      `* ${totalGrossFare.toLocaleString("en-IN")}.00`
+    const [logo, watermarkIcon] = await Promise.all([
+      loadFirstAvailable(COMPANY.logoCandidates),
+      loadFirstAvailable(COMPANY.watermarkCandidates),
     ]);
-    tableBody.push(["State Toll Taxes & Border Entry Clearance Charges", "", "Included in Contract"]);
-    tableBody.push(["Night Hailing & Order Parka Packages", "", "Included in Contract"]);
+
+    // 1. Watermark + Top Multicolor Bar
+    drawCenterWatermark(doc, watermarkIcon, pageWidth, pageHeight);
+    drawTopMulticolorBar(doc, pageWidth);
+
+    // 2. Header (White BG matching Final Tax Invoice)
+    if (logo) {
+      const logoH = 18;
+      const logoW = Math.min(logoH * logo.aspect, 75);
+      doc.addImage(logo.dataUrl, "PNG", margin, 10, logoW, logoH);
+    } else {
+      doc.setTextColor(...COLORS.navy);
+      doc.setFont("helvetica", "bold");
+      doc.setFontSize(18);
+      doc.text(COMPANY.name, margin, 20);
+    }
+
+    doc.setTextColor(...COLORS.textMuted);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(7.8);
+    doc.text(`Online Booking: ${COMPANY.website}`, margin, 32);
+    doc.text(`24x7 Support: ${COMPANY.phone}`, margin, 36.5);
+
+    doc.setTextColor(...COLORS.navy);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(18);
+    doc.text("TAX INVOICE", pageWidth - margin, 17, { align: "right" });
+
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9);
+    doc.setTextColor(...COLORS.orange);
+    doc.text(`#${invoiceCode}`, pageWidth - margin, 23, { align: "right" });
+
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8);
+    doc.setTextColor(...COLORS.textMuted);
+    doc.text(
+      `Date: ${formattedDate}  •  ${safe(receiptData?.time, "11:30")}`,
+      pageWidth - margin,
+      28.5,
+      { align: "right" }
+    );
+
+    const statusLabel = isPaid ? "PAID" : "PARTIALLY PAID";
+    doc.setFillColor(...(isPaid ? COLORS.greenBg : COLORS.redBg));
+    doc.roundedRect(pageWidth - margin - 32, 31.5, 32, 6, 1.5, 1.5, "F");
+    doc.setTextColor(...(isPaid ? COLORS.greenText : COLORS.redText));
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.2);
+    doc.text(statusLabel, pageWidth - margin - 16, 35.5, { align: "center" });
+
+    // Digital Presence & Active Cities Strip (No Korba address)
+    let y = 41.5;
+    const networkText = `DIGITAL PRESENCE & ACTIVE CITIES:  ${SERVICE_CITIES.join("  •  ")}`;
+    const networkLines = doc.splitTextToSize(networkText, contentWidth - 10) as string[];
+    const stripH = Math.max(8.5, 4.5 + networkLines.length * 3.6);
+
+    doc.setFillColor(...COLORS.bgLight);
+    doc.setDrawColor(...COLORS.border);
+    doc.roundedRect(margin, y, contentWidth, stripH, 1.8, 1.8, "FD");
+    doc.setFillColor(...COLORS.orange);
+    doc.rect(margin, y, 1.6, stripH, "F");
+
+    doc.setTextColor(...COLORS.navy);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.1);
+    doc.text(networkLines, margin + 5, y + 5.2);
+
+    y += stripH + 5;
+
+    // 3. Customer & Trip Cards
+    const cardGap = 6;
+    const cardW = (contentWidth - cardGap) / 2;
+    const cardH = 40;
+
+    const customerName = safe(receiptData?.customerName, "Customer");
+    const customerPhone = safe(receiptData?.customerPhone, "-");
+    const pickupLocation = safe(receiptData?.pickup, "-");
+    const dropLocation = safe(receiptData?.drop, "-");
+    const paymentMode = safe(receiptData?.paymentMode, "ADVANCE");
+
+    // Left Card: Customer
+    doc.setFillColor(...COLORS.bgLight);
+    doc.setDrawColor(...COLORS.border);
+    doc.roundedRect(margin, y, cardW, cardH, 2.5, 2.5, "FD");
+    doc.setFillColor(...COLORS.navy);
+    doc.rect(margin, y + 3, 1.2, 8, "F");
+
+    doc.setTextColor(...COLORS.orange);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.text("BILLED TO (CUSTOMER)", margin + 5, y + 8);
+
+    doc.setTextColor(...COLORS.textDark);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(10.5);
+    doc.text(customerName, margin + 5, y + 15);
+
+    doc.setTextColor(...COLORS.textMuted);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.2);
+    doc.text(`Mobile:  ${customerPhone}`, margin + 5, y + 21.5);
+    doc.text(`Pickup:  ${pickupLocation}`, margin + 5, y + 27.5);
+    doc.text(
+      `Reporting:  ${safe(receiptData?.phone, formattedDate)} / ${safe(receiptData?.time, "11:30")}`,
+      margin + 5,
+      y + 33.5
+    );
+
+    // Right Card: Trip Details
+    const rightX = margin + cardW + cardGap;
+    doc.setFillColor(...COLORS.bgLight);
+    doc.setDrawColor(...COLORS.border);
+    doc.roundedRect(rightX, y, cardW, cardH, 2.5, 2.5, "FD");
+    doc.setFillColor(...COLORS.orange);
+    doc.rect(rightX, y + 3, 1.2, 8, "F");
+
+    doc.setTextColor(...COLORS.orange);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8);
+    doc.text("TRIP & CAB DETAILS", rightX + 5, y + 8);
+
+    doc.setTextColor(...COLORS.textDark);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.5);
+    doc.text(`Drop:  ${dropLocation}`, rightX + 5, y + 15.5);
+
+    doc.setTextColor(...COLORS.textMuted);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.2);
+    doc.text(`Vehicle:  ${vehicleDisplay}`, rightX + 5, y + 22);
+    doc.text(`Cab Assignment:  ${vehicleDisplay}`, rightX + 5, y + 28);
+    doc.text(`Payment Mode:  ${paymentMode}`, rightX + 5, y + 34);
+
+    y += cardH + 7;
+
+    // 4. Fare Summary Table (autoTable with refined navy + orange look)
+    const tripMode =
+      receiptData?.bookingType === "roundtrip" ? "Round Trip" : "One Way";
+
+    const tableBody: any[] = [
+      [
+        `Contract Fixed Fare Booking Model (${tripMode})`,
+        "Fixed",
+        `${money(totalGrossFare)}.00`,
+      ],
+      ["State Toll Taxes & Border Entry Clearance Charges", "Included", "Included"],
+      ["Night & Waiting Charges", "As per terms", "Included"],
+    ];
 
     autoTable(doc, {
-      startY: 136,
+      startY: y,
+      margin: { left: margin, right: margin },
       theme: "grid",
-      head: [["PARTICULARS DESCRIPTION", "DETAILS", "AMOUNT (INR)"]],
+      head: [["VEHICLE / SERVICE DESCRIPTION", "TYPE", "AMOUNT"]],
       headStyles: {
-        fillColor: [45, 55, 72],
-        textColor: [247, 250, 252],
+        fillColor: COLORS.navy,
+        textColor: [255, 255, 255],
         fontStyle: "bold",
-        fontSize: 8,
-        lineColor: [74, 85, 104],
-        lineWidth: 0.1
+        fontSize: 7.8,
+        cellPadding: 3.5,
       },
       styles: {
-        fillColor: [26, 32, 44],
-        textColor: [247, 250, 252],
-        fontSize: 8,
-        cellPadding: 4,
-        lineColor: [74, 85, 104],
-        lineWidth: 0.1
+        fillColor: [255, 255, 255],
+        textColor: COLORS.textDark,
+        fontSize: 8.2,
+        cellPadding: 3.5,
+        lineColor: COLORS.border,
+        lineWidth: 0.25,
+      },
+      alternateRowStyles: {
+        fillColor: COLORS.bgStripe,
+      },
+      columnStyles: {
+        0: { cellWidth: contentWidth - 62 },
+        1: { cellWidth: 26, halign: "center", textColor: COLORS.textMuted },
+        2: { cellWidth: 36, halign: "right", fontStyle: "bold", textColor: COLORS.navy },
       },
       body: tableBody,
-      columnStyles: {
-        0: { cellWidth: 100 },
-        1: { cellWidth: 30, halign: "center" },
-        2: { halign: "right", cellWidth: 52, fontStyle: "bold", textColor: [253, 230, 138] }
-      },
-      alternateRowStyles: { fillColor: [26, 32, 44] } // Keep consistent dark bg
     });
 
-    const finalTableY = (doc as any).lastAutoTable.finalY;
+    const finalTableY = (doc as any).lastAutoTable?.finalY ?? y + 32;
 
-    // 6. Financial Summary Box (Orange Border on Right)
-    doc.setDrawColor(orange[0], orange[1], orange[2]);
-    doc.setFillColor(textMain[0], textMain[1], textMain[2]);
-    doc.setLineWidth(0.8);
-    doc.roundedRect(118, finalTableY + 6, 78, 22, 2, 2, "FD");
+    // 5. Amount in Words + Financial Summary Card
+    const summaryY = finalTableY + 7;
+    const summaryW = 84;
+    const summaryX = pageWidth - margin - summaryW;
+    const wordsW = contentWidth - summaryW - 6;
 
-    doc.setTextColor(45, 55, 72);
+    // Left: Amount in Words + Net Payable
+    doc.setFillColor(...COLORS.bgLight);
+    doc.setDrawColor(...COLORS.borderStrong);
+    doc.roundedRect(margin, summaryY, wordsW, 43.5, 2.5, 2.5, "FD");
+    doc.setFillColor(...COLORS.orange);
+    doc.rect(margin, summaryY + 3, 1.4, 10, "F");
+
+    doc.setTextColor(...COLORS.orange);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(7.5);
+    doc.text("AMOUNT IN WORDS (INR)", margin + 5, summaryY + 8.5);
+
+    const wordsLines = doc.splitTextToSize(
+      convertNumberToWords(totalGrossFare),
+      wordsW - 10
+    ) as string[];
+    doc.setTextColor(...COLORS.navy);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(8.8);
+    doc.text(wordsLines, margin + 5, summaryY + 15.5);
+
+    if (discountUsed > 0) {
+      doc.setTextColor(...COLORS.textMuted);
+      doc.setFont("helvetica", "normal");
+      doc.setFontSize(7.8);
+      doc.text(`Discount Applied: ${money(discountUsed)}`, margin + 5, summaryY + 31);
+    }
+
+    doc.setTextColor(...COLORS.textMuted);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.text("Gross Trip Fare", 122, finalTableY + 11);
-    doc.text(`Rs. ${totalGrossFare.toLocaleString("en-IN")}.00`, 192, finalTableY + 11, { align: "right" });
+    doc.setFontSize(7.2);
+    doc.text("Net Payable / Contract Value", margin + 5, summaryY + 39);
 
-    doc.text("Advance Paid Driver", 122, finalTableY + 16);
-    doc.text(`Rs. ${advancePaid.toLocaleString("en-IN")}.00`, 192, finalTableY + 16, { align: "right" });
+    // Right: Payment Summary Card
+    doc.setFillColor(255, 255, 255);
+    doc.setDrawColor(...COLORS.borderStrong);
+    doc.setLineWidth(0.45);
+    doc.roundedRect(summaryX, summaryY, summaryW, 43.5, 3, 3, "FD");
 
+    doc.setTextColor(...COLORS.textMuted);
+    doc.setFont("helvetica", "normal");
+    doc.setFontSize(8.8);
+    doc.text("Gross Fare", summaryX + 5.5, summaryY + 9.5);
+    doc.setTextColor(...COLORS.textDark);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.text("BALANCE DUE TO DRIVER:", 122, finalTableY + 23);
-    doc.text(`Rs. ${balanceDue.toLocaleString("en-IN")}.00`, 192, finalTableY + 23, { align: "right" });
+    doc.text(money(totalGrossFare), summaryX + summaryW - 5.5, summaryY + 9.5, {
+      align: "right",
+    });
 
-    // Total Fare Text (Left)
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
+    doc.setTextColor(...COLORS.textMuted);
+    doc.setFont("helvetica", "normal");
+    doc.text("Advance Paid", summaryX + 5.5, summaryY + 18);
+    doc.setTextColor(...COLORS.greenText);
     doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.text("TOTAL FARE & SETTLEMENT", 14, finalTableY + 14);
+    doc.text(money(advancePaid), summaryX + summaryW - 5.5, summaryY + 18, {
+      align: "right",
+    });
 
-    // 7. Amount in words strip & Net Payable
-    const wordsBoxY = finalTableY + 31;
-    doc.setDrawColor(orange[0], orange[1], orange[2]);
-    doc.setFillColor(textMain[0], textMain[1], textMain[2]);
-    doc.setLineWidth(0.8);
-    doc.roundedRect(14, wordsBoxY, 182, 14, 2, 2, "FD");
+    doc.setFillColor(...COLORS.bgOrangeTint);
+    doc.roundedRect(summaryX + 3, summaryY + 24, summaryW - 6, 12, 2, 2, "F");
 
-    doc.setTextColor(45, 55, 72);
+    doc.setTextColor(...COLORS.navy);
+    doc.setFont("helvetica", "bold");
+    doc.setFontSize(9.5);
+    doc.text("Balance Due", summaryX + 6, summaryY + 31.4);
+    doc.setTextColor(...COLORS.orange);
+    doc.setFontSize(11.2);
+    doc.text(money(balanceDue), summaryX + summaryW - 6, summaryY + 31.4, {
+      align: "right",
+    });
+
+    doc.setTextColor(...COLORS.textMuted);
     doc.setFont("helvetica", "normal");
     doc.setFontSize(7);
-    doc.text("AMOUNT IN WORDS (ENGLISH)", 17, wordsBoxY + 5);
+    doc.text(
+      "All amounts in Indian Rupees (INR)",
+      summaryX + summaryW / 2,
+      summaryY + 40.5,
+      { align: "center" }
+    );
 
-    doc.setTextColor(15, 23, 42);
+    // 6. Terms & Authorised Signatory (Seal + Sign)
+    const bottomBlockY = summaryY + 51;
+    doc.setDrawColor(...COLORS.border);
+    doc.line(margin, bottomBlockY, pageWidth - margin, bottomBlockY);
+
+    const sigW = 74;
+    const termsW = contentWidth - sigW - 8;
+    let ty = bottomBlockY + 5.5;
+
+    doc.setTextColor(...COLORS.navy);
     doc.setFont("helvetica", "bold");
     doc.setFontSize(8.5);
-    doc.text(convertNumberToWords(totalGrossFare), 17, wordsBoxY + 10);
+    doc.text("TERMS & IMPORTANT INFORMATION", margin, ty);
+    ty += 4.8;
 
-    // Split block for Net Payable
-    doc.setDrawColor(orange[0], orange[1], orange[2]);
-    doc.line(130, wordsBoxY, 130, wordsBoxY + 14);
-    
-    doc.setTextColor(45, 55, 72);
+    doc.setTextColor(...COLORS.textMuted);
     doc.setFont("helvetica", "normal");
-    doc.setFontSize(7);
-    doc.text("NET PAYABLE", 133, wordsBoxY + 5);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(10);
-    doc.text(`Rs. ${totalGrossFare.toLocaleString("en-IN")}.00`, 133, wordsBoxY + 10);
+    doc.setFontSize(7.1);
 
-    // 8. Bottom Note & Terms
-    const bottomY = wordsBoxY + 20;
-    doc.setFillColor(cardBg[0], cardBg[1], cardBg[2]);
-    doc.roundedRect(48, bottomY, 112, 7, 3.5, 3.5, "F");
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    doc.text("Note: This is a computer generated invoice. No GET applicable.", 104, bottomY + 4.5, { align: "center" });
+    const terms = [
+      "Computer-generated invoice valid for the mentioned trip manifest only.",
+      "Toll tax, parking, state entry permit, or waiting charges follow booking terms.",
+      `For support visit ${COMPANY.website} or call ${COMPANY.phone}.`,
+    ];
 
-    const termsY = bottomY + 12;
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.text("TERMS & CONDITIONS", 46, termsY, { align: "center" });
+    terms.forEach((term) => {
+      const wrapped = doc.splitTextToSize(`•  ${term}`, termsW) as string[];
+      doc.text(wrapped, margin, ty);
+      ty += wrapped.length * 3.6 + 1.1;
+    });
 
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(7.5);
-    doc.text("* This bill is valid for the mentioned trip manifest only.", 14, termsY + 6);
-    doc.text("* This voucher first milestone drop cancellations.", 14, termsY + 10);
-    doc.text("* For support call +91 babel bdfstal or visit www.khaturrides.in.", 14, termsY + 14);
+    await drawAuthorisedSignatory(
+      doc,
+      receiptData,
+      pageWidth - margin - sigW,
+      bottomBlockY + 4.5,
+      sigW
+    );
 
-    // Signature
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "bold");
-    doc.setFontSize(9);
-    doc.text("AUTHORIZED SIGNATURE", 170, termsY, { align: "center" });
+    // 7. Multicolor Footer
+    drawPremiumFooter(doc, pageWidth, pageHeight);
 
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.setFont("times", "italic");
-    doc.setFontSize(14);
-    doc.text("Khatu Rides", 170, termsY + 12, { align: "center" });
-
-    // 9. Premium Footer Banner (QR Code & Promo)
-    const footerY = 250;
-    doc.setFillColor(cardBg[0], cardBg[1], cardBg[2]);
-    doc.roundedRect(14, footerY, 182, 32, 4, 4, "F");
-    
-    // QR Code Placeholder (Draw a white box with a pattern to mimic QR)
-    doc.setFillColor(255, 255, 255);
-    doc.rect(20, footerY + 4, 24, 24, "F");
-    doc.setFillColor(0, 0, 0);
-    doc.rect(22, footerY + 6, 4, 4, "F");
-    doc.rect(38, footerY + 6, 4, 4, "F");
-    doc.rect(22, footerY + 22, 4, 4, "F");
-    doc.rect(28, footerY + 12, 10, 10, "F"); // Center block
-
-    doc.setTextColor(textMain[0], textMain[1], textMain[2]);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(12);
-    doc.text("Scan for Future\nBookings & Reviews", 52, footerY + 14);
-
-    // Right side App placeholder
-    doc.setFillColor(bgDark[0], bgDark[1], bgDark[2]);
-    doc.roundedRect(140, footerY + 4, 50, 24, 2, 2, "F");
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.setFontSize(8);
-    doc.text("[ App UI Graphic Placeholder ]", 165, footerY + 16, { align: "center" });
-
-    // 10. Bottom-most strip
-    doc.setTextColor(textMuted[0], textMuted[1], textMuted[2]);
-    doc.setFont("helvetica", "normal");
-    doc.setFontSize(8);
-    doc.text("Trusted Rides, On Time, Every Time.", 14, 290);
-    doc.text("ASP Support: +91 5767 6783", 105, 290, { align: "center" });
-    doc.text("www.khaturides.in", 196, 290, { align: "right" });
-
-    // Filename save
-    const cleanCustomerName = (receiptData?.customerName || "Customer").replace(/[^a-zA-Z0-9]/g, "_");
-    const cleanInvoiceId = (receiptData?.invoiceId || "KRLS").replace(/[^a-zA-Z0-9]/g, "_");
+    // Filename save (same logic)
+    const cleanCustomerName = String(receiptData?.customerName || "Customer").replace(
+      /[^a-zA-Z0-9]/g,
+      "_"
+    );
+    const cleanInvoiceId = String(receiptData?.invoiceId || "KRLS").replace(
+      /[^a-zA-Z0-9]/g,
+      "_"
+    );
     doc.save(`Khatu_Rides_Premium_Bill_${cleanCustomerName}_${cleanInvoiceId}.pdf`);
-
   } catch (err) {
     console.error("Error generating online travel invoice PDF:", err);
     alert("Error building premium canvas layout.");
