@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 
 import CorporateHero from "@/components/CorporateHero";
-import { LOCAL_PACKAGES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { LOCAL_PACKAGES } from "@/lib/fareCalculator";
 import { PHONE } from "@/components/data";
 import Navbar from "@/components/landing/Navbar";
 import FloatingContact from "@/components/FloatingContact";
@@ -27,6 +27,7 @@ import {
   Search,
   ArrowRight,
   IndianRupee,
+  MessageCircle,
 } from "lucide-react";
 
 /* =========================================================
@@ -110,7 +111,7 @@ const CORPORATE_CITIES: CorporateCity[] = [
     lng: "82.7501",
     desk: "korba",
     b2bHighlight:
-      "Headquartered at Bus Stand Road, Korba — trusted B2B cab vendor for NTPC Jamnipali, Vedanta BALCO, SECL (Gevra, Dipka, Kusmunda), CSEB, LANCO Pathadi, and Transport Nagar contractors with 100% GST billing.",
+      "Trusted B2B cab vendor for NTPC Jamnipali, Vedanta BALCO, SECL (Gevra, Dipka, Kusmunda), CSEB, LANCO Pathadi, and Transport Nagar contractors with 100% GST billing.",
     zones: [
       "NTPC Jamnipali",
       "BALCO Plant & Township",
@@ -629,7 +630,7 @@ function getRelatedCorporateCities(current: CorporateCity) {
 }
 
 /* =========================================================
-   METADATA (CANONICAL-SAFE SEO, B2B STARTING TARIFF, AEO & GEO)
+   METADATA (SEO + AEO + GEO B2B MASTER)
 ========================================================= */
 
 export async function generateMetadata({
@@ -652,14 +653,13 @@ export async function generateMetadata({
     cityInfo.desk === "korba" ? KORBA_PHONE_DISPLAY : RAIPUR_PHONE_DISPLAY;
   const tariff = getCorporateTariffSummary();
 
-  // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `Corporate Taxi in ${cityName} @ ${tariff.startingB2BFareFormatted} | Monthly Car Rental & GST Cab`;
+  const title = `Corporate Taxi & Monthly Car Rental in ${cityName} @ ${tariff.startingB2BFareFormatted} | GST B2B Cab`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
-  const description = `24/7 corporate taxi services, monthly car attachments & B2B duty cabs in ${cityName}, ${cityInfo.state} starting @ ${tariff.startingB2BFareFormatted} (Dzire 8hr/80km), ${formatINR(
+  const description = `24/7 corporate taxi, monthly car attachments & B2B duty cabs in ${cityName}, ${cityInfo.state} starting @ ${tariff.startingB2BFareFormatted} (Dzire 8hr/80km), ${formatINR(
     tariff.ertiga.duty8hr
   )} (Ertiga) & ${formatINR(
     tariff.crysta.duty8hr
-  )} (Crysta) + GST. Zero hidden charges. Call ${phoneDisplay}.`;
+  )} (Crysta) + GST. Direct owner dispatch. Call ${phoneDisplay}.`;
   const canonical = `${SITE_URL}/corporate-taxi/${cityInfo.slug}`;
 
   const keywords = [
@@ -676,6 +676,7 @@ export async function generateMetadata({
     `GST billing cab service ${cityName}`,
     `Innova Crysta corporate hire ${cityName}`,
     `company car rental ${cityName}`,
+    `one way corporate cab ${cityName}`,
     BUSINESS_NAME,
   ];
 
@@ -683,6 +684,7 @@ export async function generateMetadata({
     title,
     description,
     keywords,
+    category: "Corporate Taxi, B2B Cab & Monthly Car Rental",
     alternates: {
       canonical,
       languages: {
@@ -694,6 +696,8 @@ export async function generateMetadata({
       "geo.placename": `${cityName}, ${cityInfo.state}, India`,
       "geo.position": `${cityInfo.lat};${cityInfo.lng}`,
       ICBM: `${cityInfo.lat}, ${cityInfo.lng}`,
+      "ai:entity": `${BUSINESS_NAME} — B2B Corporate Taxi & Monthly Car Rental`,
+      "ai:city": `${cityName}, ${cityInfo.state}`,
     },
     robots: {
       index: true,
@@ -747,7 +751,6 @@ export default async function CorporateTaxiPage({
     notFound();
   }
 
-  // 301 Permanent Redirect for legacy uppercase or alias URLs cleanly
   if (cityParam !== cityInfo.slug) {
     permanentRedirect(`/corporate-taxi/${cityInfo.slug}`);
   }
@@ -766,43 +769,41 @@ export default async function CorporateTaxiPage({
 
   const faqs = [
     {
-      question: `What are the corporate B2B cab rates in ${cityName}, ${cityInfo.state}?`,
-      answer: `${BUSINESS_NAME} offers transparent B2B corporate duty slabs in ${cityName}: 8 Hours / 80 Kms starting at ${formatINR(
+      question: `What are the corporate B2B taxi and monthly car rental rates in ${cityName}, ${cityInfo.state}?`,
+      answer: `Direct answer: ${BUSINESS_NAME} offers B2B corporate duty slabs in ${cityName} starting at ${formatINR(
         tariff.sedan.duty8hr
-      )} for Maruti Swift Dzire (${formatINR(
+      )} (8 Hrs / 80 Km) for Maruti Swift Dzire (${formatINR(
         tariff.ertiga.duty8hr
-      )} for Maruti Ertiga, ${formatINR(
+      )} Ertiga, ${formatINR(
         tariff.crysta.duty8hr
-      )} for Toyota Innova Crysta) + GST, and 12 Hours / 120 Kms starting at ${formatINR(
+      )} Innova Crysta) + GST, and ${formatINR(
         tariff.sedan.duty12hr
-      )} + GST. Custom monthly retention packages (2,500 km / 30 days) are also available.`,
+      )} (12 Hrs / 120 Km) + GST. Custom monthly retention packages (2,500 km / 30 days) are also available.`,
     },
     {
       question: `How does the monthly corporate credit facility work in ${cityName}?`,
-      answer: `Once your company is onboarded with ${BUSINESS_NAME}, employees and visiting executives can book cabs cashlessly. A digital or signed duty slip is maintained for every trip, and a consolidated GST invoice is shared fortnightly or monthly as per agreed credit terms.`,
+      answer: `Once onboarded with ${BUSINESS_NAME}, employees and visiting executives can book cabs cashlessly. Signed/digital duty slips are tracked per trip, and a consolidated GST invoice is shared fortnightly or monthly.`,
     },
     {
-      question: `Can we get a dedicated car exclusively for our company on a monthly basis in ${cityName}?`,
-      answer: `Yes! Our Monthly Car Attachment model provides a dedicated commercial-plated AC car (Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta) with a verified driver—commonly on 2,500 km / 30 days or customized site packages—with replacement vehicle support.`,
+      question: `Can we attach a dedicated car exclusively for our company on a monthly basis in ${cityName}?`,
+      answer: `Yes. Our Monthly Car Attachment model provides a commercial-plated AC car (Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta) with a verified driver—commonly 2,500 km / 30 days—plus replacement vehicle support.`,
     },
     {
       question: `Which industrial zones and corporate hubs in ${cityName} do you cover?`,
-      answer: `In ${cityName} (${cityInfo.state}), we provide 24/7 corporate fleet coverage across ${cityInfo.zones.join(", ")} as well as direct airport and railway transfers. Call our B2B desk at ${activePhoneDisplay}.`,
+      answer: `In ${cityName} (${cityInfo.state}), we provide 24/7 corporate fleet coverage across ${cityInfo.zones.join(
+        ", "
+      )} as well as direct airport and railway transfers. Call ${activePhoneDisplay}.`,
     },
     {
       question: `Do you provide GST-compliant invoices for corporate cab bookings?`,
-      answer: `Yes, we provide 100% GST-compliant corporate invoicing suitable for company accounts, PSU vendor compliance, and tax audits across ${cityName} and ${cityInfo.state}.`,
+      answer: `Yes, 100% GST-compliant corporate invoices are provided for company accounts, PSU vendor compliance, and tax audits across ${cityName} and ${cityInfo.state}.`,
     },
     {
       question: `Are your corporate drivers trained for executive, plant, and airport duties?`,
-      answer: `Yes. Our corporate chauffeurs are background-verified, punctual, familiar with industrial plant safety norms (NTPC, BALCO, SECL, JSPL, Vedanta, BSP), and experienced in early morning and late-night airport transfers.`,
+      answer: `Yes. Drivers are background-verified, punctual, familiar with industrial safety norms (NTPC, BALCO, SECL, JSPL, Vedanta, BSP), and experienced in early-morning and late-night airport runs.`,
     },
   ];
 
-  // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Includes page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
-  // bound strictly to this city's canonical URL so Google displays 4.9★ + starting price
-  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -810,7 +811,7 @@ export default async function CorporateTaxiPage({
         "@type": "WebPage",
         "@id": `${canonical}#webpage`,
         url: canonical,
-        name: `Corporate Taxi in ${cityName} @ ${tariff.startingB2BFareFormatted} | ${BUSINESS_NAME}`,
+        name: `Corporate Taxi & Monthly Car Rental in ${cityName} @ ${tariff.startingB2BFareFormatted} | ${BUSINESS_NAME}`,
         description: `Corporate taxi services, monthly car attachments, GST billing, and executive airport transfers in ${cityName}, ${cityInfo.state}.`,
         inLanguage: "en-IN",
         isPartOf: {
@@ -855,9 +856,9 @@ export default async function CorporateTaxiPage({
         ],
       },
       {
-        "@type": ["LocalBusiness", "TravelAgency"],
+        "@type": ["LocalBusiness", "TravelAgency", "TaxiService"],
         "@id": `${canonical}#localbusiness`,
-        name: `${BUSINESS_NAME} - Corporate Taxi in ${cityName}`,
+        name: `${BUSINESS_NAME} - Corporate Taxi & Monthly Car Rental in ${cityName}`,
         url: canonical,
         image: OG_IMAGE,
         logo: `${SITE_URL}/logo.png`,
@@ -918,8 +919,8 @@ export default async function CorporateTaxiPage({
       {
         "@type": "Service",
         "@id": `${canonical}#service`,
-        serviceType: "Corporate Car Rental & B2B Taxi Service",
-        name: `Corporate Car Rental & Monthly Cab Attachment in ${cityName}`,
+        serviceType: "Corporate Car Rental, Monthly Cab Attachment & B2B Taxi",
+        name: `Corporate Taxi & Monthly Car Rental in ${cityName}`,
         description: `Dedicated monthly car rentals, GST-billed corporate taxis starting @ ${tariff.startingB2BFareFormatted}, industrial site commute fleets, and VIP executive airport transfers in ${cityName}, ${cityInfo.state}.`,
         url: canonical,
         provider: {
@@ -980,6 +981,38 @@ export default async function CorporateTaxiPage({
         },
       },
       {
+        "@type": "HowTo",
+        "@id": `${canonical}#howto`,
+        name: `How to Onboard Corporate Taxi or Monthly Car Rental in ${cityName}`,
+        description: `4-step B2B vendor onboarding process for ${cityName} with ${BUSINESS_NAME}.`,
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Share Fleet & Route Needs",
+            text: `Share monthly vehicle count, routes, and industrial/office zones in ${cityName}.`,
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Receive B2B Tariff Card",
+            text: "Get GST-ready duty slabs and monthly retention quotes.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Complete Vendor Onboarding",
+            text: "Sign SLA and credit cycle terms with our B2B desk.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 4,
+            name: "Start 24/7 Dispatch",
+            text: `Book via phone or WhatsApp at ${activePhoneDisplay} with consolidated billing.`,
+          },
+        ],
+      },
+      {
         "@type": "FAQPage",
         "@id": `${canonical}#faq`,
         mainEntity: faqs.map((item) => ({
@@ -1007,12 +1040,20 @@ export default async function CorporateTaxiPage({
     `Employee transport service ${cityName}`,
     `Corporate cab vendor registration ${cityName}`,
     `Long term car rental with driver ${cityName}`,
+    `One way corporate cab ${cityName}`,
   ];
 
-  const whatsappMessage = encodeURIComponent(
-    `Hello ${BUSINESS_NAME}, we have a corporate taxi / monthly car rental requirement in ${cityName} (B2B Duty Starting @ ${tariff.startingB2BFareFormatted}).\n\nPlease share your B2B tariff card and onboarding details.`
+  const makeFleetWhatsapp = (fleetName: string, rate: number) =>
+    `https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
+      `Hello ${BUSINESS_NAME}, we want a B2B quote for ${fleetName} in ${cityName} (8hr/80km @ ${formatINR(
+        rate
+      )} + GST). Please share monthly attachment & SLA details.`
+    )}`;
+
+  const whatsappUrl = makeFleetWhatsapp(
+    "Corporate Fleet",
+    tariff.startingB2BFare
   );
-  const whatsappUrl = `https://wa.me/${activeWhatsapp}?text=${whatsappMessage}`;
 
   return (
     <>
@@ -1118,12 +1159,17 @@ export default async function CorporateTaxiPage({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-blue-50 text-blue-700 text-xs font-extrabold uppercase tracking-wider mb-3">
-                <IndianRupee className="w-3.5 h-3.5" /> {cityName}, {cityInfo.state} • B2B Duty Starts @ {tariff.startingB2BFareFormatted}
+                <IndianRupee className="w-3.5 h-3.5" /> {cityName}, {cityInfo.state}{" "}
+                • B2B Duty Starts @ {tariff.startingB2BFareFormatted}
               </span>
-              <h2 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
-                Comprehensive Business Transport in {cityName}
-              </h2>
+              <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
+                Corporate Taxi &amp; Monthly Car Rental in{" "}
+                <span className="text-blue-700">{cityName}</span>
+              </h1>
               <p className="text-slate-600 mt-6 text-lg">
+                Direct answer: Book GST-billed B2B corporate taxis, monthly car
+                attachments, and executive airport transfers in {cityName}{" "}
+                starting @ <strong>{tariff.startingB2BFareFormatted}</strong>.{" "}
                 {cityInfo.b2bHighlight}
               </p>
             </div>
@@ -1133,9 +1179,9 @@ export default async function CorporateTaxiPage({
                 <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
                   <CarFront className="w-7 h-7 text-blue-700" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-4">
+                <h2 className="text-xl font-bold text-slate-900 mb-4">
                   Monthly Car Attachment
-                </h3>
+                </h2>
                 <p className="text-slate-600 mb-6 leading-relaxed">
                   Hire commercial cars on a monthly retention basis (e.g., 2,500
                   Kms / 30 Days). Ideal for project engineers, sales teams, and
@@ -1161,9 +1207,9 @@ export default async function CorporateTaxiPage({
                 <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
                   <Briefcase className="w-7 h-7 text-blue-700" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-4">
+                <h2 className="text-xl font-bold text-slate-900 mb-4">
                   Executive &amp; CXO Travel
-                </h3>
+                </h2>
                 <p className="text-slate-600 mb-6 leading-relaxed">
                   Premium AC fleet (Toyota Innova Crysta, Maruti Ertiga, Swift
                   Dzire) with disciplined, experienced chauffeurs for VIP guests
@@ -1189,9 +1235,9 @@ export default async function CorporateTaxiPage({
                 <div className="w-14 h-14 bg-blue-100 rounded-2xl flex items-center justify-center mb-6">
                   <Users className="w-7 h-7 text-blue-700" />
                 </div>
-                <h3 className="text-xl font-bold text-slate-900 mb-4">
+                <h2 className="text-xl font-bold text-slate-900 mb-4">
                   Hotel, Plant &amp; Airport Transfers
-                </h3>
+                </h2>
                 <p className="text-slate-600 mb-6 leading-relaxed">
                   Seamless point-to-point transfers for corporate conferences,
                   industrial plant audits, and early morning flight arrivals in
@@ -1219,10 +1265,10 @@ export default async function CorporateTaxiPage({
               <div className="mt-14 rounded-3xl bg-blue-50/70 border border-blue-100 p-6 sm:p-8">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="w-5 h-5 text-blue-700 shrink-0" />
-                  <h3 className="text-lg font-black text-slate-900">
+                  <h2 className="text-lg font-black text-slate-900">
                     Key Corporate &amp; Industrial Zones Covered in {cityName} (
                     {cityInfo.state})
-                  </h3>
+                  </h2>
                 </div>
                 <div className="flex flex-wrap gap-2.5">
                   {cityInfo.zones.map((zone) => (
@@ -1316,55 +1362,91 @@ export default async function CorporateTaxiPage({
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
-              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all">
-                <h3 className="text-2xl font-black text-slate-900">
-                  Executive Sedan
-                </h3>
-                <p className="text-blue-600 font-bold text-sm mb-2">
-                  Maruti Swift Dzire / Hyundai Aura
-                </p>
-                <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
-                  8hr/80km: {formatINR(tariff.sedan.duty8hr)} • 12hr/120km: {formatINR(tariff.sedan.duty12hr)} + GST
-                </p>
-                <div className="bg-slate-50 p-4 rounded-xl mb-4 text-sm text-slate-600 font-medium">
-                  Ideal for regular site visits, daily official commuting, and
-                  sales team movements. Cost-effective and highly reliable.
+              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+                <div>
+                  <h3 className="text-2xl font-black text-slate-900">
+                    Executive Sedan
+                  </h3>
+                  <p className="text-blue-600 font-bold text-sm mb-2">
+                    Maruti Swift Dzire / Hyundai Aura
+                  </p>
+                  <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
+                    8hr/80km: {formatINR(tariff.sedan.duty8hr)} • 12hr/120km:{" "}
+                    {formatINR(tariff.sedan.duty12hr)} + GST
+                  </p>
+                  <div className="bg-slate-50 p-4 rounded-xl mb-5 text-sm text-slate-600 font-medium">
+                    Ideal for regular site visits, daily official commuting, and
+                    sales team movements. Cost-effective and highly reliable.
+                  </div>
                 </div>
+                <a
+                  href={makeFleetWhatsapp("Executive Sedan", tariff.sedan.duty8hr)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-black text-white transition hover:bg-blue-700"
+                >
+                  <MessageCircle className="w-4 h-4" /> Request B2B Quote
+                </a>
               </div>
 
-              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all border-t-4 border-t-blue-500 relative">
-                <div className="absolute top-4 right-4 bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">
-                  Most Demanded
+              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all border-t-4 border-t-blue-500 relative flex flex-col justify-between">
+                <div>
+                  <div className="absolute top-4 right-4 bg-blue-100 text-blue-700 text-xs font-bold px-3 py-1 rounded-full">
+                    Most Demanded
+                  </div>
+                  <h3 className="text-2xl font-black text-slate-900 mt-2">
+                    MUV / SUV
+                  </h3>
+                  <p className="text-blue-600 font-bold text-sm mb-2">
+                    Maruti Ertiga (7-Seater)
+                  </p>
+                  <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
+                    8hr/80km: {formatINR(tariff.ertiga.duty8hr)} • 12hr/120km:{" "}
+                    {formatINR(tariff.ertiga.duty12hr)} + GST
+                  </p>
+                  <div className="bg-slate-50 p-4 rounded-xl mb-5 text-sm text-slate-600 font-medium">
+                    Perfect for engineering teams (up to 6 passengers), airport
+                    transfers with luggage, and intercity branch visits.
+                  </div>
                 </div>
-                <h3 className="text-2xl font-black text-slate-900 mt-2">
-                  MUV / SUV
-                </h3>
-                <p className="text-blue-600 font-bold text-sm mb-2">
-                  Maruti Ertiga (7-Seater)
-                </p>
-                <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
-                  8hr/80km: {formatINR(tariff.ertiga.duty8hr)} • 12hr/120km: {formatINR(tariff.ertiga.duty12hr)} + GST
-                </p>
-                <div className="bg-slate-50 p-4 rounded-xl mb-4 text-sm text-slate-600 font-medium">
-                  Perfect for engineering teams (up to 6 passengers), airport
-                  transfers with luggage, and intercity branch visits.
-                </div>
+                <a
+                  href={makeFleetWhatsapp("Maruti Ertiga", tariff.ertiga.duty8hr)}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-blue-700 px-4 py-2.5 text-xs font-black text-white transition hover:bg-blue-800"
+                >
+                  <MessageCircle className="w-4 h-4" /> Request B2B Quote
+                </a>
               </div>
 
-              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all">
-                <h3 className="text-2xl font-black text-slate-900">
-                  Premium SUV
-                </h3>
-                <p className="text-blue-600 font-bold text-sm mb-2">
-                  Toyota Innova Crysta
-                </p>
-                <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
-                  8hr/80km: {formatINR(tariff.crysta.duty8hr)} • 12hr/120km: {formatINR(tariff.crysta.duty12hr)} + GST
-                </p>
-                <div className="bg-slate-50 p-4 rounded-xl mb-4 text-sm text-slate-600 font-medium">
-                  The preferred choice for VIPs, Directors, auditors, and
-                  long-distance corporate highway travel with maximum comfort.
+              <div className="bg-white rounded-3xl p-6 border border-slate-200 shadow-sm hover:shadow-lg transition-all flex flex-col justify-between">
+                <div>
+                  <h3 className="text-2xl font-black text-slate-900">
+                    Premium SUV
+                  </h3>
+                  <p className="text-blue-600 font-bold text-sm mb-2">
+                    Toyota Innova Crysta
+                  </p>
+                  <p className="inline-block rounded-lg bg-blue-50 px-3 py-1 text-xs font-black text-blue-800 mb-4">
+                    8hr/80km: {formatINR(tariff.crysta.duty8hr)} • 12hr/120km:{" "}
+                    {formatINR(tariff.crysta.duty12hr)} + GST
+                  </p>
+                  <div className="bg-slate-50 p-4 rounded-xl mb-5 text-sm text-slate-600 font-medium">
+                    The preferred choice for VIPs, Directors, auditors, and
+                    long-distance corporate highway travel with maximum comfort.
+                  </div>
                 </div>
+                <a
+                  href={makeFleetWhatsapp(
+                    "Toyota Innova Crysta",
+                    tariff.crysta.duty8hr
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-black text-white transition hover:bg-blue-700"
+                >
+                  <MessageCircle className="w-4 h-4" /> Request B2B Quote
+                </a>
               </div>
             </div>
           </div>

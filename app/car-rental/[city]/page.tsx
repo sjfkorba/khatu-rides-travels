@@ -5,7 +5,7 @@ import { notFound, permanentRedirect } from "next/navigation";
 import Link from "next/link";
 
 import RentalHero from "@/components/RentalHero";
-import { calculateLocalFare, LOCAL_PACKAGES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { calculateLocalFare, LOCAL_PACKAGES } from "@/lib/fareCalculator";
 import { PHONE } from "@/components/data";
 import Navbar from "@/components/landing/Navbar";
 import FloatingContact from "@/components/FloatingContact";
@@ -24,6 +24,10 @@ import {
   ShieldCheck,
   CheckCircle2,
   IndianRupee,
+  MessageCircle,
+  Sparkles,
+  CalendarCheck,
+  FileCheck2,
 } from "lucide-react";
 
 /* =========================================================
@@ -158,7 +162,7 @@ const CITIES: CityInfo[] = [
     lng: "82.7501",
     desk: "korba",
     localHighlight:
-      "Headquartered at Bus Stand Road, Korba — providing instant 24/7 hourly cabs, PSU corporate monthly rentals (NTPC, BALCO, SECL), and local city sightseeing across Korba.",
+      "24/7 hourly cabs, PSU corporate monthly rentals (NTPC, BALCO, SECL), and local city sightseeing across Korba with direct owner dispatch.",
     landmarks: [
       "Bus Stand Road Korba",
       "Transport Nagar",
@@ -673,7 +677,7 @@ function getNearbyCities(current: CityInfo) {
 }
 
 /* =========================================================
-   METADATA (CANONICAL-SAFE SEO, STARTING FARE, AEO & GEO)
+   METADATA (SEO + AEO + GEO MASTER)
 ========================================================= */
 
 export async function generateMetadata({
@@ -696,14 +700,13 @@ export async function generateMetadata({
     cityInfo.desk === "korba" ? KORBA_PHONE_DISPLAY : RAIPUR_PHONE_DISPLAY;
   const fareSummary = getLocalRentalSummary();
 
-  // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
-  const title = `Car Rental in ${cityName} @ ${fareSummary.startingFareFormatted} | 4hr, 8hr & 12hr Hourly Cab`;
+  const title = `Car Rental in ${cityName} @ ${fareSummary.startingFareFormatted} | 4hr, 8hr & 12hr Taxi & Cab`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
-  const description = `Book local car rental in ${cityName}, ${cityInfo.state} starting @ ${fareSummary.startingFareFormatted} (4hr/40km), ${formatINR(
+  const description = `Book car rental, taxi & cab with driver in ${cityName}, ${cityInfo.state} starting @ ${fareSummary.startingFareFormatted} (4hr/40km), ${formatINR(
     fareSummary.sedan.pkg8hr
   )} (8hr/80km) & ${formatINR(
     fareSummary.sedan.pkg12hr
-  )} (12hr/120km) in AC Dzire, Ertiga & Crysta. Zero hidden charges & GST billing. Call ${phoneDisplay}.`;
+  )} (12hr/120km) in AC Dzire, Ertiga & Crysta. Direct owner dispatch & GST billing. Call ${phoneDisplay}.`;
   const canonical = `${SITE_URL}/car-rental/${cityInfo.slug}`;
 
   const keywords = [
@@ -711,6 +714,7 @@ export async function generateMetadata({
     `car rental in ${cityName} ${cityInfo.state}`,
     `car rental with driver in ${cityName}`,
     `local taxi in ${cityName}`,
+    `one way taxi ${cityName}`,
     `local cab service ${cityName}`,
     `hourly cab ${cityName}`,
     `8 hours 80 km taxi ${cityName}`,
@@ -722,6 +726,7 @@ export async function generateMetadata({
     `Swift Dzire rental ${cityName}`,
     `Ertiga 7 seater rental ${cityName}`,
     `Innova Crysta on rent in ${cityName}`,
+    `pay after trip cab ${cityName}`,
     BUSINESS_NAME,
   ];
 
@@ -729,6 +734,7 @@ export async function generateMetadata({
     title,
     description,
     keywords,
+    category: "Car Rental, Taxi & Cab Service",
     alternates: {
       canonical,
       languages: {
@@ -740,6 +746,8 @@ export async function generateMetadata({
       "geo.placename": `${cityName}, ${cityInfo.state}, India`,
       "geo.position": `${cityInfo.lat};${cityInfo.lng}`,
       ICBM: `${cityInfo.lat}, ${cityInfo.lng}`,
+      "ai:entity": `${BUSINESS_NAME} — Car Rental, Taxi & Cab Service`,
+      "ai:city": `${cityName}, ${cityInfo.state}`,
     },
     robots: {
       index: true,
@@ -764,7 +772,7 @@ export async function generateMetadata({
           url: OG_IMAGE,
           width: 1200,
           height: 630,
-          alt: `Local Car Rental & Hourly Cab Service in ${cityName} - ${BUSINESS_NAME}`,
+          alt: `Car Rental, Taxi & Hourly Cab Service in ${cityName} - ${BUSINESS_NAME}`,
         },
       ],
     },
@@ -793,7 +801,6 @@ export default async function CarRentalPage({
     notFound();
   }
 
-  // 301 Permanent Redirect for uppercase or alias slugs cleanly
   if (cityParam !== cityInfo.slug) {
     permanentRedirect(`/car-rental/${cityInfo.slug}`);
   }
@@ -812,39 +819,37 @@ export default async function CarRentalPage({
 
   const faqs = [
     {
-      question: `What is the starting fare for local hourly cab packages in ${cityName}, ${cityInfo.state}?`,
-      answer: `${BUSINESS_NAME} offers 3 chauffeur-driven local car rental packages in ${cityName} (including 10% B2C online discount): Half Day (4 Hours / 40 Kms) starting at ${formatINR(
+      question: `What is the starting fare for car rental, taxi, and hourly cab packages in ${cityName}, ${cityInfo.state}?`,
+      answer: `Direct answer: ${BUSINESS_NAME} offers chauffeur-driven local car rental & taxi packages in ${cityName} starting at ${formatINR(
         fareSummary.sedan.pkg4hr
-      )} for Dzire (${formatINR(fareSummary.ertiga.pkg4hr)} Ertiga, ${formatINR(
-        fareSummary.crysta.pkg4hr
-      )} Crysta), Full Day (8 Hours / 80 Kms) starting at ${formatINR(
+      )} for Half Day (4 Hrs / 40 Km) in Swift Dzire (${formatINR(
+        fareSummary.ertiga.pkg4hr
+      )} Ertiga, ${formatINR(fareSummary.crysta.pkg4hr)} Crysta), ${formatINR(
         fareSummary.sedan.pkg8hr
-      )}, and Extended Day (12 Hours / 120 Kms) starting at ${formatINR(
+      )} for Full Day (8 Hrs / 80 Km), and ${formatINR(
         fareSummary.sedan.pkg12hr
-      )} with zero hidden charges.`,
+      )} for Extended Day (12 Hrs / 120 Km) with zero hidden charges.`,
     },
     {
-      question: `Which areas in ${cityName} are covered for doorstep pickup?`,
-      answer: `We provide 24/7 doorstep pickup across ${cityInfo.landmarks.join(", ")} and all surrounding residential and industrial colonies in ${cityName}. Call ${activePhoneDisplay} for quick dispatch.`,
+      question: `Which areas in ${cityName} are covered for doorstep taxi and car rental pickup?`,
+      answer: `We provide 24/7 doorstep pickup across ${cityInfo.landmarks.join(
+        ", "
+      )} and all surrounding residential and industrial colonies in ${cityName}. Call ${activePhoneDisplay} for quick dispatch.`,
     },
     {
       question: `What happens if I exceed the 8 Hours / 80 Kms limit in ${cityName}?`,
-      answer: `If your local trip extends beyond the selected package limit, transparent extra rates apply: ₹${fareSummary.sedan.extraKm}/km & ₹${fareSummary.sedan.extraHr}/hr for Swift Dzire, ₹${fareSummary.ertiga.extraKm}/km & ₹${fareSummary.ertiga.extraHr}/hr for Maruti Ertiga, and ₹${fareSummary.crysta.extraKm}/km & ₹${fareSummary.crysta.extraHr}/hr for Toyota Innova Crysta.`,
+      answer: `Transparent extra rates apply only beyond the selected package limit: ₹${fareSummary.sedan.extraKm}/km & ₹${fareSummary.sedan.extraHr}/hr for Swift Dzire, ₹${fareSummary.ertiga.extraKm}/km & ₹${fareSummary.ertiga.extraHr}/hr for Maruti Ertiga, and ₹${fareSummary.crysta.extraKm}/km & ₹${fareSummary.crysta.extraHr}/hr for Toyota Innova Crysta.`,
     },
     {
-      question: `Can I take a local hourly rental cab outside ${cityName}?`,
-      answer: `Hourly packages (4hr/40km, 8hr/80km, 12hr/120km) are designed for travel within ${cityName} city limits. For intercity or interstate travel, you can book our dedicated one-way or round-trip outstation cab service.`,
+      question: `Can I book a one-way outstation taxi outside ${cityName}?`,
+      answer: `Yes. Hourly packages (4hr/40km, 8hr/80km, 12hr/120km) cover local travel within ${cityName}, while our one-way cab & airport taxi desks serve direct drops to Raipur, Korba, Bilaspur, Jharsuguda, Ambikapur, Ranchi, and Varanasi.`,
     },
     {
       question: `Do you provide monthly corporate car rentals with GST billing in ${cityName}?`,
-      answer: `Yes! We supply verified commercial sedans and SUVs on daily hourly packages as well as monthly corporate contracts with proper GST invoices for offices, PSU plants, hospital visits, and weddings in ${cityName}.`,
+      answer: `Yes. We deploy commercial sedans and SUVs on daily hourly packages as well as monthly corporate contracts with GST invoices for offices, PSU plants, hospital visits, and weddings in ${cityName}.`,
     },
   ];
 
-  // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Includes page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
-  // bound strictly to this city's canonical URL so Google displays 4.9★ + starting price
-  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -853,7 +858,7 @@ export default async function CarRentalPage({
         "@id": `${canonical}#webpage`,
         url: canonical,
         name: `Car Rental in ${cityName} @ ${fareSummary.startingFareFormatted} | ${BUSINESS_NAME}`,
-        description: `Book 4hr/40km, 8hr/80km, and 12hr/120km local car rental with driver in ${cityName}, ${cityInfo.state}.`,
+        description: `Book 4hr/40km, 8hr/80km, and 12hr/120km car rental, taxi & cab with driver in ${cityName}, ${cityInfo.state}.`,
         inLanguage: "en-IN",
         isPartOf: {
           "@id": `${SITE_URL}/#website`,
@@ -897,9 +902,9 @@ export default async function CarRentalPage({
         ],
       },
       {
-        "@type": ["LocalBusiness", "TravelAgency"],
+        "@type": ["LocalBusiness", "TravelAgency", "TaxiService"],
         "@id": `${canonical}#localbusiness`,
-        name: `${BUSINESS_NAME} - Car Rental in ${cityName}`,
+        name: `${BUSINESS_NAME} - Car Rental & Taxi in ${cityName}`,
         url: canonical,
         image: OG_IMAGE,
         logo: `${SITE_URL}/logo.png`,
@@ -960,9 +965,9 @@ export default async function CarRentalPage({
       {
         "@type": "Service",
         "@id": `${canonical}#service`,
-        serviceType: "Local Car Rental with Driver",
-        name: `Local Hourly Cab Rental in ${cityName}`,
-        description: `Full-day, half-day, and extended hourly AC cab rental packages in ${cityName}, ${cityInfo.state} starting @ ${fareSummary.startingFareFormatted} (4hr/40km, 8hr/80km, and 12hr/120km) with verified drivers.`,
+        serviceType: "Car Rental, Taxi & Hourly Cab with Driver",
+        name: `Car Rental, Taxi & Hourly Cab in ${cityName}`,
+        description: `Full-day, half-day, and extended hourly AC cab & car rental packages in ${cityName}, ${cityInfo.state} starting @ ${fareSummary.startingFareFormatted} (4hr/40km, 8hr/80km, and 12hr/120km) with verified drivers.`,
         url: canonical,
         provider: {
           "@id": `${canonical}#localbusiness`,
@@ -986,7 +991,7 @@ export default async function CarRentalPage({
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: `${cityName} Hourly Car Rental Packages`,
+          name: `${cityName} Hourly Car Rental & Taxi Packages`,
           itemListElement: [
             {
               "@type": "Offer",
@@ -995,7 +1000,7 @@ export default async function CarRentalPage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Half Day Cab Rental in ${cityName} (4 Hours / 40 Kms)`,
+                name: `Half Day Car Rental in ${cityName} (4 Hours / 40 Kms)`,
               },
             },
             {
@@ -1005,7 +1010,7 @@ export default async function CarRentalPage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Full Day Cab Rental in ${cityName} (8 Hours / 80 Kms)`,
+                name: `Full Day Car Rental in ${cityName} (8 Hours / 80 Kms)`,
               },
             },
             {
@@ -1015,11 +1020,37 @@ export default async function CarRentalPage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Extended Day Cab Rental in ${cityName} (12 Hours / 120 Kms)`,
+                name: `Extended Day Car Rental in ${cityName} (12 Hours / 120 Kms)`,
               },
             },
           ],
         },
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${canonical}#howto`,
+        name: `How to Book Car Rental or Taxi in ${cityName}`,
+        description: `3-step process to book 4hr/40km, 8hr/80km, or 12hr/120km car rental in ${cityName} with ${BUSINESS_NAME}.`,
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Choose Package & Pickup Point",
+            text: `Select 4hr/40km, 8hr/80km, or 12hr/120km and share your doorstep pickup in ${cityName}.`,
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Select Dzire, Ertiga, or Crysta",
+            text: "Pick a commercial AC sedan or MUV based on passenger count and luggage.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Confirm Dispatch on Call or WhatsApp",
+            text: `Contact ${activePhoneDisplay} for instant driver assignment and GST invoice support.`,
+          },
+        ],
       },
       {
         "@type": "FAQPage",
@@ -1037,6 +1068,7 @@ export default async function CarRentalPage({
   };
 
   const seoKeywords = [
+    `Car rental in ${cityName}`,
     `Local taxi in ${cityName}`,
     `Car rental with driver in ${cityName}`,
     `Full day cab ${cityName}`,
@@ -1044,6 +1076,7 @@ export default async function CarRentalPage({
     `8 hours 80 km cab ${cityName}`,
     `4 hours 40 km taxi ${cityName}`,
     `12 hours 120 km car rental ${cityName}`,
+    `One way taxi ${cityName}`,
     `City tour taxi ${cityName}`,
     `Hospital visit cab ${cityName}`,
     `Corporate hourly cab ${cityName}`,
@@ -1051,12 +1084,20 @@ export default async function CarRentalPage({
     `Swift Dzire rental ${cityName}`,
     `Ertiga full day fare ${cityName}`,
     `Innova Crysta rental ${cityName}`,
+    `Pay after trip cab ${cityName}`,
   ];
 
-  const whatsappMessage = encodeURIComponent(
-    `Hello ${BUSINESS_NAME}, I want to book a local hourly car rental in ${cityName} (Starting @ ${fareSummary.startingFareFormatted}).\n\nPackage: 4hr/40km, 8hr/80km, or 12hr/120km\n\nPlease share vehicle availability and package rates.`
+  const makePkgWhatsapp = (pkgLabel: string, fare: number) =>
+    `https://wa.me/${activeWhatsapp}?text=${encodeURIComponent(
+      `Hello ${BUSINESS_NAME}, I want to book ${pkgLabel} car rental in ${cityName} (Starting @ ${formatINR(
+        fare
+      )}). Please share availability.`
+    )}`;
+
+  const whatsappUrl = makePkgWhatsapp(
+    "local hourly",
+    fareSummary.startingFare
   );
-  const whatsappUrl = `https://wa.me/${activeWhatsapp}?text=${whatsappMessage}`;
 
   return (
     <>
@@ -1094,101 +1135,141 @@ export default async function CarRentalPage({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <span className="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-rose-50 text-rose-700 text-xs font-extrabold uppercase tracking-wider mb-3">
-                <IndianRupee className="w-3.5 h-3.5" /> {cityName}, {cityInfo.state} • Starts @ {fareSummary.startingFareFormatted}
+                <IndianRupee className="w-3.5 h-3.5" /> {cityName}, {cityInfo.state}{" "}
+                • Starts @ {fareSummary.startingFareFormatted}
               </span>
-              <h2 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
-                Flexible Hourly Packages in {cityName}
-              </h2>
+              <h1 className="text-3xl md:text-5xl font-black text-slate-900 leading-tight">
+                Car Rental, Taxi &amp; Hourly Cab in{" "}
+                <span className="text-rose-600">{cityName}</span>
+              </h1>
               <p className="text-slate-600 mt-4 text-lg">
+                Direct answer: Book 4hr/40km, 8hr/80km, or 12hr/120km chauffeur
+                car rental in {cityName} starting @{" "}
+                <strong>{fareSummary.startingFareFormatted}</strong>.{" "}
                 {cityInfo.localHighlight}
               </p>
             </div>
 
             <div className="grid md:grid-cols-3 gap-8">
               {/* Package 1 */}
-              <div className="bg-slate-50 rounded-[32px] p-8 border border-slate-200 hover:shadow-xl hover:border-pink-300 transition-all text-center">
-                <div className="bg-pink-100 text-pink-700 font-bold px-4 py-1.5 rounded-full inline-block mb-6 text-sm">
-                  Half Day
+              <div className="bg-slate-50 rounded-[32px] p-8 border border-slate-200 hover:shadow-xl hover:border-pink-300 transition-all text-center flex flex-col justify-between">
+                <div>
+                  <div className="bg-pink-100 text-pink-700 font-bold px-4 py-1.5 rounded-full inline-block mb-6 text-sm">
+                    Half Day
+                  </div>
+                  <h2 className="text-4xl font-black text-slate-900 mb-2">
+                    4 Hrs
+                  </h2>
+                  <p className="text-xl font-bold text-slate-500 mb-3">
+                    40 Kms Limit
+                  </p>
+                  <p className="text-2xl font-black text-pink-600 mb-5">
+                    Starts @ {formatINR(fareSummary.sedan.pkg4hr)}
+                  </p>
+                  <p className="text-slate-600 text-sm font-medium mb-8">
+                    Perfect for short business meetings, quick shopping trips, or
+                    station/airport transfers with waiting time in {cityName}.
+                  </p>
                 </div>
-                <h3 className="text-4xl font-black text-slate-900 mb-2">
-                  4 Hrs
-                </h3>
-                <p className="text-xl font-bold text-slate-500 mb-3">
-                  40 Kms Limit
-                </p>
-                <p className="text-2xl font-black text-pink-600 mb-5">
-                  Starts @ {formatINR(fareSummary.sedan.pkg4hr)}
-                </p>
-                <p className="text-slate-600 text-sm font-medium mb-8">
-                  Perfect for short business meetings, quick shopping trips, or
-                  station/airport transfers with waiting time in {cityName}.
-                </p>
-                <div className="border-t border-slate-200 pt-6">
+                <div className="border-t border-slate-200 pt-6 grid grid-cols-2 gap-2.5">
+                  <a
+                    href={makePkgWhatsapp("4hr/40km", fareSummary.sedan.pkg4hr)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-green-600 text-white font-bold py-2.5 px-3 rounded-xl hover:bg-green-700 transition text-xs inline-flex items-center justify-center gap-1.5"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                  </a>
                   <a
                     href={`tel:${activePhoneTel || PHONE}`}
-                    className="text-pink-600 font-bold hover:text-pink-700 flex items-center justify-center gap-2"
+                    className="bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl hover:bg-slate-800 transition text-xs inline-flex items-center justify-center gap-1.5"
                   >
-                    Book @ {formatINR(fareSummary.sedan.pkg4hr)} <ChevronRight className="w-4 h-4" />
+                    <PhoneCall className="w-3.5 h-3.5" /> Call Now
                   </a>
                 </div>
               </div>
 
               {/* Package 2 */}
-              <div className="bg-gradient-to-b from-rose-50 to-pink-50 rounded-[32px] p-8 border-2 border-rose-400 shadow-lg relative text-center md:scale-105 z-10">
-                <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-6 py-1.5 rounded-full text-sm shadow-md uppercase tracking-wider">
-                  Most Popular
+              <div className="bg-gradient-to-b from-rose-50 to-pink-50 rounded-[32px] p-8 border-2 border-rose-400 shadow-lg relative text-center md:scale-105 z-10 flex flex-col justify-between">
+                <div>
+                  <div className="absolute -top-4 left-1/2 -translate-x-1/2 bg-gradient-to-r from-rose-500 to-pink-500 text-white font-black px-6 py-1.5 rounded-full text-sm shadow-md uppercase tracking-wider">
+                    Most Popular
+                  </div>
+                  <div className="bg-rose-200 text-rose-800 font-bold px-4 py-1.5 rounded-full inline-block mt-4 mb-6 text-sm">
+                    Full Day
+                  </div>
+                  <h2 className="text-4xl font-black text-slate-900 mb-2">
+                    8 Hrs
+                  </h2>
+                  <p className="text-xl font-bold text-rose-600 mb-3">
+                    80 Kms Limit
+                  </p>
+                  <p className="text-2xl font-black text-slate-900 mb-5">
+                    Starts @ {formatINR(fareSummary.sedan.pkg8hr)}
+                  </p>
+                  <p className="text-slate-700 text-sm font-medium mb-8">
+                    The standard choice for local city tours, multiple corporate
+                    visits, hospital appointments, or family functions in{" "}
+                    {cityName}.
+                  </p>
                 </div>
-                <div className="bg-rose-200 text-rose-800 font-bold px-4 py-1.5 rounded-full inline-block mt-4 mb-6 text-sm">
-                  Full Day
-                </div>
-                <h3 className="text-4xl font-black text-slate-900 mb-2">
-                  8 Hrs
-                </h3>
-                <p className="text-xl font-bold text-rose-600 mb-3">
-                  80 Kms Limit
-                </p>
-                <p className="text-2xl font-black text-slate-900 mb-5">
-                  Starts @ {formatINR(fareSummary.sedan.pkg8hr)}
-                </p>
-                <p className="text-slate-700 text-sm font-medium mb-8">
-                  The standard choice for local city tours, multiple corporate
-                  visits, hospital appointments, or family functions in{" "}
-                  {cityName}.
-                </p>
-                <div className="border-t border-rose-200 pt-6">
+                <div className="border-t border-rose-200 pt-6 space-y-2.5">
+                  <a
+                    href={makePkgWhatsapp("8hr/80km", fareSummary.sedan.pkg8hr)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-green-600 text-white font-bold py-3 px-6 rounded-xl hover:bg-green-700 transition-colors inline-flex items-center justify-center gap-2 w-full text-sm"
+                  >
+                    <MessageCircle className="w-4 h-4" /> Book Full Day on
+                    WhatsApp
+                  </a>
                   <a
                     href={`tel:${activePhoneTel || PHONE}`}
-                    className="bg-rose-500 text-white font-bold py-3 px-6 rounded-xl hover:bg-rose-600 transition-colors inline-block w-full"
+                    className="bg-rose-500 text-white font-bold py-2.5 px-6 rounded-xl hover:bg-rose-600 transition-colors inline-flex items-center justify-center gap-2 w-full text-xs"
                   >
-                    Book Full Day @ {formatINR(fareSummary.sedan.pkg8hr)}
+                    <PhoneCall className="w-3.5 h-3.5" /> Call{" "}
+                    {formatINR(fareSummary.sedan.pkg8hr)}
                   </a>
                 </div>
               </div>
 
               {/* Package 3 */}
-              <div className="bg-slate-50 rounded-[32px] p-8 border border-slate-200 hover:shadow-xl hover:border-pink-300 transition-all text-center">
-                <div className="bg-indigo-100 text-indigo-700 font-bold px-4 py-1.5 rounded-full inline-block mb-6 text-sm">
-                  Extended Day
+              <div className="bg-slate-50 rounded-[32px] p-8 border border-slate-200 hover:shadow-xl hover:border-pink-300 transition-all text-center flex flex-col justify-between">
+                <div>
+                  <div className="bg-indigo-100 text-indigo-700 font-bold px-4 py-1.5 rounded-full inline-block mb-6 text-sm">
+                    Extended Day
+                  </div>
+                  <h2 className="text-4xl font-black text-slate-900 mb-2">
+                    12 Hrs
+                  </h2>
+                  <p className="text-xl font-bold text-slate-500 mb-3">
+                    120 Kms Limit
+                  </p>
+                  <p className="text-2xl font-black text-indigo-600 mb-5">
+                    Starts @ {formatINR(fareSummary.sedan.pkg12hr)}
+                  </p>
+                  <p className="text-slate-600 text-sm font-medium mb-8">
+                    Ideal for weddings, full-day executive schedules, or visiting
+                    nearby outskirts of {cityName}.
+                  </p>
                 </div>
-                <h3 className="text-4xl font-black text-slate-900 mb-2">
-                  12 Hrs
-                </h3>
-                <p className="text-xl font-bold text-slate-500 mb-3">
-                  120 Kms Limit
-                </p>
-                <p className="text-2xl font-black text-indigo-600 mb-5">
-                  Starts @ {formatINR(fareSummary.sedan.pkg12hr)}
-                </p>
-                <p className="text-slate-600 text-sm font-medium mb-8">
-                  Ideal for weddings, full-day executive schedules, or visiting
-                  nearby outskirts of {cityName}.
-                </p>
-                <div className="border-t border-slate-200 pt-6">
+                <div className="border-t border-slate-200 pt-6 grid grid-cols-2 gap-2.5">
+                  <a
+                    href={makePkgWhatsapp(
+                      "12hr/120km",
+                      fareSummary.sedan.pkg12hr
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="bg-green-600 text-white font-bold py-2.5 px-3 rounded-xl hover:bg-green-700 transition text-xs inline-flex items-center justify-center gap-1.5"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" /> WhatsApp
+                  </a>
                   <a
                     href={`tel:${activePhoneTel || PHONE}`}
-                    className="text-indigo-600 font-bold hover:text-indigo-700 flex items-center justify-center gap-2"
+                    className="bg-slate-900 text-white font-bold py-2.5 px-3 rounded-xl hover:bg-slate-800 transition text-xs inline-flex items-center justify-center gap-1.5"
                   >
-                    Book @ {formatINR(fareSummary.sedan.pkg12hr)} <ChevronRight className="w-4 h-4" />
+                    <PhoneCall className="w-3.5 h-3.5" /> Call Now
                   </a>
                 </div>
               </div>
@@ -1200,19 +1281,25 @@ export default async function CarRentalPage({
                 {
                   car: "Maruti Swift Dzire (AC Sedan)",
                   seats: "4 Passengers + 2 Bags",
-                  rateNote: `4hr: ${formatINR(fareSummary.sedan.pkg4hr)} • 8hr: ${formatINR(fareSummary.sedan.pkg8hr)}`,
+                  rateNote: `4hr: ${formatINR(
+                    fareSummary.sedan.pkg4hr
+                  )} • 8hr: ${formatINR(fareSummary.sedan.pkg8hr)}`,
                   idealFor: `Executive meetings, station/airport errands & solo/couple city rides in ${cityName}`,
                 },
                 {
                   car: "Maruti Ertiga (7-Seater AC MUV)",
                   seats: "6+1 Passengers + 3 Bags",
-                  rateNote: `4hr: ${formatINR(fareSummary.ertiga.pkg4hr)} • 8hr: ${formatINR(fareSummary.ertiga.pkg8hr)}`,
+                  rateNote: `4hr: ${formatINR(
+                    fareSummary.ertiga.pkg4hr
+                  )} • 8hr: ${formatINR(fareSummary.ertiga.pkg8hr)}`,
                   idealFor: `Family shopping, hospital visits & group sightseeing across ${cityName}`,
                 },
                 {
                   car: "Toyota Innova Crysta (Premium SUV)",
                   seats: "6/7 Passengers + 4 Bags",
-                  rateNote: `4hr: ${formatINR(fareSummary.crysta.pkg4hr)} • 8hr: ${formatINR(fareSummary.crysta.pkg8hr)}`,
+                  rateNote: `4hr: ${formatINR(
+                    fareSummary.crysta.pkg4hr
+                  )} • 8hr: ${formatINR(fareSummary.crysta.pkg8hr)}`,
                   idealFor: `VIP delegations, PSU/corporate guests & wedding functions in ${cityName}`,
                 },
               ].map((fleet) => (
@@ -1254,9 +1341,9 @@ export default async function CarRentalPage({
               <div className="mt-10 rounded-3xl bg-slate-50 border border-slate-200 p-6 sm:p-8">
                 <div className="flex items-center gap-2 mb-4">
                   <MapPin className="w-5 h-5 text-rose-500 shrink-0" />
-                  <h3 className="text-lg font-black text-slate-900">
+                  <h2 className="text-lg font-black text-slate-900">
                     24/7 Doorstep Pickup Areas in {cityName} ({cityInfo.state})
-                  </h3>
+                  </h2>
                 </div>
                 <div className="flex flex-wrap gap-2">
                   {cityInfo.landmarks.map((area) => (
@@ -1279,11 +1366,12 @@ export default async function CarRentalPage({
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="text-center max-w-3xl mx-auto mb-16">
               <h2 className="text-3xl md:text-4xl font-black">
-                Why Rent a Local Cab in {cityName}?
+                Why Rent a Local Cab or Taxi in {cityName}?
               </h2>
               <p className="text-slate-400 mt-4 text-lg">
                 Your personal chauffeur-driven AC car (Swift Dzire, Ertiga &amp;
-                Innova Crysta) for all local &amp; corporate travel needs.
+                Innova Crysta) for all local, one-way &amp; corporate travel
+                needs.
               </p>
             </div>
 
@@ -1307,6 +1395,7 @@ export default async function CarRentalPage({
                 </p>
               </div>
               <div className="bg-slate-800 border border-slate-700 p-6 rounded-2xl">
+                <Sparkles className="w-10 h-10 text-pink-400 mb-4" />
                 <h3 className="text-xl font-bold mb-2">City Sightseeing</h3>
                 <p className="text-slate-400 text-sm">
                   Explore local temples, parks, and landmarks of {cityName} at
@@ -1345,8 +1434,12 @@ export default async function CarRentalPage({
                   Drivers
                 </span>
                 <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
-                  <CheckCircle2 className="w-4 h-4 text-green-400" /> GST
+                  <FileCheck2 className="w-4 h-4 text-green-400" /> GST
                   Billing
+                </span>
+                <span className="inline-flex items-center gap-1.5 text-xs font-bold bg-slate-800 px-3 py-2 rounded-xl border border-slate-700">
+                  <CalendarCheck className="w-4 h-4 text-amber-400" /> Direct
+                  Dispatch
                 </span>
               </div>
             </div>
@@ -1358,7 +1451,7 @@ export default async function CarRentalPage({
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-14">
               <h2 className="text-3xl md:text-4xl font-black text-slate-900">
-                Hourly Rental FAQs in {cityName}
+                Car Rental &amp; Taxi FAQs in {cityName}
               </h2>
             </div>
 
@@ -1381,12 +1474,13 @@ export default async function CarRentalPage({
             {/* Direct CTA */}
             <div className="mt-12 text-center bg-rose-50 p-8 rounded-3xl border border-rose-200">
               <h3 className="text-2xl font-black text-slate-900 mb-3">
-                Book Your Local Cab in {cityName} Today
+                Book Your Local Cab or Rental Car in {cityName} Today
               </h3>
               <p className="text-slate-600 mb-6">
                 Call or WhatsApp {BUSINESS_NAME} at{" "}
                 <strong>{activePhoneDisplay}</strong> for instant hourly package
-                quotes (starting @ {fareSummary.startingFareFormatted}) and driver confirmation.
+                quotes (starting @ {fareSummary.startingFareFormatted}) and
+                driver confirmation.
               </p>
               <div className="flex flex-col sm:flex-row justify-center gap-4">
                 <a
@@ -1401,7 +1495,8 @@ export default async function CarRentalPage({
                   rel="noopener noreferrer"
                   className="bg-green-600 text-white font-bold py-4 px-8 rounded-xl hover:bg-green-700 transition shadow-lg inline-flex justify-center items-center gap-2"
                 >
-                  WhatsApp for Quote <ArrowRight className="w-4 h-4" />
+                  <MessageCircle className="w-5 h-5" /> WhatsApp for Quote{" "}
+                  <ArrowRight className="w-4 h-4" />
                 </a>
               </div>
             </div>
@@ -1414,7 +1509,7 @@ export default async function CarRentalPage({
             <div className="flex items-center justify-center gap-2 mb-8">
               <Search className="w-5 h-5 text-rose-500" />
               <h2 className="text-lg font-bold text-slate-800">
-                Popular Car Rental Searches in {cityName}
+                Popular Car Rental &amp; Taxi Searches in {cityName}
               </h2>
             </div>
             <div className="flex flex-wrap justify-center gap-3">
@@ -1434,7 +1529,7 @@ export default async function CarRentalPage({
         <section className="py-12 bg-slate-50 border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-black text-slate-900">
-              Explore Cab Services &amp; Local Rentals in Other Cities
+              Explore One-Way Taxis &amp; Car Rentals in Other Cities
             </h2>
             <p className="mt-2 text-sm text-slate-500">
               Need an outstation one-way cab from {cityName} or hourly rental in

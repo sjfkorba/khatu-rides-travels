@@ -25,7 +25,7 @@ import FleetInteractiveShowcase, {
   type FleetVehicle,
   RevealOnScroll,
 } from "@/components/FleetInteractiveShowcase";
-import { VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { VEHICLES } from "@/lib/fareCalculator";
 
 const SITE_URL = "https://khaturidescg.in";
 const BUSINESS_NAME = "Khatu Rides Travels Co.";
@@ -48,9 +48,9 @@ const SCORPIO_ONEWAY_RATE = 16;
 const SCORPIO_RT_RATE = 18;
 
 export const metadata: Metadata = {
-  title: `Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | Khatu Rides Travels Co.`,
+  title: `Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | One-Way Taxi & Car Rental`,
 
-  description: `Explore the Khatu Rides Travels Co. fleet for 24/7 taxi booking in Chhattisgarh. Book sanitized AC Maruti Swift Dzire (₹${SEDAN_ONEWAY_RATE}/km), Maruti Ertiga (₹${ERTIGA_ONEWAY_RATE}/km), Toyota Innova Crysta (₹${CRYSTA_ONEWAY_RATE}/km) & Mahindra Scorpio for one-way cabs, round trips, Raipur & Jharsuguda airport transfers across Korba, Raipur, Bilaspur, Raigarh, Ambikapur & Jagdalpur.`,
+  description: `Direct answer: Book Khatu Rides Travels Co. fleet for 24/7 one-way taxi, cab & car rental in Chhattisgarh. Sanitized AC Maruti Swift Dzire (₹${SEDAN_ONEWAY_RATE}/km), Maruti Ertiga (₹${ERTIGA_ONEWAY_RATE}/km), Toyota Innova Crysta (₹${CRYSTA_ONEWAY_RATE}/km) & Mahindra Scorpio across Korba, Raipur, Bilaspur, Raigarh, Ambikapur, Jagdalpur & Jharsuguda.`,
 
   keywords: [
     "Khatu Rides Travels fleet",
@@ -60,35 +60,18 @@ export const metadata: Metadata = {
     "cars for taxi service Chhattisgarh",
     "taxi service in Chhattisgarh",
     "cab service in Chhattisgarh",
-    "taxi booking Chhattisgarh",
-    "cab booking Chhattisgarh",
+    "one way taxi Chhattisgarh",
     "car rental Chhattisgarh",
     "Toyota Crysta taxi Chhattisgarh",
     "Toyota Crysta cab Chhattisgarh",
     "Toyota Crysta taxi Raipur",
     "Toyota Crysta taxi Korba",
-    "Toyota Crysta cab Bilaspur",
-    "Toyota Crysta outstation cab",
     "Ertiga taxi Chhattisgarh",
-    "Ertiga cab Chhattisgarh",
-    "Ertiga taxi Raipur",
-    "Ertiga taxi Korba",
     "Maruti Dzire taxi Chhattisgarh",
-    "Dzire cab Chhattisgarh",
-    "Dzire taxi Raipur",
-    "Dzire taxi Korba",
     "Scorpio taxi Chhattisgarh",
-    "Scorpio cab Chhattisgarh",
-    "Scorpio taxi Raipur",
-    "Scorpio outstation cab",
     "airport taxi Chhattisgarh",
     "Raipur airport taxi",
     "Jharsuguda airport taxi",
-    "one way taxi Chhattisgarh",
-    "round trip cab Chhattisgarh",
-    "outstation cab Chhattisgarh",
-    "family taxi Chhattisgarh",
-    "premium taxi Chhattisgarh",
     "corporate cab Chhattisgarh",
     "monthly cab rental NTPC BALCO SECL",
     "Raipur taxi booking",
@@ -98,6 +81,8 @@ export const metadata: Metadata = {
     "Ambikapur taxi booking",
     "Jagdalpur taxi booking",
   ],
+
+  category: "Taxi, Cab & Car Rental Fleet",
 
   alternates: {
     canonical: PAGE_URL,
@@ -112,6 +97,8 @@ export const metadata: Metadata = {
       "Korba, Raipur, Bilaspur, Raigarh, Ambikapur, Jagdalpur, Durg, Bhilai, Jharsuguda",
     "geo.position": "22.3595;82.7501",
     ICBM: "22.3595, 82.7501",
+    "ai:entity": `${BUSINESS_NAME} — Commercial Taxi, Cab & Car Rental Fleet`,
+    "ai:region": "Chhattisgarh, Odisha, Jharkhand, Uttar Pradesh",
   },
 
   robots: {
@@ -127,9 +114,9 @@ export const metadata: Metadata = {
   },
 
   openGraph: {
-    title: `Our Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | Khatu Rides Travels Co.`,
+    title: `Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | ${BUSINESS_NAME}`,
     description:
-      "Explore our sedan, MUV and premium SUV cab options for airport, one-way, round trip and outstation travel across Chhattisgarh.",
+      "Explore our sedan, MUV and premium SUV cab options for one-way taxi, car rental, airport and outstation travel across Chhattisgarh.",
     url: PAGE_URL,
     siteName: BUSINESS_NAME,
     locale: "en_IN",
@@ -146,15 +133,14 @@ export const metadata: Metadata = {
 
   twitter: {
     card: "summary_large_image",
-    title:
-      "Our Fleet | Premium & Comfortable Cabs | Khatu Rides Travels Co.",
+    title: `Our Fleet | One-Way Taxi & Car Rental | ${BUSINESS_NAME}`,
     description: `Book clean AC Toyota Crysta (₹${CRYSTA_ONEWAY_RATE}/km), Maruti Ertiga (₹${ERTIGA_ONEWAY_RATE}/km), Maruti Dzire (₹${SEDAN_ONEWAY_RATE}/km) & Mahindra Scorpio across Korba, Raipur, Bilaspur & Chhattisgarh.`,
     images: [OG_IMAGE],
   },
 };
 
 const whatsappMessage = encodeURIComponent(
-  "Hello Khatu Rides Travels Co., I want to book a cab. Please help me choose a suitable vehicle for my journey."
+  "Hello Khatu Rides Travels Co., I want to book a one-way taxi / rental car. Please help me choose a suitable vehicle for my journey."
 );
 
 const vehicles: FleetVehicle[] = [
@@ -301,26 +287,22 @@ const travelNeeds = [
   {
     icon: Plane,
     title: "Airport Transfers",
-    text:
-      "24/7 flight-tracked pickups and drops for Swami Vivekananda Airport Raipur (RPR), Jharsuguda Airport (JRG), Bilaspur (PAB) & Darima Ambikapur.",
+    text: "24/7 flight-tracked pickups and drops for Swami Vivekananda Airport Raipur (RPR), Jharsuguda Airport (JRG), Bilaspur (PAB) & Darima Ambikapur.",
   },
   {
     icon: Navigation,
     title: "One-Way Outstation Taxi",
-    text:
-      "Pay strictly for single-side travel with zero return fare across Korba, Raipur, Bilaspur, Raigarh, Ambikapur, Durg-Bhilai & Jagdalpur.",
+    text: "Pay strictly for single-side travel with zero return fare across Korba, Raipur, Bilaspur, Raigarh, Ambikapur, Durg-Bhilai & Jagdalpur.",
   },
   {
     icon: Route,
-    title: "Round-Trip & Tour Packages",
-    text:
-      "Multi-day family and pilgrimage packages for Mainpat, Amarkantak, Bhoramdeo, Chitrakote Bastar, Varanasi, Ayodhya & Ujjain.",
+    title: "Car Rental & Tour Packages",
+    text: "Hourly 4hr/8hr/12hr car rentals and multi-day family/pilgrimage packages for Mainpat, Amarkantak, Bhoramdeo, Chitrakote Bastar, Varanasi, Ayodhya & Ujjain.",
   },
   {
     icon: MapPin,
     title: "Corporate & PSU Fleet",
-    text:
-      "Commercial-permit vehicles with GST billing for NTPC Jamnipali/Sipat, BALCO, SECL Dipka/Gevra, JSPL Raigarh & NMDC Nagarnar.",
+    text: "Commercial-permit vehicles with GST billing for NTPC Jamnipali/Sipat, BALCO, SECL Dipka/Gevra, JSPL Raigarh & NMDC Nagarnar.",
   },
 ];
 
@@ -336,26 +318,17 @@ const cities = [
 ];
 
 const routes = [
-  {
-    title: "Raipur to Korba Taxi",
-    href: "/cab-service/raipur-to-korba",
-  },
+  { title: "Raipur to Korba Taxi", href: "/cab-service/raipur-to-korba" },
   {
     title: "Korba to Raipur One-Way Cab",
     href: "/cab-service/korba-to-raipur",
   },
-  {
-    title: "Raipur to Bilaspur Taxi",
-    href: "/cab-service/raipur-to-bilaspur",
-  },
+  { title: "Raipur to Bilaspur Taxi", href: "/cab-service/raipur-to-bilaspur" },
   {
     title: "Ambikapur to Raipur Taxi",
     href: "/cab-service/ambikapur-to-raipur",
   },
-  {
-    title: "Raipur to Raigarh Taxi",
-    href: "/cab-service/raipur-to-raigarh",
-  },
+  { title: "Raipur to Raigarh Taxi", href: "/cab-service/raipur-to-raigarh" },
   {
     title: "Raipur Airport to Korba Cab",
     href: "/airport-taxi/raipur-airport-to-korba",
@@ -393,8 +366,8 @@ const fleetKeywords = [
   "Raipur Airport to Korba Crysta cab booking",
   "Corporate monthly car rental NTPC BALCO SECL",
   "GST billing commercial taxi service Chhattisgarh",
-  "Family tour cab Mainpat Amarkantak Bastar",
-  "Wedding car rental Korba Bilaspur Raipur",
+  "Car rental Korba Bilaspur Raipur",
+  "One way cab service Chhattisgarh",
   "24x7 outstation cab fleet Khatu Rides Travels",
 ];
 
@@ -402,7 +375,7 @@ const faqs = [
   {
     question:
       "Which cars are available in the Khatu Rides Travels Co. fleet and what are the per-km rates?",
-    answer: `Our active commercial fleet includes Maruti Swift Dzire (4+1 Sedan, starting @ ₹${SEDAN_ONEWAY_RATE}/km one-way / ₹${SEDAN_RT_RATE}/km round-trip), Maruti Ertiga (6+1 Family MUV, ₹${ERTIGA_ONEWAY_RATE}/km one-way / ₹${ERTIGA_RT_RATE}/km round-trip), Toyota Innova Crysta (6+1 Premium MUV, ₹${CRYSTA_ONEWAY_RATE}/km one-way / ₹${CRYSTA_RT_RATE}/km round-trip), and Mahindra Scorpio (6+1 SUV, ₹${SCORPIO_ONEWAY_RATE}/km). Eligible routes 70 km and above also receive a 10% B2C base-fare discount.`,
+    answer: `Direct answer: Our active commercial fleet includes Maruti Swift Dzire (4+1 Sedan, ₹${SEDAN_ONEWAY_RATE}/km one-way / ₹${SEDAN_RT_RATE}/km round-trip), Maruti Ertiga (6+1 Family MUV, ₹${ERTIGA_ONEWAY_RATE}/km one-way / ₹${ERTIGA_RT_RATE}/km round-trip), Toyota Innova Crysta (6+1 Premium MUV, ₹${CRYSTA_ONEWAY_RATE}/km one-way / ₹${CRYSTA_RT_RATE}/km round-trip), and Mahindra Scorpio (6+1 SUV, ₹${SCORPIO_ONEWAY_RATE}/km).`,
   },
   {
     question:
@@ -420,26 +393,22 @@ const faqs = [
     question:
       "Do you provide one-way taxi service without return fare across Chhattisgarh?",
     answer:
-      "Yes! Khatu Rides Travels Co. specializes in single-side one-way drops between Korba, Raipur, Bilaspur, Raigarh, Ambikapur, Durg-Bhilai, Jagdalpur, and Jharsuguda—you pay only for the one-way distance with zero return charges.",
+      "Yes. Khatu Rides Travels Co. specializes in single-side one-way drops between Korba, Raipur, Bilaspur, Raigarh, Ambikapur, Durg-Bhilai, Jagdalpur, and Jharsuguda with zero return charges.",
   },
   {
-    question:
-      "Is GST invoicing available for corporate and PSU cab bookings?",
+    question: "Is GST invoicing available for corporate and PSU cab bookings?",
     answer:
-      "Yes, we provide proper GST invoices and commercial-permit vehicles for NTPC, BALCO, SECL, JSPL, NMDC, Vedanta, and private corporate bookings across Chhattisgarh.",
+      "Yes, GST invoices and commercial-permit vehicles are available for NTPC, BALCO, SECL, JSPL, NMDC, Vedanta, and private corporate bookings across Chhattisgarh.",
   },
   {
-    question:
-      "How do I book a specific cab model and confirm availability?",
+    question: "How do I book a specific cab model and confirm availability?",
     answer:
-      "Select your preferred vehicle on this page and click 'Book This Cab' on WhatsApp or call our 24/7 dispatch desks at +91 98936 94232 (Korba HQ) or +91 92441 37353 (Raipur Hub) with your date, route, and passenger count.",
+      "Select your preferred vehicle on this page and click Book on WhatsApp or call our 24/7 dispatch desks at +91 98936 94232 (Korba HQ) or +91 92441 37353 (Raipur Hub) with your date, route, and passenger count.",
   },
 ];
 
 export default function FleetPage() {
-  // Unified SEO + AEO + GEO Schema (@graph)
-  // Includes valid Offer + AggregateRating on every Vehicle item so Google Search Console
-  // validates Product/Vehicle rich snippets with zero errors.
+  // Unified SEO + AEO + GEO Schema (@graph) — zero duplicate rating/offer snippets
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -447,15 +416,18 @@ export default function FleetPage() {
         "@type": "WebPage",
         "@id": `${PAGE_URL}#webpage`,
         url: PAGE_URL,
-        name: `Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | Khatu Rides Travels Co.`,
+        name: `Fleet | Dzire @ ₹${SEDAN_ONEWAY_RATE}/km, Ertiga @ ₹${ERTIGA_ONEWAY_RATE}/km & Crysta @ ₹${CRYSTA_ONEWAY_RATE}/km | ${BUSINESS_NAME}`,
         description:
-          "Explore Toyota Crysta, Maruti Ertiga, Maruti Dzire and Mahindra Scorpio cabs for one-way, round-trip, airport and outstation travel across Chhattisgarh.",
+          "Explore Toyota Crysta, Maruti Ertiga, Maruti Dzire and Mahindra Scorpio cabs for one-way taxi, car rental, airport and outstation travel across Chhattisgarh.",
         inLanguage: "en-IN",
         isPartOf: {
           "@id": `${SITE_URL}/#website`,
         },
-        mainEntity: {
+        about: {
           "@id": `${PAGE_URL}#fleet-list`,
+        },
+        mainEntity: {
+          "@id": `${PAGE_URL}#localbusiness`,
         },
         breadcrumb: {
           "@id": `${PAGE_URL}#breadcrumb`,
@@ -484,9 +456,9 @@ export default function FleetPage() {
         ],
       },
       {
-        "@type": ["LocalBusiness", "TravelAgency"],
+        "@type": ["LocalBusiness", "TravelAgency", "TaxiService"],
         "@id": `${PAGE_URL}#localbusiness`,
-        name: `${BUSINESS_NAME} - Cab & Taxi Fleet Chhattisgarh`,
+        name: `${BUSINESS_NAME} - Taxi, Cab & Car Rental Fleet`,
         url: PAGE_URL,
         image: OG_IMAGE,
         logo: `${SITE_URL}/logo.png`,
@@ -526,13 +498,21 @@ export default function FleetPage() {
           { "@type": "City", name: "Jagdalpur" },
           { "@type": "City", name: "Jharsuguda" },
         ],
+        makesOffer: {
+          "@type": "AggregateOffer",
+          priceCurrency: "INR",
+          lowPrice: String(SEDAN_ONEWAY_RATE),
+          highPrice: String(CRYSTA_ONEWAY_RATE),
+          offerCount: String(vehicles.length),
+          availability: "https://schema.org/InStock",
+          url: PAGE_URL,
+        },
       },
       {
         "@type": "ItemList",
         "@id": `${PAGE_URL}#fleet-list`,
-        name: "Khatu Rides Travels Co. Taxi & Cab Fleet",
-        description:
-          "Cab and taxi fleet available for airport transfers, one-way taxi, round trips and outstation travel across Chhattisgarh.",
+        name: "Khatu Rides Travels Co. Taxi, Cab & Car Rental Fleet",
+        numberOfItems: vehicles.length,
         itemListElement: vehicles.map((vehicle, index) => ({
           "@type": "ListItem",
           position: index + 1,
@@ -546,26 +526,33 @@ export default function FleetPage() {
               "@type": "Brand",
               name: vehicle.name.split(" ")[0],
             },
-            aggregateRating: {
-              "@type": "AggregateRating",
-              ratingValue: "4.9",
-              reviewCount: "72",
-              bestRating: "5",
-              worstRating: "1",
-            },
-            offers: {
-              "@type": "Offer",
-              priceCurrency: "INR",
-              price: vehicle.pricePerKm,
-              unitText: "KM",
-              availability: "https://schema.org/InStock",
-              url: PAGE_URL,
-              seller: {
-                "@id": `${PAGE_URL}#localbusiness`,
-              },
-            },
           },
         })),
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${PAGE_URL}#howto`,
+        name: "How to Book a Taxi or Rental Car from Khatu Rides Fleet",
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Select Vehicle Class",
+            text: "Choose Maruti Dzire, Maruti Ertiga, Toyota Crysta, or Mahindra Scorpio based on passengers and luggage.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Share Route & Timing",
+            text: "Provide pickup, drop, airport flight time, or hourly rental duration.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Confirm Dispatch",
+            text: `Call or WhatsApp ${PHONE_DISPLAY} for instant confirmation.`,
+          },
+        ],
       },
       {
         "@type": "FAQPage",
@@ -584,10 +571,6 @@ export default function FleetPage() {
 
   return (
     <main className="min-h-screen overflow-hidden bg-[#F8FAFC] text-slate-950">
-      {/* ============================================================
-          STRUCTURED DATA (UNIFIED @graph)
-      ============================================================ */}
-
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{
@@ -597,10 +580,6 @@ export default function FleetPage() {
 
       <Navbar />
 
-      {/* ============================================================
-          SHOWSTOPPER INTERACTIVE HERO + MOBILE ICON-ONLY EXPANDABLE FAB
-      ============================================================ */}
-
       <FleetHeroShowcase
         vehicles={vehicles}
         korbaPhone={KORBA_PHONE}
@@ -608,10 +587,7 @@ export default function FleetPage() {
         whatsapp={WHATSAPP}
       />
 
-      {/* ============================================================
-          FLEET INTRO / TRUST STRIP
-      ============================================================ */}
-
+      {/* FLEET INTRO / TRUST STRIP */}
       <section className="relative bg-white">
         <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6 lg:px-8">
           <div className="grid overflow-hidden rounded-[28px] border border-slate-200 bg-white shadow-[0_15px_45px_rgba(15,23,42,.06)] sm:grid-cols-3">
@@ -619,7 +595,6 @@ export default function FleetPage() {
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-amber-50 text-amber-600">
                 <Award size={21} />
               </div>
-
               <div>
                 <p className="text-xl font-black">10+ Years</p>
                 <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
@@ -632,9 +607,10 @@ export default function FleetPage() {
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-blue-50 text-[#063B8F]">
                 <Car size={21} />
               </div>
-
               <div>
-                <p className="text-xl font-black">Starts @ ₹{SEDAN_ONEWAY_RATE}/km</p>
+                <p className="text-xl font-black">
+                  Starts @ ₹{SEDAN_ONEWAY_RATE}/km
+                </p>
                 <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
                   Sedan, Family MUV &amp; SUV Fleet
                 </p>
@@ -645,7 +621,6 @@ export default function FleetPage() {
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
                 <ShieldCheck size={21} />
               </div>
-
               <div>
                 <p className="text-xl font-black">4.9★ Rated</p>
                 <p className="text-[8px] font-black uppercase tracking-wider text-slate-400">
@@ -657,10 +632,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          VEHICLE CATEGORIES
-      ============================================================ */}
-
+      {/* VEHICLE CATEGORIES */}
       <section className="bg-[#F8FAFC]">
         <div className="mx-auto max-w-7xl px-4 py-14 sm:px-6 sm:py-20 lg:px-8">
           <RevealOnScroll className="mx-auto max-w-3xl text-center">
@@ -675,27 +647,22 @@ export default function FleetPage() {
             </h2>
 
             <p className="mt-4 text-sm font-medium leading-7 text-slate-500 sm:text-base">
-              Whether you need an economical one-way sedan drop, a 7-seater
-              family MUV for Raipur Airport, or a rugged SUV for Mainpat and
-              Bastar ghats, pick the exact cab that fits your group.
+              Direct answer: Book Maruti Dzire, Ertiga, Innova Crysta, or
+              Scorpio for one-way taxi drops, hourly car rentals, airport
+              transfers, or corporate duties across Chhattisgarh.
             </p>
           </RevealOnScroll>
 
           <div className="mt-10 grid gap-5 lg:grid-cols-3">
             {categories.map((category, idx) => {
               const Icon = category.icon;
-
               return (
                 <RevealOnScroll key={category.title} delay={idx * 100}>
                   <div className="group h-full rounded-[28px] border border-slate-200 bg-white p-7 shadow-[0_10px_35px_rgba(15,23,42,.04)] transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-300 hover:shadow-[0_20px_50px_rgba(15,23,42,.09)]">
                     <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-amber-50 text-amber-600 transition-transform duration-300 group-hover:scale-110 group-hover:bg-amber-400 group-hover:text-[#071A3A]">
                       <Icon size={25} />
                     </div>
-
-                    <h3 className="mt-6 text-xl font-black">
-                      {category.title}
-                    </h3>
-
+                    <h3 className="mt-6 text-xl font-black">{category.title}</h3>
                     <p className="mt-3 text-xs font-medium leading-6 text-slate-500">
                       {category.description}
                     </p>
@@ -707,10 +674,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          MAIN FLEET (INTERACTIVE FILTER + SMART CAB MATCHER)
-      ============================================================ */}
-
+      {/* MAIN FLEET */}
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="flex flex-col justify-between gap-5 md:flex-row md:items-end">
@@ -718,11 +682,9 @@ export default function FleetPage() {
               <span className="text-[9px] font-black uppercase tracking-[.2em] text-amber-600">
                 Explore Our Vehicles
               </span>
-
               <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
-                Our Taxi &amp; Cab Fleet
+                Our Taxi, Cab &amp; Car Rental Fleet
               </h2>
-
               <p className="mt-4 text-sm font-medium leading-7 text-slate-500 sm:text-base">
                 Filter by category or use our Smart Cab Selector to match the
                 ideal AC vehicle for your passengers, luggage, and route.
@@ -745,10 +707,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          AEO FEATURED SNIPPET: SIDE-BY-SIDE FLEET COMPARISON TABLE
-      ============================================================ */}
-
+      {/* COMPARISON TABLE */}
       <section className="border-y border-slate-200 bg-[#F8FAFC] py-16 sm:py-20">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-3xl">
@@ -817,17 +776,13 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          TRAVEL NEEDS
-      ============================================================ */}
-
+      {/* TRAVEL NEEDS */}
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <RevealOnScroll className="max-w-3xl">
             <span className="text-[9px] font-black uppercase tracking-[.2em] text-amber-600">
               Travel With The Right Vehicle
             </span>
-
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl lg:text-5xl">
               Whatever The Journey,
               <span className="block text-[#063B8F]">
@@ -839,16 +794,13 @@ export default function FleetPage() {
           <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {travelNeeds.map((item, idx) => {
               const Icon = item.icon;
-
               return (
                 <RevealOnScroll key={item.title} delay={idx * 80}>
                   <div className="group h-full rounded-[28px] border border-slate-200 bg-[#F8FAFC] p-6 shadow-sm transition-all duration-300 hover:-translate-y-1.5 hover:border-amber-300 hover:bg-white hover:shadow-lg">
                     <div className="flex h-13 w-13 items-center justify-center rounded-2xl bg-[#071A3A] text-amber-400 transition-transform duration-300 group-hover:scale-110">
                       <Icon size={22} />
                     </div>
-
                     <h3 className="mt-6 text-lg font-black">{item.title}</h3>
-
                     <p className="mt-3 text-xs font-medium leading-6 text-slate-500">
                       {item.text}
                     </p>
@@ -860,10 +812,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          WHY OUR FLEET
-      ============================================================ */}
-
+      {/* WHY OUR FLEET */}
       <section className="bg-[#071A3A] text-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="grid gap-12 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
@@ -883,7 +832,7 @@ export default function FleetPage() {
               <p className="mt-5 max-w-xl text-sm font-medium leading-7 text-slate-300">
                 Khatu Rides Travels Co. focuses on fair one-way pricing,
                 punctual doorstep pickups, and well-maintained AC vehicles
-                backed by more than 10 years of offline transport experience in
+                backed by more than 10 years of transport experience in
                 Chhattisgarh.
               </p>
 
@@ -900,19 +849,16 @@ export default function FleetPage() {
                 title="Transparent Pricing"
                 text="Clear upfront fare quotes with zero return charges on one-way intercity routes."
               />
-
               <TrustItem
                 icon={Award}
                 title="10+ Years Experience"
-                text="A decade of trusted offline taxi and corporate fleet operations in Korba & Raipur."
+                text="A decade of trusted taxi, rental, and corporate fleet operations across Chhattisgarh."
               />
-
               <TrustItem
                 icon={Car}
                 title="Verified Commercial Fleet"
                 text="Clean AC sedans, MUVs, and SUVs with valid state/interstate permits and GST billing."
               />
-
               <TrustItem
                 icon={Users}
                 title="24/7 Dispatch Support"
@@ -923,10 +869,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          GEO COVERAGE: CITIES + INDUSTRIAL & AIRPORT CORRIDORS
-      ============================================================ */}
-
+      {/* GEO COVERAGE */}
       <section className="bg-white">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="grid gap-10 lg:grid-cols-[.8fr_1.2fr] lg:items-center">
@@ -934,26 +877,20 @@ export default function FleetPage() {
               <span className="text-[9px] font-black uppercase tracking-[.2em] text-amber-600">
                 Chhattisgarh &amp; Odisha Coverage
               </span>
-
               <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
                 Taxi &amp; Cab Services
-                <span className="block text-[#063B8F]">
-                  Across Major Hubs
-                </span>
+                <span className="block text-[#063B8F]">Across Major Hubs</span>
               </h2>
-
               <p className="mt-4 text-sm font-medium leading-7 text-slate-500">
                 Our fleet operates 24/7 for local rentals, airport transfers,
                 one-way drops, and outstation journeys across all major cities
                 and industrial belts in Chhattisgarh.
               </p>
-
               <div className="mt-6 flex items-start gap-3 rounded-2xl border border-amber-200 bg-amber-50 p-4">
                 <MapPin
                   size={17}
                   className="mt-0.5 shrink-0 text-amber-600"
                 />
-
                 <p className="text-xs font-semibold leading-6 text-amber-800">
                   Direct dispatch desks in Korba (+91 98936 94232) and Raipur
                   (+91 92441 37353) for rapid pickup.
@@ -972,11 +909,9 @@ export default function FleetPage() {
                     size={18}
                     className="mx-auto text-amber-500 transition-transform duration-300 group-hover:scale-110"
                   />
-
                   <p className="mt-3 text-xs font-black text-slate-800">
                     {city.name}
                   </p>
-
                   <p className="mt-1 text-[7px] font-bold uppercase tracking-wider text-slate-400 group-hover:text-[#063B8F]">
                     Taxi Service →
                   </p>
@@ -985,7 +920,6 @@ export default function FleetPage() {
             </div>
           </div>
 
-          {/* Hyper-Local Industrial & Airport Deployment Cards */}
           <div className="mt-14 border-t border-slate-100 pt-12">
             <div className="mb-8 flex items-center gap-2.5">
               <Building2 size={20} className="text-[#063B8F]" />
@@ -993,7 +927,6 @@ export default function FleetPage() {
                 Industrial, PSU &amp; Airport Fleet Deployment Zones
               </h3>
             </div>
-
             <div className="grid gap-4 sm:grid-cols-2">
               {industrialHubs.map((item) => (
                 <div
@@ -1013,10 +946,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          ROUTE SEO
-      ============================================================ */}
-
+      {/* ROUTE SEO */}
       <section className="bg-[#F8FAFC]">
         <div className="mx-auto max-w-7xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="rounded-[32px] border border-slate-200 bg-white p-6 shadow-sm sm:p-8 lg:p-10">
@@ -1025,17 +955,14 @@ export default function FleetPage() {
                 <span className="text-[9px] font-black uppercase tracking-[.2em] text-amber-600">
                   Popular Taxi Routes
                 </span>
-
                 <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
                   Planning An
                   <span className="text-[#063B8F]"> Intercity Journey?</span>
                 </h2>
-
                 <p className="mt-4 text-sm font-medium leading-7 text-slate-500">
                   Explore our highest-booked one-way and airport taxi corridors
                   or message us for custom multi-city itineraries.
                 </p>
-
                 <a
                   href={`https://wa.me/${WHATSAPP}?text=${whatsappMessage}`}
                   target="_blank"
@@ -1058,12 +985,10 @@ export default function FleetPage() {
                       <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-colors group-hover:bg-amber-400 group-hover:text-[#071A3A]">
                         <Route size={16} />
                       </span>
-
                       <span className="text-[11px] font-black text-slate-800">
                         {route.title}
                       </span>
                     </div>
-
                     <ChevronRight
                       size={14}
                       className="shrink-0 text-slate-300 transition group-hover:translate-x-1 group-hover:text-amber-500"
@@ -1076,21 +1001,16 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          FAQ (AEO & VOICE SEARCH OPTIMIZED)
-      ============================================================ */}
-
+      {/* FAQ */}
       <section className="bg-white">
         <div className="mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-20 lg:px-8">
           <div className="mx-auto max-w-3xl text-center">
             <span className="text-[9px] font-black uppercase tracking-[.2em] text-amber-600">
               Fleet FAQ
             </span>
-
             <h2 className="mt-3 text-3xl font-black tracking-tight sm:text-4xl">
               Questions About Our Cabs
             </h2>
-
             <p className="mt-4 text-sm font-medium leading-7 text-slate-500">
               Quick answers about vehicle seating, airport transfers, one-way
               drops, corporate GST billing, and outstation bookings.
@@ -1107,12 +1027,10 @@ export default function FleetPage() {
                   <span className="text-sm font-black text-slate-950">
                     {faq.question}
                   </span>
-
                   <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-amber-50 text-amber-600 transition-transform group-open:rotate-90">
                     <ChevronRight size={15} />
                   </span>
                 </summary>
-
                 <div className="border-t border-slate-100 px-5 pb-5 pt-4 sm:px-6">
                   <p className="text-xs font-medium leading-6 text-slate-500">
                     {faq.answer}
@@ -1124,10 +1042,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          POPULAR FLEET SEARCHES (SEO KEYWORD INDEX)
-      ============================================================ */}
-
+      {/* POPULAR FLEET SEARCHES */}
       <section className="border-t border-slate-200 bg-[#F8FAFC] py-12">
         <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
           <div className="flex items-center gap-2.5">
@@ -1136,7 +1051,6 @@ export default function FleetPage() {
               Popular Cab &amp; Fleet Searches in Chhattisgarh
             </h2>
           </div>
-
           <div className="mt-5 flex flex-wrap gap-2">
             {fleetKeywords.map((kw) => (
               <span
@@ -1150,10 +1064,7 @@ export default function FleetPage() {
         </div>
       </section>
 
-      {/* ============================================================
-          FINAL CTA
-      ============================================================ */}
-
+      {/* FINAL CTA */}
       <section className="relative overflow-hidden bg-[#071A3A] text-white">
         <div className="pointer-events-none absolute inset-0">
           <div className="absolute -left-40 -top-40 h-[420px] w-[420px] rounded-full bg-amber-400/10 blur-3xl" />
@@ -1177,9 +1088,9 @@ export default function FleetPage() {
           </h2>
 
           <p className="mx-auto mt-5 max-w-2xl text-sm font-medium leading-7 text-slate-300 sm:text-base">
-            Tell us your pickup location, destination, travel date,
-            passenger count and preferred vehicle. Our team will confirm your
-            cab immediately.
+            Tell us your pickup location, destination, travel date, passenger
+            count and preferred vehicle. Our team will confirm your cab
+            immediately.
           </p>
 
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -1208,12 +1119,10 @@ export default function FleetPage() {
               <Award size={14} className="text-amber-400" />
               10+ Years Experience
             </span>
-
             <span className="flex items-center gap-2 text-[9px] font-bold text-slate-400">
               <ShieldCheck size={14} className="text-emerald-400" />
               Transparent Pricing
             </span>
-
             <span className="flex items-center gap-2 text-[9px] font-bold text-slate-400">
               <MapPin size={14} className="text-blue-400" />
               Chhattisgarh Service
@@ -1224,10 +1133,6 @@ export default function FleetPage() {
     </main>
   );
 }
-
-/* ================================================================
-   TRUST ITEM
-================================================================ */
 
 function TrustItem({
   icon: Icon,
@@ -1243,9 +1148,7 @@ function TrustItem({
       <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10 text-amber-400 transition-transform duration-300 group-hover:scale-110">
         <Icon size={21} />
       </div>
-
       <h3 className="mt-5 text-lg font-black">{title}</h3>
-
       <p className="mt-2 text-xs font-medium leading-6 text-slate-400">
         {text}
       </p>

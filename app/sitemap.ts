@@ -211,6 +211,77 @@ const CUSTOM_TOUR_SLUGS = [
   "chhattisgarh-to-varanasi-kashi-tour",
 ];
 
+// Programmatic Page 1: /taxi-booking/[slug] (Korba <-> Raipur Localities, Hospitals & Hotels)
+const TAXI_BOOKING_KORBA_SLUGS = [
+  "korba",
+  "bankimogra",
+  "bus-stand-road",
+  "transport-nagar",
+  "kosabadi",
+  "niharika",
+  "mp-nagar",
+  "ghantaghar",
+  "power-house-road",
+  "balco",
+  "jamnipali",
+  "darri",
+  "dipka",
+  "gevra",
+  "kusmunda",
+  "katghora",
+  "korba-railway-station",
+  "esic-hospital-korba",
+  "balco-medical-centre",
+  "ntpc-sanjeevani-hospital-korba",
+  "korba-district-hospital",
+  "krisna-hospital-korba",
+  "hotel-shubham-korba",
+  "hotel-royal-park-korba",
+  "hotel-ritzy-korba",
+  "hotel-grand-ambassador-korba",
+];
+
+const TAXI_BOOKING_RAIPUR_SLUGS = [
+  "raipur",
+  "raipur-airport",
+  "raipur-railway-station",
+  "vip-road-raipur",
+  "telibandha-raipur",
+  "tatibandh-raipur",
+  "shankar-nagar-raipur",
+  "pandri-raipur",
+  "naya-raipur",
+  "devendra-nagar-raipur",
+  "bhatagaon-isbt-raipur",
+  "aiims-raipur",
+  "shree-rama-hospital-raipur",
+  "nh-mmi-narayana-hospital-raipur",
+  "ramkrishna-care-hospital-raipur",
+  "balco-dks-bhimrao-hospital-raipur",
+  "vy-hospital-raipur",
+  "sayaji-hotel-raipur",
+  "courtyard-by-marriott-raipur",
+  "hyatt-raipur",
+  "hotel-babylon-inn-raipur",
+  "hotel-venington-court-raipur",
+];
+
+// Programmatic Page 2: /local-rental/[slug] (High-Intent Rental Corridors & Packages)
+const LOCAL_RENTAL_CORRIDOR_SLUGS = [
+  "korba-hourly-car-rental",
+  "raipur-airport-car-rental",
+  "bankimogra-to-aiims-raipur-rental",
+  "balco-to-shree-rama-hospital-raipur-rental",
+  "bus-stand-road-korba-to-vip-road-raipur-rental",
+  "transport-nagar-korba-to-raipur-station-rental",
+  "dipka-to-sayaji-hotel-raipur-rental",
+  "jamnipali-to-aiims-raipur-rental",
+  "kosabadi-to-telibandha-raipur-rental",
+  "niharika-to-naya-raipur-rental",
+  "raipur-to-balco-medical-centre-rental",
+  "bilaspur-to-aiims-raipur-rental",
+];
+
 /* ==========================================
    2. SLUG & PRIORITY HELPERS
 ========================================== */
@@ -257,6 +328,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   // 3. STATIC & CORE LANDING PAGES
   // ==========================================
   addEntry("/", 1.0, "daily");
+  addEntry("/fleet", 0.95, "weekly");
   addEntry("/online-taxi-booking", 0.95, "weekly");
   addEntry("/fare-calculator", 0.95, "weekly");
   addEntry("/tour-packages", 0.95, "weekly");
@@ -326,7 +398,6 @@ export default function sitemap(): MetadataRoute.Sitemap {
       if (i === j) continue;
       const fromSlug = slugify(HUBS[i]);
       const toSlug = slugify(HUBS[j]);
-      // Include all pairs involving our 8 Core Growth Hubs or major hubs
       if (isCorePair(fromSlug, toSlug)) {
         addEntry(
           `/cab-service/${createRouteSlug(fromSlug, toSlug)}`,
@@ -433,6 +504,24 @@ export default function sitemap(): MetadataRoute.Sitemap {
         );
       }
     }
+  }
+
+  // ==========================================
+  // 11. NEW PROGRAMMATIC PAGE #1: /taxi-booking/[slug]
+  // ==========================================
+  for (const kSlug of TAXI_BOOKING_KORBA_SLUGS) {
+    for (const rSlug of TAXI_BOOKING_RAIPUR_SLUGS) {
+      if (kSlug === rSlug) continue;
+      addEntry(`/taxi-booking/${kSlug}-to-${rSlug}`, 0.9, "weekly");
+      addEntry(`/taxi-booking/${rSlug}-to-${kSlug}`, 0.9, "weekly");
+    }
+  }
+
+  // ==========================================
+  // 12. NEW PROGRAMMATIC PAGE #2: /local-rental/[slug]
+  // ==========================================
+  for (const slug of LOCAL_RENTAL_CORRIDOR_SLUGS) {
+    addEntry(`/local-rental/${slug}`, 0.9, "weekly");
   }
 
   return Array.from(urlMap.values());

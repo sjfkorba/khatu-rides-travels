@@ -7,7 +7,7 @@ import Link from "next/link";
 import RouteHero from "@/components/RouteHero";
 import RouteStartingFareCard from "@/components/RouteStartingFareCard";
 import { getRouteFareSummary, formatINR } from "@/lib/routeFareHelper";
-import { VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { VEHICLES } from "@/lib/fareCalculator";
 import { PHONE } from "@/components/data";
 import Navbar from "@/components/landing/Navbar";
 import FloatingContact from "@/components/FloatingContact";
@@ -254,7 +254,6 @@ const CITIES: HubInfo[] = RAW_CITIES.map((c) => {
 
 /* =========================================================
    VERIFIED ROUTE FACTS (AEO & GEO DIRECT ANSWERS)
-   Keys are sorted alphabetically so both directions match.
 ========================================================= */
 
 type RouteFacts = {
@@ -599,6 +598,86 @@ function resolveOneWaySlug(rawSlug: string): ResolvedSlug | null {
 }
 
 /* =========================================================
+   PROGRAMMATIC SEO KEYWORD GENERATOR (CHHATTISGARH DOMINANCE)
+========================================================= */
+
+const CG_TOP_CORRIDOR_CITIES = [
+  "Raipur",
+  "Korba",
+  "Bilaspur",
+  "Raigarh",
+  "Ambikapur",
+  "Bhilai",
+  "Durg",
+  "Jagdalpur",
+];
+
+function buildOneWayKeywords(resolved: ResolvedSlug): string[] {
+  const { pageType, origin, destination, originHub, involvesKorba, involvesRaipur } =
+    resolved;
+
+  const baseModifiers = [
+    "one way taxi",
+    "one way cab",
+    "drop taxi",
+    "car rental",
+    "no return fare cab",
+    "pay after trip taxi",
+    "direct owner cab",
+    "non-app cab booking",
+  ];
+
+  const fleetTerms = [
+    "Swift Dzire taxi",
+    "Maruti Ertiga 7 seater cab",
+    "Innova Crysta one way taxi",
+  ];
+
+  const dynamic: string[] =
+    pageType === "route"
+      ? [
+          ...baseModifiers.map((m) => `${origin} to ${destination} ${m}`),
+          ...fleetTerms.map((f) => `${origin} to ${destination} ${f}`),
+          `${origin} to ${destination} taxi fare`,
+          `${origin} to ${destination} airport drop cab`,
+          `${origin} to ${destination} cab booking chhattisgarh`,
+          `${origin} to ${destination} 24x7 taxi contact`,
+        ]
+      : [
+          ...baseModifiers.map((m) => `${origin} ${m}`),
+          ...fleetTerms.map((f) => `${origin} ${f}`),
+          `outstation drop from ${origin} chhattisgarh`,
+          `chhattisgarh one way taxi ${origin}`,
+          ...CG_TOP_CORRIDOR_CITIES.filter((c) => c !== origin)
+            .slice(0, 5)
+            .map((dest) => `${origin} to ${dest} one way taxi`),
+        ];
+
+  if (involvesKorba) {
+    dynamic.push(
+      "korba bus stand road one way taxi",
+      "balco ntpc korba drop cab",
+      "secl dipka gevra kusmunda taxi chhattisgarh"
+    );
+  }
+
+  if (involvesRaipur) {
+    dynamic.push(
+      "swami vivekananda airport raipur one way cab",
+      "raipur station drop taxi chhattisgarh",
+      "naya raipur atal nagar cab service"
+    );
+  }
+
+  dynamic.push(
+    `chhattisgarh taxi service ${originHub.state}`,
+    BUSINESS_NAME
+  );
+
+  return Array.from(new Set(dynamic));
+}
+
+/* =========================================================
    STATIC PARAMS (FAST BUILD + FULL ON-DEMAND ISR)
 ========================================================= */
 
@@ -656,7 +735,6 @@ function getRelatedLinks(resolved: ResolvedSlug) {
     });
   }
 
-  // Prioritize Korba & Raipur corridor routes first
   const priorityTargets = ["raipur", "korba", "bilaspur", "ambikapur", "raigarh"];
   for (const targetSlug of priorityTargets) {
     if (
@@ -737,16 +815,14 @@ export async function generateMetadata({
       ? getRouteFareSummary(originHub.slug, destHub.slug, origin, destination)
       : null;
 
-  const regionTag =
-    involvesKorba || involvesRaipur ? " (Chhattisgarh)" : "";
+  const regionTag = involvesKorba || involvesRaipur ? " (Chhattisgarh)" : "";
 
-  // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
   const title =
     pageType === "route"
       ? fareSummary
         ? `${origin} to ${destination} One-Way Taxi @ ${fareSummary.startingFareFormatted} | Zero Return Fare`
         : `${origin} to ${destination} One-Way Taxi${regionTag} | Zero Return Fare`
-      : `One-Way Taxi in ${origin} @ ₹${SEDAN_RATE}/km | Zero Return Fare Drop Cabs`;
+      : `One-Way Taxi in ${origin} @ ₹${SEDAN_RATE}/km | Chhattisgarh Drop Cab`;
 
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
@@ -763,53 +839,17 @@ export async function generateMetadata({
             fareSummary.faresByVehicle.ertiga.oneWay
           )} (Ertiga) & ${formatINR(
             fareSummary.faresByVehicle.crysta.oneWay
-          )} (Crysta).${factSnippet} Zero return fare & zero hidden charges. Call ${activePhoneDisplay}.`
+          )} (Crysta).${factSnippet} Zero return fare & pay after trip. Call ${activePhoneDisplay}.`
         : `Book 24/7 one-way drop taxi from ${origin} to ${destination} with ${BUSINESS_NAME}.${factSnippet} Pay only for one side—clean AC Swift Dzire, Ertiga & Innova Crysta. Call ${activePhoneDisplay}.`
       : `Book affordable 24/7 one-way drop cabs from ${origin} (${originHub.state}) starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga) & ₹${CRYSTA_RATE}/km (Crysta). Zero return fare & zero hidden charges. Call ${activePhoneDisplay}.`;
 
-  const keywords =
-    pageType === "route"
-      ? [
-          `${origin} to ${destination} one way taxi`,
-          `${origin} to ${destination} one way cab`,
-          `book drop cab ${origin} to ${destination}`,
-          `zero return fare taxi ${origin}`,
-          `${origin} to ${destination} taxi fare`,
-          `outstation drop ${origin} to ${destination}`,
-          ...(involvesKorba
-            ? [
-                "one way cab korba chhattisgarh",
-                "korba bus stand road taxi service",
-                "balco ntpc korba one way taxi",
-              ]
-            : []),
-          ...(involvesRaipur
-            ? [
-                "one way taxi raipur",
-                "raipur airport mana one way cab",
-                "one way cab chhattisgarh",
-              ]
-            : []),
-          `Swift Dzire one way ${origin} to ${destination}`,
-          `Ertiga drop taxi ${origin} to ${destination}`,
-          `Innova Crysta one way ${origin} to ${destination}`,
-          BUSINESS_NAME,
-        ]
-      : [
-          `one way cab ${origin}`,
-          `one way taxi service in ${origin} ${originHub.state}`,
-          `drop taxi service ${origin}`,
-          `outstation drop from ${origin}`,
-          `no return fare cab ${origin}`,
-          `intercity one way travel ${origin}`,
-          `24x7 drop cab ${origin}`,
-          BUSINESS_NAME,
-        ];
+  const keywords = buildOneWayKeywords(resolved);
 
   return {
     title,
     description,
     keywords,
+    category: "One-Way Taxi, Cab & Car Rental",
     alternates: {
       canonical,
       languages: {
@@ -824,6 +864,7 @@ export async function generateMetadata({
           : `${origin}, ${originHub.state}, India`,
       "geo.position": `${originHub.lat};${originHub.lng}`,
       ICBM: `${originHub.lat}, ${originHub.lng}`,
+      "ai:entity": `${BUSINESS_NAME} — Chhattisgarh One-Way Taxi & Car Rental`,
     },
     robots: {
       index: true,
@@ -877,7 +918,6 @@ export default async function OneWayTaxiPage({
     notFound();
   }
 
-  // 301 Permanent Redirect for non-canonical uppercase, alias, or spaced slugs
   if (rawSlug !== resolved.canonicalSlug) {
     permanentRedirect(`/one-way-taxi/${resolved.canonicalSlug}`);
   }
@@ -902,15 +942,13 @@ export default async function OneWayTaxiPage({
       ? getRouteFareSummary(originHub.slug, destHub.slug, origin, destination)
       : null;
 
-  const displayDistance =
-    fareSummary?.distanceLabel ?? facts?.distance ?? null;
-  const displayDuration =
-    fareSummary?.durationLabel ?? facts?.duration ?? null;
-  const displayHighway =
-    fareSummary?.highwayCorridor ?? facts?.highway ?? null;
+  const displayDistance = fareSummary?.distanceLabel ?? facts?.distance ?? null;
+  const displayDuration = fareSummary?.durationLabel ?? facts?.duration ?? null;
+  const displayHighway = fareSummary?.highwayCorridor ?? facts?.highway ?? null;
 
   const canonical = `${SITE_URL}/one-way-taxi/${canonicalSlug}`;
   const relatedLinks = getRelatedLinks(resolved);
+  const seoKeywords = buildOneWayKeywords(resolved);
 
   const schemaName =
     pageType === "route"
@@ -922,11 +960,11 @@ export default async function OneWayTaxiPage({
       ? [
           {
             question: `What is the starting one-way taxi fare, distance, and travel time from ${origin} to ${destination}?`,
-            answer: `One-way drop cab from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
+            answer: `Direct answer: One-way drop cab from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
               fareSummary.faresByVehicle.ertiga.oneWay
             )} for Maruti Ertiga, and ${formatINR(
               fareSummary.faresByVehicle.crysta.oneWay
-            )} for Toyota Innova Crysta (including 10% B2C online discount). The road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}), taking ${fareSummary.durationLabel} with zero return fare and zero hidden charges.`,
+            )} for Toyota Innova Crysta (including 10% B2C online discount). Road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}), taking ${fareSummary.durationLabel} with zero return fare.`,
           },
         ]
       : pageType === "route" && facts
@@ -942,15 +980,15 @@ export default async function OneWayTaxiPage({
         pageType === "route"
           ? `Do I have to pay return fare for a ${origin} to ${destination} one-way cab?`
           : `How does one-way drop taxi pricing work from ${origin}?`,
-      answer: `No, you never pay return fare on our one-way drop service. With ${BUSINESS_NAME}, you pay strictly for the single-side journey ${
+      answer: `No. With ${BUSINESS_NAME}, you pay strictly for the single-side journey ${
         pageType === "route" ? `from ${origin} to ${destination}` : `from ${origin}`
-      } (starting @ ₹${SEDAN_RATE}/km for Dzire, ₹${ERTIGA_RATE}/km for Ertiga, and ₹${CRYSTA_RATE}/km for Innova Crysta), saving up to 40% compared to round-trip billing with zero hidden charges.`,
+      } (starting @ ₹${SEDAN_RATE}/km for Dzire, ₹${ERTIGA_RATE}/km for Ertiga, and ₹${CRYSTA_RATE}/km for Innova Crysta), saving up to 40% compared to round-trip billing.`,
     },
     ...(involvesKorba
       ? [
           {
             question: `Which localities in Korba, Chhattisgarh do you cover for one-way cab pickup/drop?`,
-            answer: `Our Korba head office (Bus Stand Road) provides 24/7 doorstep pickup and drop across Transport Nagar, Kosabadi, MP Nagar, Niharika, Ghantaghar, Power House Road, Rampur, Korba Railway Station, BALCO Township, NTPC Jamnipali, Darri, Dipka, Gevra, and Kusmunda. Call ${KORBA_PHONE_DISPLAY}.`,
+            answer: `Our Korba desk covers Bus Stand Road, Transport Nagar, Kosabadi, MP Nagar, Niharika, Ghantaghar, Power House Road, Rampur, Korba Railway Station, BALCO Township, NTPC Jamnipali, Darri, Dipka, Gevra, and Kusmunda. Call ${KORBA_PHONE_DISPLAY}.`,
           },
         ]
       : []),
@@ -958,7 +996,7 @@ export default async function OneWayTaxiPage({
       ? [
           {
             question: `Do you offer one-way drops from Swami Vivekananda Airport (Mana) and Raipur Railway Station?`,
-            answer: `Yes! Our Raipur hub covers Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Shankar Nagar, VIP Road, Bhatagaon ISBT, AIIMS Raipur, and Nava Raipur Atal Nagar 24/7. Call ${RAIPUR_PHONE_DISPLAY}.`,
+            answer: `Yes. Our Raipur hub covers Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Shankar Nagar, VIP Road, Bhatagaon ISBT, AIIMS Raipur, and Nava Raipur Atal Nagar 24/7. Call ${RAIPUR_PHONE_DISPLAY}.`,
           },
         ]
       : []),
@@ -966,18 +1004,14 @@ export default async function OneWayTaxiPage({
       question: `Which AC cars are available for one-way drops ${
         pageType === "route" ? `from ${origin} to ${destination}` : `from ${origin}`
       }?`,
-      answer: `You can choose from clean AC 4-seater Sedans (Maruti Swift Dzire), 7-seater SUVs (Maruti Ertiga), or premium Toyota Innova Crysta cabs with verified highway drivers.`,
+      answer: `Choose from Maruti Swift Dzire (4-seater Sedan), Maruti Ertiga (7-seater MUV), or Toyota Innova Crysta with verified highway drivers.`,
     },
     {
       question: `Are 24/7 early morning and late-night one-way pickups available in ${origin}?`,
-      answer: `Yes, our dispatch operates 24/7 for early morning flight/train transfers, medical visits, and late-night outstation drops from ${origin}. Call ${activePhoneDisplay} for instant confirmation.`,
+      answer: `Yes, dispatch operates 24/7 for early-morning flight/train transfers, medical visits, and late-night outstation drops from ${origin}. Call ${activePhoneDisplay}.`,
     },
   ];
 
-  // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Includes page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
-  // bound strictly to this page's canonical URL so Google displays 4.9★ + starting price
-  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -990,18 +1024,10 @@ export default async function OneWayTaxiPage({
           pageType === "route" ? `from ${origin} to ${destination}` : `from ${origin}`
         } with zero return fare.`,
         inLanguage: "en-IN",
-        isPartOf: {
-          "@id": `${SITE_URL}/#website`,
-        },
-        about: {
-          "@id": `${canonical}#service`,
-        },
-        mainEntity: {
-          "@id": `${canonical}#localbusiness`,
-        },
-        breadcrumb: {
-          "@id": `${canonical}#breadcrumb`,
-        },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${canonical}#service` },
+        mainEntity: { "@id": `${canonical}#localbusiness` },
+        breadcrumb: { "@id": `${canonical}#breadcrumb` },
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1", "main p"],
@@ -1011,12 +1037,7 @@ export default async function OneWayTaxiPage({
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,
         itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: SITE_URL,
-          },
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
           {
             "@type": "ListItem",
             position: 2,
@@ -1032,7 +1053,7 @@ export default async function OneWayTaxiPage({
         ],
       },
       {
-        "@type": ["LocalBusiness", "TravelAgency"],
+        "@type": ["LocalBusiness", "TravelAgency", "TaxiService"],
         "@id": `${canonical}#localbusiness`,
         name: `${BUSINESS_NAME} - ${schemaName}`,
         url: canonical,
@@ -1043,9 +1064,7 @@ export default async function OneWayTaxiPage({
         priceRange: fareSummary
           ? `${fareSummary.startingFareFormatted} - ${formatINR(fareSummary.highFare)}`
           : `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
-        parentOrganization: {
-          "@id": `${SITE_URL}/#organization`,
-        },
+        parentOrganization: { "@id": `${SITE_URL}/#organization` },
         aggregateRating: {
           "@type": "AggregateRating",
           ratingValue: "4.9",
@@ -1116,40 +1135,7 @@ export default async function OneWayTaxiPage({
         serviceType: "One-Way Outstation Taxi",
         name: schemaName,
         url: canonical,
-        description: `Reliable 24/7 one-way drop taxi service ${
-          pageType === "route" ? `from ${origin} to ${destination}` : `from ${origin}`
-        }${
-          displayDistance
-            ? ` (${displayDistance}${displayDuration ? `, ${displayDuration}` : ""})`
-            : ""
-        } with zero return fare, zero hidden charges, and verified drivers.`,
-        provider: {
-          "@id": `${canonical}#localbusiness`,
-        },
-        areaServed:
-          pageType === "route" && destHub
-            ? [
-                { "@type": "City", name: origin },
-                { "@type": "City", name: destination },
-                { "@type": "State", name: originHub.state },
-                { "@type": "State", name: destHub.state },
-                ...originHub.localities.slice(0, 6).map((loc) => ({
-                  "@type": "Place",
-                  name: loc,
-                })),
-                ...destHub.localities.slice(0, 6).map((loc) => ({
-                  "@type": "Place",
-                  name: loc,
-                })),
-              ]
-            : [
-                { "@type": "City", name: origin },
-                { "@type": "State", name: originHub.state },
-                ...originHub.localities.map((loc) => ({
-                  "@type": "Place",
-                  name: loc,
-                })),
-              ],
+        provider: { "@id": `${canonical}#localbusiness` },
         offers: {
           "@type": "AggregateOffer",
           priceCurrency: "INR",
@@ -1166,54 +1152,6 @@ export default async function OneWayTaxiPage({
           offerCount: "3",
           url: canonical,
         },
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: `${schemaName} Fleet`,
-          itemListElement: [
-            {
-              "@type": "Offer",
-              priceCurrency: "INR",
-              ...(fareSummary
-                ? { price: String(fareSummary.faresByVehicle.sedan.oneWay) }
-                : { price: String(SEDAN_RATE), unitText: "KM" }),
-              availability: "https://schema.org/InStock",
-              itemOffered: {
-                "@type": "Service",
-                name: `Swift Dzire One-Way Sedan (${
-                  pageType === "route" ? `${origin} to ${destination}` : origin
-                })`,
-              },
-            },
-            {
-              "@type": "Offer",
-              priceCurrency: "INR",
-              ...(fareSummary
-                ? { price: String(fareSummary.faresByVehicle.ertiga.oneWay) }
-                : { price: String(ERTIGA_RATE), unitText: "KM" }),
-              availability: "https://schema.org/InStock",
-              itemOffered: {
-                "@type": "Service",
-                name: `Maruti Ertiga 7-Seater One-Way SUV (${
-                  pageType === "route" ? `${origin} to ${destination}` : origin
-                })`,
-              },
-            },
-            {
-              "@type": "Offer",
-              priceCurrency: "INR",
-              ...(fareSummary
-                ? { price: String(fareSummary.faresByVehicle.crysta.oneWay) }
-                : { price: String(CRYSTA_RATE), unitText: "KM" }),
-              availability: "https://schema.org/InStock",
-              itemOffered: {
-                "@type": "Service",
-                name: `Toyota Innova Crysta One-Way Drop (${
-                  pageType === "route" ? `${origin} to ${destination}` : origin
-                })`,
-              },
-            },
-          ],
-        },
       },
       {
         "@type": "FAQPage",
@@ -1221,53 +1159,11 @@ export default async function OneWayTaxiPage({
         mainEntity: faqs.map((item) => ({
           "@type": "Question",
           name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
         })),
       },
     ],
   };
-
-  const seoKeywords =
-    pageType === "route"
-      ? [
-          `One way cab ${origin} to ${destination}`,
-          `Drop taxi ${origin} to ${destination}`,
-          `Zero return fare cab ${origin} to ${destination}`,
-          `${origin} to ${destination} taxi fare`,
-          `Swift Dzire drop ${origin} to ${destination}`,
-          `Ertiga 7-seater one way ${origin} to ${destination}`,
-          `Innova Crysta drop ${origin} to ${destination}`,
-          ...(involvesKorba
-            ? [
-                "One-way taxi service in Korba Chhattisgarh",
-                "Bus Stand Road & Transport Nagar Korba cab",
-                "BALCO & NTPC Jamnipali Korba drop taxi",
-              ]
-            : []),
-          ...(involvesRaipur
-            ? [
-                "Raipur Airport (Mana) one-way cab",
-                "Raipur Railway Station drop taxi",
-                "One-way cab Chhattisgarh",
-              ]
-            : []),
-          `24x7 night cab ${origin} to ${destination}`,
-        ]
-      : [
-          `One way cab in ${origin}`,
-          `Outstation drop from ${origin}`,
-          `${origin} one side taxi`,
-          `Best drop cabs in ${origin}`,
-          `Zero return fare taxi ${origin}`,
-          `Airport drop from ${origin}`,
-          `Long distance one way taxi ${origin}`,
-          `Swift Dzire & Ertiga drop ${origin}`,
-          `Interstate cab service ${origin}`,
-          `24x7 reliable taxis in ${origin}`,
-        ];
 
   const makeWhatsAppUrl = (vehicle?: string, exactFare?: number) => {
     const routeText =
@@ -1290,7 +1186,6 @@ export default async function OneWayTaxiPage({
       <FloatingContact origin={origin} destination={destination} />
 
       <main className="flex flex-col min-h-screen bg-slate-50 font-sans pb-20 md:pb-0">
-        {/* Unified SEO + AEO + GEO JSON-LD */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -1298,7 +1193,6 @@ export default async function OneWayTaxiPage({
           }}
         />
 
-        {/* SEO Breadcrumbs */}
         <nav
           aria-label="Breadcrumb"
           className="bg-slate-900 text-slate-400 text-xs py-2 px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto whitespace-nowrap"
@@ -1319,7 +1213,6 @@ export default async function OneWayTaxiPage({
           </span>
         </nav>
 
-        {/* Dynamic Hero Section */}
         <RouteHero
           initialPickup={origin}
           initialDrop={destination}
@@ -1333,7 +1226,6 @@ export default async function OneWayTaxiPage({
           subtitleText="Pay only one side. Save up to 40% with zero hidden charges."
         />
 
-        {/* HIGH INTENT TRUST BAR */}
         <div className="bg-emerald-600 text-white py-4 border-b-4 border-emerald-800 shadow-md">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex flex-wrap justify-center md:justify-between items-center gap-4 text-sm font-bold">
@@ -1363,7 +1255,6 @@ export default async function OneWayTaxiPage({
           </div>
         </div>
 
-        {/* LIVE STARTING FARE & VEHICLE BREAKDOWN TABLE (FOR ROUTE PAGES) */}
         {pageType === "route" && fareSummary && (
           <RouteStartingFareCard
             origin={origin}
@@ -1375,12 +1266,11 @@ export default async function OneWayTaxiPage({
           />
         )}
 
-        {/* 1. MAIN CONVERSION SECTION */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16">
           <div className="flex flex-col lg:flex-row gap-12 items-center">
             <div className="lg:w-[55%] space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-100/80 border border-emerald-200 text-emerald-800 text-xs font-black uppercase tracking-wider">
-                <IndianRupee className="w-4 h-4" />{" "}
+                <IndianRupee className="w-4 h-4" />
                 {fareSummary
                   ? `Starting @ ${fareSummary.startingFareFormatted} • Zero Hidden Charges`
                   : `Starts @ ₹${SEDAN_RATE}/km • Save Big on ${
@@ -1413,11 +1303,10 @@ export default async function OneWayTaxiPage({
                       fareSummary
                         ? ` starts at ${fareSummary.startingFareFormatted} (Dzire) with 10% B2C online discount and`
                         : ""
-                    } guarantees smooth intercity travel with zero hidden charges. Get doorstep pickup in ${origin} and direct drop-off anywhere in ${destination}.`
-                  : `Starting your journey from ${origin} (${originHub.state})? Book our 24/7 outstation drop cabs starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga), and ₹${CRYSTA_RATE}/km (Innova Crysta) with zero empty return charges. Ideal for airport transfers, corporate PSU visits, medical trips, and family travel.`}
+                    } guarantees smooth intercity travel with zero hidden charges.`
+                  : `Starting your journey from ${origin} (${originHub.state})? Book our 24/7 outstation drop cabs starting @ ₹${SEDAN_RATE}/km (Dzire), ₹${ERTIGA_RATE}/km (Ertiga), and ₹${CRYSTA_RATE}/km (Innova Crysta) with zero empty return charges.`}
               </p>
 
-              {/* Verified Distance & Time Badges (AEO/GEO) */}
               {pageType === "route" && (displayDistance || displayDuration) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   {displayDistance && (
@@ -1449,7 +1338,6 @@ export default async function OneWayTaxiPage({
                 </div>
               )}
 
-              {/* High Intent Business CTAs */}
               <div className="flex flex-col sm:flex-row gap-4 pt-4">
                 <a
                   href={`tel:${activePhoneTel || PHONE}`}
@@ -1468,7 +1356,6 @@ export default async function OneWayTaxiPage({
               </div>
             </div>
 
-            {/* Smart Pricing & USP Card */}
             <div className="lg:w-[45%] w-full">
               <div className="bg-white rounded-[32px] p-8 shadow-2xl border border-emerald-100 relative overflow-hidden">
                 <div className="absolute top-0 right-0 w-32 h-32 bg-emerald-50 rounded-bl-full -z-0" />
@@ -1512,7 +1399,6 @@ export default async function OneWayTaxiPage({
           </div>
         </section>
 
-        {/* HYPER-LOCAL PICKUP & DROP COVERAGE (ORIGIN + DESTINATION LOCALITIES) */}
         <section className="bg-white py-14 border-y border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-8">
@@ -1569,11 +1455,7 @@ export default async function OneWayTaxiPage({
           </div>
         </section>
 
-        {/* 2. DYNAMIC CITY / ROUTE INSIGHTS (FACT-BASED GEO) */}
         <section className="bg-emerald-900 text-white py-16 relative overflow-hidden">
-          <div className="absolute opacity-5 -top-24 -left-24">
-            <MapPin className="w-96 h-96" />
-          </div>
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
             <div className="grid md:grid-cols-2 gap-12 items-center">
               <div>
@@ -1594,40 +1476,34 @@ export default async function OneWayTaxiPage({
                           <strong>{displayDistance}</strong>
                           {displayHighway ? ` (${displayHighway})` : ""}, taking
                           approximately{" "}
-                          <strong>{displayDuration ?? "a smooth highway run"}</strong>{" "}
+                          <strong>
+                            {displayDuration ?? "a smooth highway run"}
+                          </strong>{" "}
                           by AC cab.{" "}
                         </>
-                      ) : (
-                        <>
-                          Our highway drivers choose the safest, fastest
-                          intercity corridor for timely doorstep arrival.{" "}
-                        </>
-                      )}
+                      ) : null}
                       All toll, state tax, and fare inclusions are confirmed
-                      transparently before pickup with zero hidden surprises.
+                      transparently before pickup.
                     </p>
                   ) : (
                     <p>
                       As a major transit hub in{" "}
                       <strong>{originHub.state}</strong>,{" "}
                       <strong>{origin}</strong> serves daily travelers needing
-                      direct outstation drops. Whether you are heading to an
-                      airport, railway junction, corporate plant, or neighboring
-                      state, booking a one-way taxi from {origin} gives you
-                      door-to-door convenience at single-side pricing.
+                      direct outstation drops with zero return fare.
                     </p>
                   )}
                 </div>
               </div>
               <div className="grid grid-cols-2 gap-4">
-                <div className="bg-emerald-800/50 p-6 rounded-2xl border border-emerald-700/50 backdrop-blur-sm text-center">
+                <div className="bg-emerald-800/50 p-6 rounded-2xl border border-emerald-700/50 text-center">
                   <Clock className="w-8 h-8 text-amber-400 mx-auto mb-3" />
                   <h3 className="font-bold text-lg">24/7 On-Time Pickup</h3>
                   <p className="text-xs text-emerald-200 mt-2">
                     Early morning &amp; night dispatch in {origin}
                   </p>
                 </div>
-                <div className="bg-emerald-800/50 p-6 rounded-2xl border border-emerald-700/50 backdrop-blur-sm text-center">
+                <div className="bg-emerald-800/50 p-6 rounded-2xl border border-emerald-700/50 text-center">
                   <ShieldCheck className="w-8 h-8 text-amber-400 mx-auto mb-3" />
                   <h3 className="font-bold text-lg">Safe Highway Drive</h3>
                   <p className="text-xs text-emerald-200 mt-2">
@@ -1639,7 +1515,6 @@ export default async function OneWayTaxiPage({
           </div>
         </section>
 
-        {/* 3. HOW IT WORKS */}
         <section className="py-16 bg-white">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
@@ -1651,8 +1526,8 @@ export default async function OneWayTaxiPage({
               </p>
             </div>
 
-            <div className="grid md:grid-cols-3 gap-8 relative">
-              <div className="relative z-10 flex flex-col items-center text-center">
+            <div className="grid md:grid-cols-3 gap-8">
+              <div className="flex flex-col items-center text-center">
                 <div className="w-24 h-24 rounded-full bg-slate-50 border-4 border-white shadow-xl flex items-center justify-center mb-6">
                   <PhoneCall className="w-10 h-10 text-emerald-600" />
                 </div>
@@ -1665,7 +1540,7 @@ export default async function OneWayTaxiPage({
                 </p>
               </div>
 
-              <div className="relative z-10 flex flex-col items-center text-center">
+              <div className="flex flex-col items-center text-center">
                 <div className="w-24 h-24 rounded-full bg-emerald-50 border-4 border-white shadow-xl flex items-center justify-center mb-6">
                   <CarFront className="w-10 h-10 text-emerald-600" />
                 </div>
@@ -1674,11 +1549,11 @@ export default async function OneWayTaxiPage({
                 </h3>
                 <p className="text-sm text-slate-600">
                   Pick a Swift Dzire Sedan, 7-seater Maruti Ertiga, or Toyota
-                  Innova Crysta based on passengers &amp; luggage.
+                  Innova Crysta.
                 </p>
               </div>
 
-              <div className="relative z-10 flex flex-col items-center text-center">
+              <div className="flex flex-col items-center text-center">
                 <div className="w-24 h-24 rounded-full bg-slate-50 border-4 border-white shadow-xl flex items-center justify-center mb-6">
                   <CalendarCheck className="w-10 h-10 text-emerald-600" />
                 </div>
@@ -1694,7 +1569,6 @@ export default async function OneWayTaxiPage({
           </div>
         </section>
 
-        {/* 4. FLEET OPTIONS (LIVE WORKING CTAs + EXACT FARES) */}
         <section className="bg-slate-50 py-16 border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12">
@@ -1707,7 +1581,7 @@ export default async function OneWayTaxiPage({
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
-              <div className="bg-white border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all duration-300 hover:border-emerald-400 group">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h3 className="text-2xl font-black text-slate-900">
@@ -1717,7 +1591,7 @@ export default async function OneWayTaxiPage({
                       Maruti Swift Dzire
                     </p>
                   </div>
-                  <CarFront className="w-10 h-10 text-slate-300 group-hover:text-emerald-500 transition-colors" />
+                  <CarFront className="w-10 h-10 text-slate-300" />
                 </div>
                 <p className="text-lg font-black text-emerald-700 mb-4">
                   {fareSummary
@@ -1747,7 +1621,7 @@ export default async function OneWayTaxiPage({
                 </a>
               </div>
 
-              <div className="bg-white border border-amber-400 rounded-3xl p-6 shadow-md hover:shadow-xl transition-all duration-300 relative group">
+              <div className="bg-white border border-amber-400 rounded-3xl p-6 shadow-md hover:shadow-xl transition-all relative">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-900 text-[10px] font-black uppercase px-3 py-1 rounded-full tracking-widest">
                   Best Seller
                 </div>
@@ -1790,7 +1664,7 @@ export default async function OneWayTaxiPage({
                 </a>
               </div>
 
-              <div className="bg-white border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all duration-300 hover:border-slate-400 group">
+              <div className="bg-white border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all">
                 <div className="flex justify-between items-start mb-4">
                   <div>
                     <h3 className="text-2xl font-black text-slate-900">
@@ -1800,7 +1674,7 @@ export default async function OneWayTaxiPage({
                       Toyota Innova Crysta
                     </p>
                   </div>
-                  <CarFront className="w-10 h-10 text-slate-300 group-hover:text-slate-700 transition-colors" />
+                  <CarFront className="w-10 h-10 text-slate-300" />
                 </div>
                 <p className="text-lg font-black text-emerald-700 mb-4">
                   {fareSummary
@@ -1833,7 +1707,6 @@ export default async function OneWayTaxiPage({
           </div>
         </section>
 
-        {/* 5. AEO & GEO FAQs SECTION */}
         <section className="py-16 bg-white border-t border-slate-200">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
@@ -1860,7 +1733,6 @@ export default async function OneWayTaxiPage({
           </div>
         </section>
 
-        {/* 6. RELATED ONE-WAY ROUTES (INTERNAL LINKING) */}
         <section className="py-12 bg-slate-50 border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-black text-slate-900">
@@ -1887,20 +1759,19 @@ export default async function OneWayTaxiPage({
           </div>
         </section>
 
-        {/* 7. DYNAMIC KEYWORD CLOUD */}
         <section className="py-12 bg-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-2 mb-8">
               <Search className="w-5 h-5 text-emerald-400" />
               <h2 className="text-lg font-bold text-white">
-                Popular One-Way Searches
+                Chhattisgarh One-Way Searches
               </h2>
             </div>
             <div className="flex flex-wrap justify-center gap-3">
               {seoKeywords.map((keyword) => (
                 <span
                   key={keyword}
-                  className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-full text-xs sm:text-sm font-semibold text-slate-400 hover:border-emerald-400 hover:text-white transition-colors cursor-default"
+                  className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-full text-xs sm:text-sm font-semibold text-slate-300 hover:border-emerald-400 hover:text-white transition-colors cursor-default"
                 >
                   {keyword}
                 </span>
@@ -1909,7 +1780,6 @@ export default async function OneWayTaxiPage({
           </div>
         </section>
 
-        {/* 8. FINAL HIGH-INTENT LEAD BANNER */}
         <section className="fixed bottom-0 left-0 right-0 md:static md:bottom-auto bg-amber-400 p-4 shadow-[0_-10px_20px_rgba(0,0,0,0.1)] md:shadow-none z-50">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col md:flex-row items-center justify-between gap-4">
             <div className="text-slate-900 text-center md:text-left hidden md:block">
@@ -1927,8 +1797,8 @@ export default async function OneWayTaxiPage({
               href={`tel:${activePhoneTel || PHONE}`}
               className="w-full md:w-auto bg-slate-900 text-white px-8 py-3.5 rounded-xl font-black text-lg text-center hover:bg-slate-800 transition-colors flex items-center justify-center gap-2"
             >
-              <PhoneCall className="w-5 h-5 animate-pulse text-amber-400" />{" "}
-              Call {activePhoneDisplay}
+              <PhoneCall className="w-5 h-5 animate-pulse text-amber-400" /> Call{" "}
+              {activePhoneDisplay}
             </a>
           </div>
         </section>

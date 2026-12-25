@@ -39,7 +39,7 @@ const WHATSAPP = "919244137353";
 const OG_IMAGE = `${SITE_URL}/hero/main%20image.png`;
 
 /* =========================================================
-   20% DISPLAY FARE MARKUP (ONE-WAY + ROUND-TRIP)
+   20% DISPLAY FARE MARKUP (ONE-WAY ONLY — NO ROUND-TRIP)
    Applies 1.2x multiplier rounded up to nearest ₹10 across
    Metadata, JSON-LD Schema, Trust Strip, Cards & FAQs.
 ========================================================= */
@@ -59,10 +59,6 @@ function applyDisplayMarkup<
   const ertigaOneWay = roundUpToTen(summary.faresByVehicle.ertiga.oneWay);
   const crystaOneWay = roundUpToTen(summary.faresByVehicle.crysta.oneWay);
 
-  const sedanRoundTrip = roundUpToTen(summary.faresByVehicle.sedan.roundTrip);
-  const ertigaRoundTrip = roundUpToTen(summary.faresByVehicle.ertiga.roundTrip);
-  const crystaRoundTrip = roundUpToTen(summary.faresByVehicle.crysta.roundTrip);
-
   return {
     ...summary,
     startingFare: sedanOneWay,
@@ -73,17 +69,14 @@ function applyDisplayMarkup<
       sedan: {
         ...summary.faresByVehicle.sedan,
         oneWay: sedanOneWay,
-        roundTrip: sedanRoundTrip,
       },
       ertiga: {
         ...summary.faresByVehicle.ertiga,
         oneWay: ertigaOneWay,
-        roundTrip: ertigaRoundTrip,
       },
       crysta: {
         ...summary.faresByVehicle.crysta,
         oneWay: crystaOneWay,
-        roundTrip: crystaRoundTrip,
       },
     },
   };
@@ -133,7 +126,7 @@ const AIRPORTS = [
     lng: "81.7388",
     code: "RPR",
     context:
-      "Plan your pickup or drop around your scheduled flight time, terminal requirements and preferred vehicle at Swami Vivekananda Airport (Mana), Raipur.",
+      "Plan your one-way pickup, drop or car rental around your scheduled flight time, terminal requirements and preferred vehicle at Swami Vivekananda Airport (Mana), Raipur.",
     pickupTip:
       "For Raipur Airport (RPR) arrivals, share your flight number, landing time and contact number so our driver coordinates smoothly at the arrival gate.",
     dropTip:
@@ -150,7 +143,7 @@ const AIRPORTS = [
     lng: "82.1110",
     code: "PAB",
     context:
-      "Arrange a point-to-point cab between Bilaspur Airport (Chakarbhata) and your selected city, industrial township or district headquarters.",
+      "Arrange a point-to-point one-way cab or car rental between Bilaspur Airport (Chakarbhata) and your selected city, industrial township or district headquarters.",
     pickupTip:
       "For Bilaspur Airport (Chakarbhata) arrivals, confirm your flight schedule and exact drop address before the journey.",
     dropTip:
@@ -167,11 +160,11 @@ const AIRPORTS = [
     lng: "84.0504",
     code: "JRG",
     context:
-      "Plan a direct intercity airport transfer between Veer Surendra Sai Airport (Jharsuguda) and major hubs across Odisha and Chhattisgarh.",
+      "Plan a direct one-way intercity airport taxi or car rental between Veer Surendra Sai Airport (Jharsuguda) and major hubs across Odisha and Chhattisgarh.",
     pickupTip:
       "Share your arrival schedule, flight number and destination address to coordinate your Jharsuguda Airport (JRG) pickup.",
     dropTip:
-      "Share your departure schedule, pickup address and state-border requirements to receive a transparent Jharsuguda Airport transfer quote.",
+      "Share your departure schedule, pickup address and state-border requirements to receive a transparent one-way Jharsuguda Airport taxi quote.",
   },
   {
     slug: "ambikapur-airport",
@@ -184,7 +177,7 @@ const AIRPORTS = [
     lng: "83.1415",
     code: "ABK",
     context:
-      "Arrange a reliable point-to-point cab between Maa Mahamaya Airport (Darima, Ambikapur) and Surguja, Koriya, Balrampur or Jashpur.",
+      "Arrange a reliable one-way cab or car rental between Maa Mahamaya Airport (Darima, Ambikapur) and Surguja, Koriya, Balrampur or Jashpur.",
     pickupTip:
       "For Darima Airport arrivals, share your arrival timing and destination address in advance for smooth pickup coordination.",
     dropTip:
@@ -201,7 +194,7 @@ const AIRPORTS = [
     lng: "85.3217",
     code: "IXR",
     context:
-      "Plan a direct interstate airport transfer between Birsa Munda Airport (Ranchi) and major cities across Jharkhand, Bihar and Chhattisgarh.",
+      "Plan a direct one-way interstate airport transfer or car rental between Birsa Munda Airport (Ranchi) and major cities across Jharkhand, Bihar and Chhattisgarh.",
     pickupTip:
       "For Ranchi Airport (IXR) arrivals, share your flight number, landing time and final drop city when requesting your cab.",
     dropTip:
@@ -284,7 +277,7 @@ const HUBS: Hub[] = [
     corridorNote:
       "Korba–Champa–Bilaspur Highway, Bus Stand Road, Kosabadi & Transport Nagar",
     context:
-      "Korba is Chhattisgarh's power and industrial capital (NTPC, BALCO, SECL) with 24/7 intercity and airport transfer requirements.",
+      "Korba is Chhattisgarh's power and industrial capital (NTPC, BALCO, SECL) with 24/7 one-way intercity and airport transfer requirements.",
   },
   {
     name: "Raigarh",
@@ -350,7 +343,7 @@ const HUBS: Hub[] = [
     category: "industrial" as const,
     region: "Chhattisgarh Industrial & Transit Belt",
     corridorNote: `${name} PSU Township, Plant Gate & Railway Transit Pickup`,
-    context: `${name} is covered under our dedicated industrial, corporate PSU and railway transit cab network. Share your colony, plant gate or station pickup point while booking.`,
+    context: `${name} is covered under our dedicated industrial, corporate PSU and railway transit cab & car rental network. Share your colony, plant gate or station pickup point while booking.`,
   })),
 
   // District Headquarters and Towns
@@ -385,7 +378,7 @@ const HUBS: Hub[] = [
     category: "district" as const,
     region: "Chhattisgarh District Network",
     corridorNote: `${name} District Headquarters, Bus Stand & Residential Pickup`,
-    context: `${name} is part of our 24/7 district-to-airport coverage across Chhattisgarh. Share your exact pickup and drop locations to confirm vehicle availability and estimated fare.`,
+    context: `${name} is part of our 24/7 one-way district-to-airport taxi and car rental coverage across Chhattisgarh. Share your exact pickup and drop locations to confirm vehicle availability and estimated fare.`,
   })),
 
   // Tourism Destinations
@@ -406,7 +399,7 @@ const HUBS: Hub[] = [
     category: "tourism" as const,
     region: "Chhattisgarh & Border Tourism Circuit",
     corridorNote: `${name} Resort, Temple & Sightseeing Drop/Pickup`,
-    context: `${name} is covered for direct airport-to-resort drops and multi-day sightseeing packages with experienced hill and highway drivers.`,
+    context: `${name} is covered for direct one-way airport-to-resort drops and car rentals with experienced hill and highway drivers.`,
   })),
 
   // Interstate Hubs (Odisha, Maharashtra, MP, Jharkhand, UP & Bihar)
@@ -439,7 +432,7 @@ const HUBS: Hub[] = [
     category: "interstate" as const,
     region: "Interstate Highway Network",
     corridorNote: `${name} Interstate Highway Transfer with Commercial Permit`,
-    context: `${name} is included in our interstate airport transfer network with commercial All-India/state-permit vehicles and transparent toll/tax details.`,
+    context: `${name} is included in our one-way interstate airport taxi and car rental network with commercial All-India/state-permit vehicles and transparent toll/tax details.`,
   })),
 ];
 
@@ -475,7 +468,6 @@ function resolveRoute(route: string): RouteInfo | null {
   const firstHub = HUBS.find((hub) => hub.slug === firstSlug);
   const secondHub = HUBS.find((hub) => hub.slug === secondSlug);
 
-  // Airport -> Hub
   if (firstAirport && secondHub) {
     return {
       origin: firstAirport.shortName,
@@ -490,7 +482,6 @@ function resolveRoute(route: string): RouteInfo | null {
     };
   }
 
-  // Hub -> Airport
   if (firstHub && secondAirport) {
     return {
       origin: firstHub.name,
@@ -533,7 +524,7 @@ export async function generateStaticParams() {
 }
 
 /* =========================================================
-   ROUTE-SPECIFIC SEO KEYWORDS (16 HIGH-INTENT PHRASES)
+   ROUTE-SPECIFIC SEO + AEO + GEO KEYWORDS (20 PHRASES)
 ========================================================= */
 
 function getRouteKeywords(route: RouteInfo) {
@@ -543,26 +534,30 @@ function getRouteKeywords(route: RouteInfo) {
 
   return [
     `${origin} to ${destination} taxi`,
-    `${origin} to ${destination} cab service`,
-    `${origin} to ${destination} taxi booking`,
-    `${origin} to ${destination} cab fare`,
     `${origin} to ${destination} one way taxi`,
-    `${origin} to ${destination} round trip cab`,
+    `${origin} to ${destination} cab service`,
+    `${origin} to ${destination} car rental`,
+    `${origin} to ${destination} one way cab fare`,
     `${origin} to ${destination} private cab`,
+    `${origin} to ${destination} taxi booking`,
     `${direction} ${origin} to ${destination}`,
-    `${airport.shortName} taxi service`,
+    `${airport.shortName} one way taxi`,
+    `${airport.shortName} car rental`,
     `${airport.name} to ${hub.name} cab`,
     `${airport.code} airport taxi to ${hub.name}`,
-    `${hub.name} airport transfer`,
     `${hub.name} to ${airport.shortName} one way cab`,
-    `book cab from ${origin} to ${destination}`,
+    `${hub.name} car rental for airport`,
+    `book one way cab ${origin} to ${destination}`,
     `24x7 outstation taxi ${origin} ${destination}`,
+    `pay after trip taxi ${origin} to ${destination}`,
+    `direct owner cab ${origin} to ${destination}`,
+    `no surge airport cab ${airport.code}`,
     `${origin} to ${destination} taxi contact number`,
   ];
 }
 
 /* =========================================================
-   ROUTE-SPECIFIC PAGE COPY (UNIQUE PER HUB & DIRECTION)
+   ROUTE-SPECIFIC PAGE COPY (ONE-WAY ONLY — NO ROUND-TRIP)
 ========================================================= */
 
 function getRouteContent(
@@ -572,82 +567,78 @@ function getRouteContent(
   const { origin, destination, airport, hub, isAirportPickup } = route;
 
   const fareHighlight = fareSummary
-    ? ` Est. one-way from ${fareSummary.startingFareFormatted} (Dzire) & round-trip from ${formatINR(
-        fareSummary.faresByVehicle.sedan.roundTrip
-      )} | Distance: ${fareSummary.distanceLabel} (${fareSummary.durationLabel}) | Tolls & state tax as applicable.`
+    ? ` One-way taxi & car rental starts from ${fareSummary.startingFareFormatted} (Swift Dzire), ${formatINR(
+        fareSummary.faresByVehicle.ertiga.oneWay
+      )} (Ertiga), and ${formatINR(
+        fareSummary.faresByVehicle.crysta.oneWay
+      )} (Innova Crysta) across ${fareSummary.distanceLabel} (${fareSummary.durationLabel}). Tolls & state tax as applicable.`
     : "";
 
   const categoryGuidance: Record<HubCategory, string> = {
-    "major-city": `Doorstep pickup and drop across all colonies, hotels, railway stations and commercial zones in ${hub.name} (${hub.corridorNote}).`,
-    industrial: `Dedicated shift-friendly transfers covering ${hub.corridorNote} with GST invoice support for corporate and PSU travellers.`,
-    district: `Direct highway connectivity linking ${hub.name} (${hub.region}) with ${airport.name} without waiting for connecting buses or trains.`,
-    tourism: `Comfortable point-to-point transfer via ${hub.corridorNote}, ideal for family holidays, temple visits and weekend trips.`,
-    interstate: `Verified commercial-permit cabs operating across ${hub.corridorNote} with clear state-tax and toll breakup before dispatch.`,
+    "major-city": `Doorstep one-way pickup, drop & car rental across all colonies, hotels, railway stations and commercial zones in ${hub.name} (${hub.corridorNote}).`,
+    industrial: `Dedicated shift-friendly one-way transfers & car rentals covering ${hub.corridorNote} with GST invoice support for corporate and PSU travellers.`,
+    district: `Direct one-way highway connectivity linking ${hub.name} (${hub.region}) with ${airport.name} without waiting for connecting buses or trains.`,
+    tourism: `Comfortable one-way point-to-point cab & car rental via ${hub.corridorNote}, ideal for family holidays, temple visits and weekend trips.`,
+    interstate: `Verified commercial-permit one-way cabs & car rentals operating across ${hub.corridorNote} with clear state-tax and toll breakup before dispatch.`,
   };
 
   if (isAirportPickup) {
     return {
-      eyebrow: `24/7 ${airport.code} Airport Pickup`,
-      h1: `Airport Taxi from ${origin} to ${destination}`,
-      intro: `Arriving at ${airport.name} (${airport.code}) and travelling to ${destination}? ${BUSINESS_NAME} provides 24/7 private one-way & round-trip cabs for ${origin} to ${destination}.${fareHighlight} ${categoryGuidance[hub.category]}`,
-      routeDescription: `This route connects ${airport.name} (${airport.city}, ${airport.state}) directly with ${hub.name} (${hub.region}). Route coverage includes ${hub.corridorNote}.`,
-      planningTitle: `Plan Your ${origin} (${airport.code}) Arrival Transfer`,
+      eyebrow: `24/7 ${airport.code} One-Way Taxi & Car Rental`,
+      h1: `${origin} to ${destination} One-Way Taxi, Cab & Car Rental`,
+      intro: `Direct answer: Book a verified one-way taxi, airport cab, or car rental from ${origin} to ${destination} with ${BUSINESS_NAME}—no return-fare burden, 24/7 dispatch, and pay-after-trip clarity.${fareHighlight} ${categoryGuidance[hub.category]}`,
+      routeDescription: `This one-way route connects ${airport.name} (${airport.city}, ${airport.state}) directly with ${hub.name} (${hub.region}) via ${hub.corridorNote}.`,
+      planningTitle: `One-Way Arrival & Car Rental Guide: ${origin} (${airport.code})`,
       planningDescription: airport.pickupTip,
-      travelTitle: `Travelling from ${origin} to ${destination}`,
+      travelTitle: `Corridor & Local Coverage: ${origin} to ${destination}`,
       travelDescription: `${hub.context} ${categoryGuidance[hub.category]}`,
       pickupLabel: `Airport Arrival (${airport.code})`,
-      dropLabel: `Drop in ${destination}`,
+      dropLabel: `One-Way Drop in ${destination}`,
       faq: [
         ...(fareSummary
           ? [
               {
-                question: `What is the estimated one-way and round-trip cab fare, distance, and travel time from ${origin} to ${destination}?`,
-                answer: `Estimated one-way airport taxi from ${origin} to ${destination} starts from ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
+                question: `What is the estimated one-way taxi fare, car rental rate, distance, and travel time from ${origin} to ${destination}?`,
+                answer: `One-way airport taxi & car rental from ${origin} to ${destination} starts from ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
                   fareSummary.faresByVehicle.ertiga.oneWay
                 )} for Maruti Ertiga, and ${formatINR(
                   fareSummary.faresByVehicle.crysta.oneWay
-                )} for Toyota Innova Crysta. Estimated round-trip fares start from ${formatINR(
-                  fareSummary.faresByVehicle.sedan.roundTrip
-                )} (Dzire), ${formatINR(
-                  fareSummary.faresByVehicle.ertiga.roundTrip
-                )} (Ertiga), and ${formatINR(
-                  fareSummary.faresByVehicle.crysta.roundTrip
-                )} (Crysta). Road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}) with an estimated travel time of ${fareSummary.durationLabel}; tolls, parking & state tax apply as applicable.`,
+                )} for Toyota Innova Crysta. Road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}) with an estimated travel time of ${fareSummary.durationLabel}; tolls, parking & applicable state tax are separate.`,
               },
             ]
           : []),
         {
-          question: `How can I book a one-way taxi from ${origin} to ${destination}?`,
-          answer: `Call or WhatsApp ${BUSINESS_NAME} at ${PHONE_DISPLAY} with your flight number, landing time at ${airport.name}, passenger count and drop address in ${destination} for instant cab confirmation.`,
+          question: `Do I have to pay round-trip fare for a one-way cab from ${origin} to ${destination}?`,
+          answer: `No. ${BUSINESS_NAME} specializes in dedicated one-way airport taxi and car rental bookings from ${origin} to ${destination}, so you only pay for your one-way transfer quote plus applicable tolls/taxes.`,
+        },
+        {
+          question: `How can I book a one-way taxi or car rental from ${origin} to ${destination}?`,
+          answer: `Call or WhatsApp ${BUSINESS_NAME} at ${PHONE_DISPLAY} with your flight number, landing time at ${airport.name}, passenger count and drop address in ${destination} for instant confirmation.`,
         },
         {
           question: `Where will the driver meet me at ${origin}?`,
           answer: `Your assigned driver coordinates via call/WhatsApp prior to landing and meets you outside the ${airport.name} arrival terminal exit gate for quick boarding.`,
         },
         {
-          question: `Which cabs are available from ${origin} to ${destination}?`,
-          answer: `You can choose between a 4-seater AC Sedan (Maruti Swift Dzire), 7-seater SUV (Maruti Ertiga) or Toyota Innova Crysta depending on your family size and luggage.`,
+          question: `Which cabs and rental cars are available from ${origin} to ${destination}?`,
+          answer: `Choose between Maruti Swift Dzire (4-seater AC Sedan), Maruti Ertiga (6+1 MUV) or Toyota Innova Crysta (executive MUV) depending on passenger count and luggage.`,
         },
         {
-          question: `Do you provide late-night or early-morning pickups from ${origin} to ${destination}?`,
-          answer: `Yes, our dispatch operates 24/7 for early-morning and late-night flights landing at ${airport.shortName} (${airport.code}) with verified commercial drivers.`,
-        },
-        {
-          question: `Are toll and airport parking charges included in the ${origin} to ${destination} fare?`,
-          answer: `We share an upfront estimated quote before dispatch; highway tolls, airport parking and applicable interstate permit charges for ${hub.region} are confirmed clearly per trip.`,
+          question: `Do you provide 24/7 late-night or early-morning one-way pickups from ${origin} to ${destination}?`,
+          answer: `Yes, dispatch runs 24/7 for early-morning and late-night flights landing at ${airport.shortName} (${airport.code}) with verified commercial drivers.`,
         },
       ],
     };
   }
 
   return {
-    eyebrow: `24/7 ${airport.code} Airport Drop`,
-    h1: `Taxi from ${origin} to ${destination}`,
-    intro: `Need a punctual cab from ${origin} to ${airport.name} (${airport.code})? ${BUSINESS_NAME} operates 24/7 doorstep airport drops & round trips from ${origin} to ${destination}.${fareHighlight} ${categoryGuidance[hub.category]}`,
-    routeDescription: `This transfer connects ${hub.name} (${hub.region}) directly with ${airport.name} (${airport.city}, ${airport.state}), covering pickups across ${hub.corridorNote}.`,
-    planningTitle: `Plan Your ${destination} (${airport.code}) Drop`,
+    eyebrow: `24/7 ${airport.code} One-Way Drop & Car Rental`,
+    h1: `${origin} to ${destination} One-Way Taxi, Cab & Car Rental`,
+    intro: `Direct answer: Book a punctual one-way airport drop taxi, cab, or car rental from ${origin} to ${destination} with ${BUSINESS_NAME}—doorstep pickup, zero return-fare lock-in, and 24/7 highway support.${fareHighlight} ${categoryGuidance[hub.category]}`,
+    routeDescription: `This one-way transfer connects ${hub.name} (${hub.region}) directly with ${airport.name} (${airport.city}, ${airport.state}), covering pickups across ${hub.corridorNote}.`,
+    planningTitle: `One-Way Departure & Car Rental Guide: ${destination} (${airport.code})`,
     planningDescription: airport.dropTip,
-    travelTitle: `Travelling from ${origin} to ${destination}`,
+    travelTitle: `Corridor & Local Coverage: ${origin} to ${destination}`,
     travelDescription: `${hub.context} ${categoryGuidance[hub.category]}`,
     pickupLabel: `Doorstep Pickup in ${origin}`,
     dropLabel: `Airport Departure (${airport.code})`,
@@ -655,40 +646,34 @@ function getRouteContent(
       ...(fareSummary
         ? [
             {
-              question: `What is the estimated one-way and round-trip cab fare, distance, and travel time from ${origin} to ${destination}?`,
-              answer: `Estimated one-way airport drop taxi from ${origin} to ${destination} starts from ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
+              question: `What is the estimated one-way cab fare, car rental price, distance, and travel time from ${origin} to ${destination}?`,
+              answer: `One-way airport drop taxi & car rental from ${origin} to ${destination} starts from ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
                 fareSummary.faresByVehicle.ertiga.oneWay
               )} for Maruti Ertiga, and ${formatINR(
                 fareSummary.faresByVehicle.crysta.oneWay
-              )} for Toyota Innova Crysta. Estimated round-trip fares start from ${formatINR(
-                fareSummary.faresByVehicle.sedan.roundTrip
-              )} (Dzire), ${formatINR(
-                fareSummary.faresByVehicle.ertiga.roundTrip
-              )} (Ertiga), and ${formatINR(
-                fareSummary.faresByVehicle.crysta.roundTrip
-              )} (Crysta). Road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}) taking ${fareSummary.durationLabel}; tolls, parking & state tax apply as applicable.`,
+              )} for Toyota Innova Crysta. Road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}) taking ${fareSummary.durationLabel}; tolls, parking & applicable state tax are separate.`,
             },
           ]
         : []),
       {
-        question: `Can I book a one-way airport drop cab from ${origin} to ${destination}?`,
-        answer: `Yes. ${BUSINESS_NAME} offers dedicated one-way & round-trip cabs from ${origin} to ${airport.name}. Call ${PHONE_DISPLAY}.`,
+        question: `Can I book a strictly one-way airport drop cab from ${origin} to ${destination}?`,
+        answer: `Yes. ${BUSINESS_NAME} offers dedicated one-way airport taxi and car rental transfers from ${origin} to ${airport.name}. Call ${PHONE_DISPLAY}.`,
       },
       {
-        question: `How much in advance should I schedule my ${origin} to ${destination} taxi?`,
-        answer: `Booking at least 4–6 hours before departure (or the previous evening for early-morning flights) ensures timely doorstep pickup across ${hub.corridorNote} with comfortable check-in buffer.`,
+        question: `How much in advance should I schedule my ${origin} to ${destination} one-way taxi?`,
+        answer: `Booking 4–6 hours before departure (or the previous evening for early-morning flights) ensures timely doorstep pickup across ${hub.corridorNote} with comfortable check-in buffer.`,
       },
       {
-        question: `Which vehicle is best for ${origin} to ${destination} airport transfer?`,
-        answer: `Swift Dzire is ideal for 1–4 passengers with 2–3 bags, while Maruti Ertiga and Toyota Innova Crysta offer extra legroom and boot space for groups and long-haul luggage.`,
+        question: `Which rental car is best for ${origin} to ${destination} airport transfer?`,
+        answer: `Maruti Swift Dzire suits 1–4 passengers with 2–3 bags, while Maruti Ertiga and Toyota Innova Crysta provide extra legroom and boot space for groups and long-haul luggage.`,
       },
       {
-        question: `Is GST billing available for corporate bookings from ${origin} to ${destination}?`,
-        answer: `Yes, valid GST invoices are provided for corporate, PSU and business travellers booking cabs between ${hub.name} and ${airport.shortName}.`,
+        question: `Is GST billing available for corporate one-way bookings from ${origin} to ${destination}?`,
+        answer: `Yes, GST invoices are available for corporate, PSU and business travellers booking one-way cabs between ${hub.name} and ${airport.shortName}.`,
       },
       {
-        question: `How is the taxi fare calculated from ${origin} to ${destination}?`,
-        answer: `Fares depend on the selected vehicle category (Sedan/SUV/Innova), exact pickup point in ${origin}, highway tolls and any applicable interstate permit for ${airport.state}.`,
+        question: `How is the one-way taxi fare calculated from ${origin} to ${destination}?`,
+        answer: `Fares depend on vehicle class (Sedan/SUV/Innova), exact pickup address in ${origin}, highway tolls and any applicable interstate permit for ${airport.state}.`,
       },
     ],
   };
@@ -704,8 +689,8 @@ function getRelatedRoutes(route: RouteInfo) {
   const links: { name: string; href: string }[] = [
     {
       name: isAirportPickup
-        ? `${hub.name} to ${airport.shortName} Taxi`
-        : `${airport.shortName} to ${hub.name} Taxi`,
+        ? `${hub.name} to ${airport.shortName} One-Way Taxi`
+        : `${airport.shortName} to ${hub.name} One-Way Taxi`,
       href: `/airport-taxi/${reverseSlug}`,
     },
   ];
@@ -714,8 +699,8 @@ function getRelatedRoutes(route: RouteInfo) {
     AIRPORTS.find((a) => a.slug !== airport.slug) ?? AIRPORTS[0];
   links.push({
     name: isAirportPickup
-      ? `${alternateAirport.shortName} to ${hub.name} Taxi`
-      : `${hub.name} to ${alternateAirport.shortName} Taxi`,
+      ? `${alternateAirport.shortName} to ${hub.name} Cab & Car Rental`
+      : `${hub.name} to ${alternateAirport.shortName} Cab & Car Rental`,
     href: `/airport-taxi/${
       isAirportPickup
         ? buildRouteSlug(alternateAirport.slug, hub.slug)
@@ -742,8 +727,8 @@ function getRelatedRoutes(route: RouteInfo) {
 
     links.push({
       name: isAirportPickup
-        ? `${airport.shortName} to ${targetHub.name} Taxi`
-        : `${targetHub.name} to ${airport.shortName} Taxi`,
+        ? `${airport.shortName} to ${targetHub.name} One-Way Taxi`
+        : `${targetHub.name} to ${airport.shortName} One-Way Taxi`,
       href: `/airport-taxi/${slug}`,
     });
   }
@@ -752,7 +737,7 @@ function getRelatedRoutes(route: RouteInfo) {
 }
 
 /* =========================================================
-   METADATA (20% MARKUP + CANONICAL-SAFE SEO + GEO TAGS)
+   METADATA (SEO + AEO + GEO — ONE-WAY ONLY)
 ========================================================= */
 
 export async function generateMetadata({
@@ -765,7 +750,7 @@ export async function generateMetadata({
 
   if (!route) {
     return {
-      title: "Airport Taxi Service",
+      title: "One-Way Airport Taxi & Car Rental",
       robots: {
         index: false,
         follow: true,
@@ -785,19 +770,17 @@ export async function generateMetadata({
   const { origin, destination, airport, hub } = route;
 
   const title = fareSummary
-    ? `${content.h1} | Est. From ${fareSummary.startingFareFormatted} • One-Way & Round-Trip`
-    : `${content.h1} | One-Way & Round-Trip Cab`;
+    ? `${origin} to ${destination} One-Way Taxi & Car Rental (From ${fareSummary.startingFareFormatted}) | 24/7 Cab`
+    : `${origin} to ${destination} One-Way Taxi, Cab & Car Rental | 24/7 Service`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
   const description = fareSummary
-    ? `Book ${origin} to ${destination} taxi. Est. one-way from ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
+    ? `Book ${origin} to ${destination} one-way taxi, cab & car rental. Est. one-way from ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
         fareSummary.faresByVehicle.ertiga.oneWay
       )} (Ertiga) & ${formatINR(
         fareSummary.faresByVehicle.crysta.oneWay
-      )} (Crysta); round-trip from ${formatINR(
-        fareSummary.faresByVehicle.sedan.roundTrip
-      )}. Distance: ${fareSummary.distanceLabel} (${fareSummary.durationLabel}). Call ${PHONE_DISPLAY}.`
-    : `${content.intro.slice(0, 145)} Call ${PHONE_DISPLAY} for instant booking.`;
+      )} (Crysta). ${fareSummary.distanceLabel} (${fareSummary.durationLabel}). Call ${PHONE_DISPLAY}.`
+    : `Book ${origin} to ${destination} one-way airport taxi, cab & car rental with 24/7 dispatch. Direct owner support, no return-fare lock-in. Call ${PHONE_DISPLAY}.`;
 
   const canonical = `${SITE_URL}/airport-taxi/${route.canonicalSlug}`;
 
@@ -805,6 +788,7 @@ export async function generateMetadata({
     title,
     description,
     keywords,
+    category: "Taxi & Car Rental",
 
     alternates: {
       canonical,
@@ -818,6 +802,8 @@ export async function generateMetadata({
       "geo.placename": `${airport.city}, ${hub.name}, ${airport.state}`,
       "geo.position": `${airport.lat};${airport.lng}`,
       ICBM: `${airport.lat}, ${airport.lng}`,
+      "ai:entity": `${BUSINESS_NAME} — One-Way Airport Taxi & Car Rental`,
+      "ai:corridor": `${origin} to ${destination} (${airport.code})`,
     },
 
     robots: {
@@ -874,7 +860,6 @@ export default async function AirportRoutePage({
     notFound();
   }
 
-  // 301 Permanent Redirect for non-canonical URLs (typos, uppercase, aliases)
   if (routeParam !== route.canonicalSlug) {
     permanentRedirect(`/airport-taxi/${route.canonicalSlug}`);
   }
@@ -954,19 +939,19 @@ export default async function AirportRoutePage({
         ],
       },
       {
-        "@type": ["LocalBusiness", "TravelAgency"],
+        "@type": ["LocalBusiness", "TravelAgency", "TaxiService"],
         "@id": `${canonical}#localbusiness`,
-        name: `${BUSINESS_NAME} - ${origin} to ${destination} Airport Cab`,
+        name: `${BUSINESS_NAME} - ${origin} to ${destination} One-Way Taxi & Car Rental`,
         url: canonical,
         image: OG_IMAGE,
         logo: `${SITE_URL}/logo.png`,
         telephone: PHONE_E164,
         email: "khaturides@gmail.com",
         priceRange: fareSummary
-          ? `Est. ${fareSummary.startingFareFormatted} - ${formatINR(
+          ? `One-Way ${fareSummary.startingFareFormatted} - ${formatINR(
               fareSummary.highFare
             )}`
-          : "Est. by route & vehicle",
+          : "One-Way by route & vehicle",
         parentOrganization: {
           "@id": `${SITE_URL}/#organization`,
         },
@@ -979,7 +964,7 @@ export default async function AirportRoutePage({
         },
         address: {
           "@type": "PostalAddress",
-          streetAddress: "Bus Stand Road",
+          streetAddress: "Transport Nagar / Bus Stand Road",
           addressLocality: "Korba",
           addressRegion: "Chhattisgarh",
           postalCode: "495684",
@@ -1025,8 +1010,8 @@ export default async function AirportRoutePage({
         "@id": `${canonical}#service`,
         name: content.h1,
         serviceType: isAirportPickup
-          ? "Airport Pickup Taxi Service"
-          : "Airport Drop Taxi Service",
+          ? "One-Way Airport Pickup Taxi & Car Rental"
+          : "One-Way Airport Drop Taxi & Car Rental",
         description: content.intro,
         url: canonical,
         provider: {
@@ -1057,7 +1042,7 @@ export default async function AirportRoutePage({
         },
         hasOfferCatalog: {
           "@type": "OfferCatalog",
-          name: `${origin} to ${destination} Cab Options`,
+          name: `${origin} to ${destination} One-Way Cab & Car Rental Options`,
           itemListElement: [
             {
               "@type": "Offer",
@@ -1068,7 +1053,7 @@ export default async function AirportRoutePage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Maruti Swift Dzire AC Sedan (${origin} to ${destination})`,
+                name: `Maruti Swift Dzire One-Way AC Sedan (${origin} to ${destination})`,
               },
             },
             {
@@ -1080,7 +1065,7 @@ export default async function AirportRoutePage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Maruti Ertiga 7-Seater SUV (${origin} to ${destination})`,
+                name: `Maruti Ertiga One-Way 7-Seater Car Rental (${origin} to ${destination})`,
               },
             },
             {
@@ -1092,7 +1077,7 @@ export default async function AirportRoutePage({
               availability: "https://schema.org/InStock",
               itemOffered: {
                 "@type": "Service",
-                name: `Toyota Innova Crysta Premium MUV (${origin} to ${destination})`,
+                name: `Toyota Innova Crysta One-Way Cab Rental (${origin} to ${destination})`,
               },
             },
           ],
@@ -1101,8 +1086,8 @@ export default async function AirportRoutePage({
       {
         "@type": "HowTo",
         "@id": `${canonical}#howto`,
-        name: `How to Book ${origin} to ${destination} Airport Taxi`,
-        description: `Step-by-step guide to book a 24/7 one-way or round-trip cab between ${origin} and ${destination} with ${BUSINESS_NAME}.`,
+        name: `How to Book ${origin} to ${destination} One-Way Taxi & Car Rental`,
+        description: `Step-by-step guide to book a 24/7 one-way cab or rental car between ${origin} and ${destination} with ${BUSINESS_NAME}.`,
         step: [
           {
             "@type": "HowToStep",
@@ -1119,14 +1104,14 @@ export default async function AirportRoutePage({
           {
             "@type": "HowToStep",
             position: 3,
-            name: "Select Sedan or SUV Cab",
+            name: "Select One-Way Sedan or Rental SUV",
             text: "Choose Maruti Swift Dzire (4-seater), Maruti Ertiga (7-seater) or Toyota Innova Crysta based on passengers and luggage.",
           },
           {
             "@type": "HowToStep",
             position: 4,
             name: "Receive Driver & Cab Details",
-            text: `Call or WhatsApp ${PHONE_DISPLAY} to confirm your transparent fare quote and receive driver details before pickup.`,
+            text: `Call or WhatsApp ${PHONE_DISPLAY} to confirm your one-way fare quote and receive driver details before pickup.`,
           },
         ],
       },
@@ -1146,15 +1131,13 @@ export default async function AirportRoutePage({
   };
 
   const whatsappMessage = encodeURIComponent(
-    `Hello Khatu Rides Travels Co., I want to enquire about an airport taxi.\n\nFrom: ${origin}\nTo: ${destination}\nAirport: ${airport.name}\nTrip Type: ${
-      isAirportPickup ? "Airport Pickup" : "Airport Drop"
+    `Hello Khatu Rides Travels Co., I want to book a ONE-WAY taxi / car rental.\n\nFrom: ${origin}\nTo: ${destination}\nAirport: ${airport.name}\nService Type: ${
+      isAirportPickup ? "One-Way Airport Pickup" : "One-Way Airport Drop"
     }${
       fareSummary
-        ? `\nEst. One-Way Fare: ${fareSummary.startingFareFormatted} | Est. Round-Trip: ${formatINR(
-            fareSummary.faresByVehicle.sedan.roundTrip
-          )} (${fareSummary.distanceLabel})`
+        ? `\nEst. One-Way Fare: ${fareSummary.startingFareFormatted} (${fareSummary.distanceLabel})`
         : ""
-    }\n\nPlease share vehicle availability and fare details.`
+    }\n\nPlease share vehicle availability and one-way fare details.`
   );
 
   const whatsappUrl = `https://wa.me/${WHATSAPP}?text=${whatsappMessage}`;
@@ -1192,26 +1175,26 @@ export default async function AirportRoutePage({
             {[
               {
                 icon: PlaneTakeoff,
-                title: "Airport Transfers",
+                title: "One-Way Airport Taxi",
                 description: fareSummary
-                  ? `Est. from ${fareSummary.startingFareFormatted}`
-                  : "Pickup & Drop Enquiries",
+                  ? `One-way from ${fareSummary.startingFareFormatted}`
+                  : "Pickup & Drop Cabs",
               },
               {
                 icon: Clock,
                 title: "24/7 Dispatch",
                 description: fareSummary
                   ? `${fareSummary.distanceLabel} • ${fareSummary.durationLabel}`
-                  : "Early Morning & Night Cabs",
+                  : "Day & Night Cabs",
               },
               {
                 icon: Luggage,
-                title: "Vehicle Options",
+                title: "Car Rental Fleet",
                 description: "Dzire, Ertiga & Innova",
               },
               {
                 icon: MapPin,
-                title: "Clear Quote Terms",
+                title: "No Return Lock-In",
                 description: "Tolls & State Tax as Applicable",
               },
             ].map((item) => {
@@ -1240,7 +1223,7 @@ export default async function AirportRoutePage({
         </section>
 
         {/* =================================================
-            LIVE STARTING FARE & VEHICLE BREAKDOWN TABLE
+            LIVE ONE-WAY FARE & VEHICLE BREAKDOWN TABLE
         ================================================= */}
 
         {fareSummary && (
@@ -1255,7 +1238,7 @@ export default async function AirportRoutePage({
         )}
 
         {/* =================================================
-            ROUTE INTRODUCTION
+            ROUTE INTRODUCTION (AEO + GEO ANSWER-FIRST)
         ================================================= */}
 
         <section className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:px-8 lg:py-20">
@@ -1282,7 +1265,7 @@ export default async function AirportRoutePage({
 
                   <div>
                     <h2 className="font-black text-slate-900">
-                      Route Overview
+                      One-Way Route &amp; Highway Coverage
                     </h2>
 
                     <p className="mt-2 text-sm leading-7 text-slate-600">
@@ -1298,7 +1281,7 @@ export default async function AirportRoutePage({
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#063b8f] px-5 text-sm font-black text-white shadow-lg transition hover:bg-[#052f72]"
                 >
                   <PhoneCall className="h-5 w-5" />
-                  Call to Book
+                  Call for One-Way Cab
                 </a>
 
                 <a
@@ -1307,14 +1290,14 @@ export default async function AirportRoutePage({
                   rel="noopener noreferrer"
                   className="flex min-h-14 items-center justify-center gap-2 rounded-xl bg-[#16a34a] px-5 text-sm font-black text-white shadow-lg transition hover:bg-green-700"
                 >
-                  Enquire on WhatsApp
+                  WhatsApp Car Rental Quote
                   <ArrowRight className="h-4 w-4" />
                 </a>
               </div>
             </div>
 
             {/* =================================================
-                PREMIUM ROUTE CARD
+                PREMIUM ONE-WAY ROUTE CARD
             ================================================= */}
 
             <div className="relative">
@@ -1324,15 +1307,15 @@ export default async function AirportRoutePage({
                 <div className="flex items-center justify-between">
                   <span className="rounded-full bg-[#fff5d6] px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-amber-800">
                     {fareSummary
-                      ? `Est. From ${fareSummary.startingFareFormatted}`
-                      : "Your Journey"}
+                      ? `One-Way From ${fareSummary.startingFareFormatted}`
+                      : "One-Way Journey"}
                   </span>
 
                   <PlaneTakeoff className="h-7 w-7 text-[#063b8f]" />
                 </div>
 
                 <h2 className="mt-6 text-2xl font-black text-slate-950">
-                  Trip Itinerary
+                  One-Way Trip Itinerary
                 </h2>
 
                 <div className="relative ml-4 mt-9 space-y-12 border-l-2 border-dashed border-slate-200 py-2 pl-8">
@@ -1380,15 +1363,13 @@ export default async function AirportRoutePage({
                     <div>
                       <p className="text-sm font-black text-slate-900">
                         {fareSummary
-                          ? `${fareSummary.distanceLabel} • ${fareSummary.durationLabel} • RT from ${formatINR(
-                              fareSummary.faresByVehicle.sedan.roundTrip
-                            )}`
-                          : "Choose a Suitable Vehicle"}
+                          ? `${fareSummary.distanceLabel} • ${fareSummary.durationLabel} • Dedicated One-Way Drop`
+                          : "Choose a Suitable Rental Car"}
                       </p>
 
                       <p className="mt-1 text-xs leading-5 text-slate-600">
-                        Share passenger and luggage details to request a suitable
-                        sedan or SUV.
+                        Share passenger and luggage details for a one-way sedan
+                        or SUV rental.
                       </p>
                     </div>
                   </div>
@@ -1419,10 +1400,10 @@ export default async function AirportRoutePage({
 
               <ul className="mt-6 space-y-3">
                 {[
-                  "Confirm your travel date and preferred pickup time.",
-                  "Share the complete pickup and drop address.",
-                  "Mention the number of passengers and luggage.",
-                  "Confirm the fare and inclusions before booking.",
+                  "Confirm your travel date and preferred one-way pickup time.",
+                  "Share complete doorstep pickup and drop addresses.",
+                  "Mention passenger count, flight number and luggage.",
+                  "Confirm the one-way fare and toll terms before dispatch.",
                 ].map((item) => (
                   <li
                     key={item}
@@ -1448,13 +1429,13 @@ export default async function AirportRoutePage({
 
               <div className="mt-7 rounded-2xl border border-white/10 bg-white/5 p-5">
                 <p className="text-xs font-black uppercase tracking-wider text-amber-400">
-                  Booking Information
+                  One-Way Booking Terms
                 </p>
 
                 <p className="mt-3 text-sm leading-7 text-slate-200">
-                  The final fare depends on the confirmed travel details, vehicle
-                  selection, route and applicable charges. Ask the booking team
-                  for the complete quotation before confirming.
+                  Quotes are structured for one-way airport taxi and car rental
+                  transfers based on confirmed pickup points, vehicle class,
+                  highway tolls and state permits.
                 </p>
               </div>
             </div>
@@ -1462,23 +1443,23 @@ export default async function AirportRoutePage({
         </section>
 
         {/* =================================================
-            VEHICLE OPTIONS
+            VEHICLE OPTIONS (ONE-WAY FARE ONLY)
         ================================================= */}
 
         <section className="bg-slate-50 py-14 lg:py-20">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <div className="mx-auto mb-10 max-w-2xl text-center">
               <span className="text-xs font-black uppercase tracking-[0.18em] text-blue-700">
-                Vehicle Options
+                One-Way Cab &amp; Car Rental Fleet
               </span>
 
               <h2 className="mt-3 text-3xl font-black text-slate-950">
-                Choose Your Airport Travel Cab
+                Choose Your One-Way Airport Taxi or Rental Car
               </h2>
 
               <p className="mt-4 leading-7 text-slate-600">
-                Select a vehicle according to your group size, luggage and
-                comfort requirements. Availability is confirmed at booking.
+                Select a sedan or MUV for your one-way airport transfer. Live
+                availability is confirmed at booking.
               </p>
             </div>
 
@@ -1486,30 +1467,27 @@ export default async function AirportRoutePage({
               {[
                 {
                   name: "Maruti Dzire",
-                  type: "Sedan",
+                  type: "One-Way Sedan",
                   passengers: "Up to 4 passengers",
                   luggage: "Standard luggage",
                   image: "/dezire.png",
                   oneWayFare: fareSummary?.faresByVehicle.sedan.oneWay,
-                  roundTripFare: fareSummary?.faresByVehicle.sedan.roundTrip,
                 },
                 {
                   name: "Maruti Ertiga",
-                  type: "6+1 MUV",
+                  type: "One-Way 6+1 Rental",
                   passengers: "Family and group travel",
                   luggage: "Additional luggage space",
                   image: "/ertiga.png",
                   oneWayFare: fareSummary?.faresByVehicle.ertiga.oneWay,
-                  roundTripFare: fareSummary?.faresByVehicle.ertiga.roundTrip,
                 },
                 {
                   name: "Toyota Innova / Crysta",
-                  type: "Premium MUV",
-                  passengers: "Group and executive travel",
+                  type: "Executive Car Rental",
+                  passengers: "Group and corporate travel",
                   luggage: "Spacious cabin",
                   image: "/crysta.png",
                   oneWayFare: fareSummary?.faresByVehicle.crysta.oneWay,
-                  roundTripFare: fareSummary?.faresByVehicle.crysta.roundTrip,
                 },
               ].map((vehicle) => (
                 <div
@@ -1519,7 +1497,7 @@ export default async function AirportRoutePage({
                   <div className="flex h-44 items-center justify-center bg-gradient-to-br from-slate-50 to-blue-50 p-5">
                     <img
                       src={vehicle.image}
-                      alt={`${vehicle.name} taxi option for ${origin} to ${destination}`}
+                      alt={`${vehicle.name} one-way taxi and car rental for ${origin} to ${destination}`}
                       className="h-full w-full object-contain"
                       loading="lazy"
                     />
@@ -1532,7 +1510,7 @@ export default async function AirportRoutePage({
                       </span>
                       {vehicle.oneWayFare && (
                         <span className="text-sm font-black text-[#063b8f]">
-                          OW @ {formatINR(vehicle.oneWayFare)}
+                          One-Way @ {formatINR(vehicle.oneWayFare)}
                         </span>
                       )}
                     </div>
@@ -1540,12 +1518,6 @@ export default async function AirportRoutePage({
                     <h3 className="mt-3 text-xl font-black text-slate-950">
                       {vehicle.name}
                     </h3>
-
-                    {vehicle.roundTripFare && (
-                      <p className="mt-1 text-xs font-bold text-amber-700">
-                        Est. Round-Trip: {formatINR(vehicle.roundTripFare)}
-                      </p>
-                    )}
 
                     <div className="mt-4 space-y-2 text-sm text-slate-600">
                       <p className="flex items-center gap-2">
@@ -1565,7 +1537,7 @@ export default async function AirportRoutePage({
                       rel="noopener noreferrer"
                       className="mt-6 flex min-h-11 items-center justify-center rounded-xl bg-[#071a3a] px-4 text-xs font-black text-white transition hover:bg-[#063b8f]"
                     >
-                      Enquire for This Vehicle
+                      Book One-Way {vehicle.name}
                     </a>
                   </div>
                 </div>
@@ -1588,12 +1560,13 @@ export default async function AirportRoutePage({
               </span>
 
               <h2 className="mt-3 text-3xl font-black sm:text-4xl">
-                Airport Travel Made Easier
+                Why Travellers Choose Our One-Way Taxi &amp; Car Rental
               </h2>
 
               <p className="mt-4 leading-7 text-slate-300">
-                Plan your airport journey with clear booking communication,
-                suitable vehicle options and route-specific travel coordination.
+                Direct dispatch, transparent one-way pricing and verified
+                commercial vehicles across Chhattisgarh, Odisha, Jharkhand and
+                neighbouring corridors.
               </p>
             </div>
 
@@ -1601,21 +1574,21 @@ export default async function AirportRoutePage({
               {[
                 {
                   icon: ShieldCheck,
-                  title: "Booking Assistance",
+                  title: "Direct Owner Dispatch",
                   description:
-                    "Get help with vehicle selection, pickup details and travel coordination before confirming your trip.",
+                    "Clear one-way taxi and car rental coordination with verified drivers and upfront communication before pickup.",
                 },
                 {
                   icon: Clock,
-                  title: "Planned Pickup",
+                  title: "Flight-Synced Punctuality",
                   description:
-                    "Share your flight schedule and pickup requirements so the journey can be planned around your timing.",
+                    "24/7 scheduling aligned with arrival and departure timings so you never miss check-in or wait at terminals.",
                 },
                 {
                   icon: BriefcaseBusiness,
-                  title: "Business & Personal Travel",
+                  title: "Corporate & Family Ready",
                   description:
-                    "Request airport transfers for individual travellers, families, business visits and corporate travel.",
+                    "Clean AC sedans and MUVs suited for solo flyers, families, PSU transfers and interstate business trips.",
                 },
               ].map((item) => {
                 const Icon = item.icon;
@@ -1642,22 +1615,23 @@ export default async function AirportRoutePage({
         </section>
 
         {/* =================================================
-            ROUTE FAQs
+            ROUTE FAQs (AEO FEATURED SNIPPETS)
         ================================================= */}
 
         <section className="border-b border-slate-100 bg-white py-14 lg:py-20">
           <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
             <div className="mb-10 text-center">
               <span className="text-xs font-black uppercase tracking-[0.18em] text-blue-700">
-                Route Booking Help
+                One-Way Taxi &amp; Rental FAQs
               </span>
 
               <h2 className="mt-3 text-3xl font-black text-slate-950">
-                Frequently Asked Questions
+                Answers for {origin} to {destination} Cab Booking
               </h2>
 
               <p className="mt-3 text-sm leading-6 text-slate-500">
-                Common questions about {origin} to {destination} taxi booking.
+                Quick answers on one-way fares, vehicle options, flight timing
+                and interstate permits.
               </p>
             </div>
 
@@ -1701,11 +1675,11 @@ export default async function AirportRoutePage({
 
               <div>
                 <h2 className="text-lg font-black text-slate-950">
-                  Related Airport Taxi Searches
+                  High-Intent Taxi, Cab &amp; Car Rental Searches
                 </h2>
 
                 <p className="mt-1 text-xs text-slate-500">
-                  Search phrases related to this route and service.
+                  Search terms mapped to this one-way airport transfer corridor.
                 </p>
               </div>
             </div>
@@ -1730,12 +1704,12 @@ export default async function AirportRoutePage({
         <section className="border-t border-slate-200 bg-white py-12">
           <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-black text-slate-950">
-              Explore More Airport Taxi Routes
+              More One-Way Airport Taxi &amp; Car Rental Routes
             </h2>
 
             <p className="mt-2 text-sm leading-6 text-slate-500">
-              Explore reverse and nearby airport transfer routes available for
-              enquiry through {BUSINESS_NAME}.
+              Explore reverse and nearby one-way airport corridors operated by{" "}
+              {BUSINESS_NAME}.
             </p>
 
             <div className="mt-6 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -1763,13 +1737,13 @@ export default async function AirportRoutePage({
         <section className="bg-gradient-to-r from-[#071a3a] to-[#063b8f] px-4 py-14 text-center text-white sm:px-6 lg:py-16">
           <div className="mx-auto max-w-3xl">
             <h2 className="text-3xl font-black sm:text-4xl">
-              Book Your {origin} to {destination} Taxi
+              Book One-Way {origin} to {destination} Taxi &amp; Car Rental
             </h2>
 
             <p className="mt-4 leading-7 text-blue-100">
-              Share your travel date, pickup details and vehicle preference.
-              Contact {BUSINESS_NAME} for availability and a route-specific
-              quotation.
+              Share your travel date, pickup address and vehicle preference.
+              Contact {BUSINESS_NAME} for live one-way availability and instant
+              dispatch.
             </p>
 
             <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
@@ -1787,7 +1761,7 @@ export default async function AirportRoutePage({
                 rel="noopener noreferrer"
                 className="inline-flex min-h-14 items-center justify-center gap-2 rounded-xl border border-white/25 bg-white/10 px-7 text-sm font-black text-white transition hover:bg-white/20"
               >
-                Enquire on WhatsApp
+                WhatsApp One-Way Quote
                 <ArrowRight className="h-4 w-4" />
               </a>
             </div>

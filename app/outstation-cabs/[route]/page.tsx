@@ -7,7 +7,7 @@ import Link from "next/link";
 import RouteHero from "@/components/RouteHero";
 import RouteStartingFareCard from "@/components/RouteStartingFareCard";
 import { getRouteFareSummary, formatINR } from "@/lib/routeFareHelper";
-import { VEHICLES } from "@/lib/fareCalculator"; // <-- Yahan apni central fare engine file ka exact path rakhein
+import { VEHICLES } from "@/lib/fareCalculator";
 import { PHONE } from "@/components/data";
 import Navbar from "@/components/landing/Navbar";
 import FloatingContact from "@/components/FloatingContact";
@@ -273,7 +273,6 @@ const ALL_HUBS: HubInfo[] = [...CG_HUBS, ...INTERSTATE_HUBS];
 
 /* =========================================================
    VERIFIED ROUTE FACTS (AEO & GEO DIRECT ANSWERS)
-   Keys are sorted alphabetically so both directions match.
 ========================================================= */
 
 type RouteFacts = {
@@ -586,6 +585,64 @@ function resolveOutstationRoute(rawRoute: string): ResolvedOutstationRoute | nul
 }
 
 /* =========================================================
+   PROGRAMMATIC SEO KEYWORD ENGINE
+========================================================= */
+
+function buildOutstationKeywords(resolved: ResolvedOutstationRoute): string[] {
+  const {
+    origin,
+    destination,
+    originHub,
+    destHub,
+    involvesKorba,
+    involvesRaipur,
+  } = resolved;
+
+  const modifiers = [
+    "outstation cab",
+    "one way taxi",
+    "intercity cab",
+    "car rental",
+    "zero return fare cab",
+    "pay after trip taxi",
+    "direct owner cab",
+    "non-app cab booking",
+  ];
+
+  const fleet = [
+    "Swift Dzire taxi",
+    "Maruti Ertiga 7 seater cab",
+    "Innova Crysta outstation cab",
+  ];
+
+  const list: string[] = [
+    ...modifiers.map((m) => `${origin} to ${destination} ${m}`),
+    ...fleet.map((f) => `${origin} to ${destination} ${f}`),
+    `${origin} to ${destination} cab fare`,
+    `${origin} to ${destination} road distance`,
+    `chhattisgarh interstate taxi ${origin} ${destination}`,
+    ...(involvesKorba
+      ? [
+          "outstation cab service korba chhattisgarh",
+          "korba bus stand road taxi service",
+          "balco ntpc korba outstation cab",
+        ]
+      : []),
+    ...(involvesRaipur
+      ? [
+          "outstation taxi raipur chhattisgarh",
+          "raipur airport mana outstation cab",
+          "interstate cab service chhattisgarh",
+        ]
+      : []),
+    `${originHub.state} to ${destHub.state} cab`,
+    BUSINESS_NAME,
+  ];
+
+  return Array.from(new Set(list));
+}
+
+/* =========================================================
    STATIC PARAMS (BIDIRECTIONAL PRIORITY INTERSTATE ROUTES)
 ========================================================= */
 
@@ -630,7 +687,6 @@ function getRelatedOutstationRoutes(resolved: ResolvedOutstationRoute) {
     },
   ];
 
-  // If origin is in CG, suggest interstate destinations; if interstate, suggest Korba/Raipur/CG first
   const priorityCg = ["korba", "raipur", "bilaspur", "ambikapur", "raigarh"];
   if (originHub.isInterstate) {
     for (const cgSlug of priorityCg) {
@@ -706,13 +762,11 @@ export async function generateMetadata({
     destination
   );
 
-  const regionTag =
-    involvesKorba || involvesRaipur ? " (Chhattisgarh)" : "";
+  const regionTag = involvesKorba || involvesRaipur ? " (Chhattisgarh)" : "";
 
-  // Uses layout.tsx template: "%s | Khatu Rides Travels Co."
   const title = fareSummary
-    ? `${origin} to ${destination} Outstation Cab @ ${fareSummary.startingFareFormatted} | Zero Hidden Charges`
-    : `${origin} to ${destination} Outstation Cab${regionTag} | One-Way & Round-Trip Taxi`;
+    ? `${origin} to ${destination} Outstation Cab @ ${fareSummary.startingFareFormatted} | One-Way Taxi & Car Rental`
+    : `${origin} to ${destination} Outstation Cab${regionTag} | One-Way Taxi & Car Rental`;
   const fullTitle = `${title} | ${BUSINESS_NAME}`;
 
   const distanceText = fareSummary?.distanceLabel ?? facts?.distance ?? "";
@@ -722,44 +776,20 @@ export async function generateMetadata({
     : "";
 
   const description = fareSummary
-    ? `Book 24/7 outstation taxi from ${origin} to ${destination} starting @ ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
+    ? `Book 24/7 outstation taxi, one-way cab & car rental from ${origin} to ${destination} starting @ ${fareSummary.startingFareFormatted} (Dzire), ${formatINR(
         fareSummary.faresByVehicle.ertiga.oneWay
       )} (Ertiga) & ${formatINR(
         fareSummary.faresByVehicle.crysta.oneWay
-      )} (Crysta).${factSnippet} Zero return fare & zero hidden charges. Call ${activePhoneDisplay}.`
-    : `Book 24/7 outstation taxi from ${origin} to ${destination} with ${BUSINESS_NAME}.${factSnippet} One-way drops, round trips & interstate AC cabs (Dzire, Ertiga, Innova Crysta) with zero hidden charges. Call ${activePhoneDisplay}.`;
+      )} (Crysta).${factSnippet} Zero return fare. Call ${activePhoneDisplay}.`
+    : `Book 24/7 outstation taxi, one-way cab & car rental from ${origin} to ${destination} with ${BUSINESS_NAME}.${factSnippet} Interstate AC cabs (Dzire, Ertiga, Innova Crysta). Call ${activePhoneDisplay}.`;
 
-  const keywords = [
-    `outstation cab ${origin} to ${destination}`,
-    `${origin} to ${destination} outstation taxi`,
-    `one way taxi ${origin} to ${destination}`,
-    `${origin} to ${destination} round trip cab`,
-    `intercity cab ${origin} to ${destination}`,
-    `${origin} to ${destination} cab fare`,
-    ...(involvesKorba
-      ? [
-          "outstation cab service korba chhattisgarh",
-          "korba to interstate taxi service",
-          "balco ntpc korba outstation cab",
-        ]
-      : []),
-    ...(involvesRaipur
-      ? [
-          "outstation taxi raipur",
-          "raipur airport mana outstation cab",
-          "interstate cab service chhattisgarh",
-        ]
-      : []),
-    `Swift Dzire ${origin} to ${destination}`,
-    `Ertiga cab ${origin} to ${destination}`,
-    `Innova Crysta outstation ${origin} to ${destination}`,
-    BUSINESS_NAME,
-  ];
+  const keywords = buildOutstationKeywords(resolved);
 
   return {
     title,
     description,
     keywords,
+    category: "Outstation Cab, One-Way Taxi & Car Rental",
     alternates: {
       canonical,
       languages: {
@@ -771,6 +801,8 @@ export async function generateMetadata({
       "geo.placename": `${origin}, ${destination}, ${originHub.state}`,
       "geo.position": `${originHub.lat};${originHub.lng}`,
       ICBM: `${originHub.lat}, ${originHub.lng}`,
+      "ai:entity": `${BUSINESS_NAME} — Outstation & Interstate Cab Service`,
+      "ai:corridor": `${origin} to ${destination}`,
     },
     robots: {
       index: true,
@@ -824,7 +856,6 @@ export default async function OutstationRoutePage({
     notFound();
   }
 
-  // 301 Permanent Redirect for non-canonical uppercase, alias, or spaced slugs
   if (routeParam !== resolved.canonicalSlug) {
     permanentRedirect(`/outstation-cabs/${resolved.canonicalSlug}`);
   }
@@ -850,26 +881,24 @@ export default async function OutstationRoutePage({
     destination
   );
 
-  const displayDistance =
-    fareSummary?.distanceLabel ?? facts?.distance ?? null;
-  const displayDuration =
-    fareSummary?.durationLabel ?? facts?.duration ?? null;
-  const displayHighway =
-    fareSummary?.highwayCorridor ?? facts?.highway ?? null;
+  const displayDistance = fareSummary?.distanceLabel ?? facts?.distance ?? null;
+  const displayDuration = fareSummary?.durationLabel ?? facts?.duration ?? null;
+  const displayHighway = fareSummary?.highwayCorridor ?? facts?.highway ?? null;
 
   const canonical = `${SITE_URL}/outstation-cabs/${canonicalSlug}`;
   const relatedRoutes = getRelatedOutstationRoutes(resolved);
+  const seoKeywords = buildOutstationKeywords(resolved);
 
   const faqs = [
     ...(fareSummary
       ? [
           {
             question: `What is the starting outstation cab fare, road distance, and travel time from ${origin} to ${destination}?`,
-            answer: `Outstation one-way cab from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
+            answer: `Direct answer: Outstation one-way cab from ${origin} to ${destination} starts at ${fareSummary.startingFareFormatted} for Maruti Swift Dzire, ${formatINR(
               fareSummary.faresByVehicle.ertiga.oneWay
             )} for Maruti Ertiga, and ${formatINR(
               fareSummary.faresByVehicle.crysta.oneWay
-            )} for Toyota Innova Crysta (including 10% B2C online discount). The road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}), taking approximately ${fareSummary.durationLabel} with zero return fare and zero hidden charges.`,
+            )} for Toyota Innova Crysta (including 10% B2C online discount). Road distance is ${fareSummary.distanceLabel} (${fareSummary.highwayCorridor}), taking approximately ${fareSummary.durationLabel} with zero return fare.`,
           },
         ]
       : facts
@@ -884,7 +913,7 @@ export default async function OutstationRoutePage({
       ? [
           {
             question: `Which localities in Korba, Chhattisgarh do you cover for outstation pickup/drop?`,
-            answer: `Our Korba head office (Bus Stand Road) provides 24/7 doorstep pickup and drop across Transport Nagar, Kosabadi, MP Nagar, Niharika, Ghantaghar, Power House Road, Rampur, Korba Railway Station, BALCO Township, NTPC Jamnipali, Darri, Dipka, Gevra, and Kusmunda. Call ${KORBA_PHONE_DISPLAY}.`,
+            answer: `Our Korba desk covers Bus Stand Road, Transport Nagar, Kosabadi, MP Nagar, Niharika, Ghantaghar, Power House Road, Rampur, Korba Railway Station, BALCO Township, NTPC Jamnipali, Darri, Dipka, Gevra, and Kusmunda. Call ${KORBA_PHONE_DISPLAY}.`,
           },
         ]
       : []),
@@ -892,28 +921,24 @@ export default async function OutstationRoutePage({
       ? [
           {
             question: `Do you provide Raipur Airport (Mana) and Raipur Railway Station pickup/drop for ${origin} to ${destination}?`,
-            answer: `Yes! Our Raipur hub covers Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Shankar Nagar, VIP Road, Bhatagaon ISBT, and Nava Raipur Atal Nagar 24/7. Call ${RAIPUR_PHONE_DISPLAY}.`,
+            answer: `Yes. Our Raipur hub covers Swami Vivekananda Airport (Mana), Raipur Junction, Telibandha, Tatibandh, Shankar Nagar, VIP Road, Bhatagaon ISBT, and Nava Raipur Atal Nagar 24/7. Call ${RAIPUR_PHONE_DISPLAY}.`,
           },
         ]
       : []),
     {
       question: `Are toll taxes and inter-state border permits included in the ${origin} to ${destination} fare?`,
-      answer: `When you book an outstation cab from ${origin} to ${destination} with ${BUSINESS_NAME}, your quotation clearly clarifies FASTag tolls, state border taxes (${originHub.state} / ${destHub.state}), and driver allowance upfront so there are zero hidden surprises.`,
+      answer: `Your quotation clearly clarifies FASTag tolls, state border taxes (${originHub.state} / ${destHub.state}), and driver allowance upfront before dispatch.`,
     },
     {
-      question: `Can I book a one-way drop instead of a round trip from ${origin} to ${destination}?`,
-      answer: `Yes! We offer both one-way drop taxis (pay only for one side) and multi-day round-trip packages from ${origin} to ${destination}.`,
+      question: `Can I book a one-way drop from ${origin} to ${destination}?`,
+      answer: `Yes. We specialize in one-way drop taxis (pay only for one side) as well as custom multi-day outstation car rentals from ${origin} to ${destination}.`,
     },
     {
       question: `Can I book a cab for early morning or late-night highway travel to ${destination}?`,
-      answer: `Yes, our dispatch operates 24/7. Our drivers are verified and experienced in night and early morning highway travel between ${origin} (${originHub.state}) and ${destination} (${destHub.state}). Call ${activePhoneDisplay}.`,
+      answer: `Yes, dispatch operates 24/7 with verified highway drivers between ${origin} (${originHub.state}) and ${destination} (${destHub.state}). Call ${activePhoneDisplay}.`,
     },
   ];
 
-  // Unified SEO + AEO + GEO Knowledge Graph (@graph)
-  // Includes page-scoped LocalBusiness + TravelAgency with AggregateRating & AggregateOffer
-  // bound strictly to this route's canonical URL so Google displays 4.9★ + starting price
-  // with zero canonical errors.
   const structuredData = {
     "@context": "https://schema.org",
     "@graph": [
@@ -924,20 +949,12 @@ export default async function OutstationRoutePage({
         name: fareSummary
           ? `${origin} to ${destination} Outstation Cab @ ${fareSummary.startingFareFormatted} | ${BUSINESS_NAME}`
           : `${origin} to ${destination} Outstation Cab | ${BUSINESS_NAME}`,
-        description: `24/7 outstation one-way and round-trip AC cab service from ${origin} to ${destination}.`,
+        description: `24/7 outstation one-way AC cab & car rental service from ${origin} to ${destination}.`,
         inLanguage: "en-IN",
-        isPartOf: {
-          "@id": `${SITE_URL}/#website`,
-        },
-        about: {
-          "@id": `${canonical}#service`,
-        },
-        mainEntity: {
-          "@id": `${canonical}#localbusiness`,
-        },
-        breadcrumb: {
-          "@id": `${canonical}#breadcrumb`,
-        },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+        about: { "@id": `${canonical}#service` },
+        mainEntity: { "@id": `${canonical}#localbusiness` },
+        breadcrumb: { "@id": `${canonical}#breadcrumb` },
         speakable: {
           "@type": "SpeakableSpecification",
           cssSelector: ["h1", "main p"],
@@ -947,12 +964,7 @@ export default async function OutstationRoutePage({
         "@type": "BreadcrumbList",
         "@id": `${canonical}#breadcrumb`,
         itemListElement: [
-          {
-            "@type": "ListItem",
-            position: 1,
-            name: "Home",
-            item: SITE_URL,
-          },
+          { "@type": "ListItem", position: 1, name: "Home", item: SITE_URL },
           {
             "@type": "ListItem",
             position: 2,
@@ -968,7 +980,7 @@ export default async function OutstationRoutePage({
         ],
       },
       {
-        "@type": ["LocalBusiness", "TravelAgency"],
+        "@type": ["LocalBusiness", "TravelAgency", "TaxiService"],
         "@id": `${canonical}#localbusiness`,
         name: `${BUSINESS_NAME} - ${origin} to ${destination} Outstation Cab`,
         url: canonical,
@@ -979,9 +991,7 @@ export default async function OutstationRoutePage({
         priceRange: fareSummary
           ? `${fareSummary.startingFareFormatted} - ${formatINR(fareSummary.highFare)}`
           : `₹${SEDAN_RATE}/km - ₹${CRYSTA_RATE}/km`,
-        parentOrganization: {
-          "@id": `${SITE_URL}/#organization`,
-        },
+        parentOrganization: { "@id": `${SITE_URL}/#organization` },
         aggregateRating: {
           "@type": "AggregateRating",
           ratingValue: "4.9",
@@ -1039,31 +1049,10 @@ export default async function OutstationRoutePage({
       {
         "@type": "Service",
         "@id": `${canonical}#service`,
-        serviceType: "Outstation Intercity Taxi",
+        serviceType: "Outstation Intercity & Interstate Taxi",
         name: `${origin} to ${destination} Outstation Cab`,
         url: canonical,
-        description: `Intercity and interstate cab service providing one-way drops and round-trip transfers from ${origin} to ${destination}${
-          displayDistance
-            ? ` (${displayDistance}${displayDuration ? `, ${displayDuration}` : ""})`
-            : ""
-        } with zero hidden charges and verified highway drivers.`,
-        provider: {
-          "@id": `${canonical}#localbusiness`,
-        },
-        areaServed: [
-          { "@type": "City", name: origin },
-          { "@type": "City", name: destination },
-          { "@type": "State", name: originHub.state },
-          { "@type": "State", name: destHub.state },
-          ...originHub.localities.slice(0, 6).map((loc) => ({
-            "@type": "Place",
-            name: loc,
-          })),
-          ...destHub.localities.slice(0, 6).map((loc) => ({
-            "@type": "Place",
-            name: loc,
-          })),
-        ],
+        provider: { "@id": `${canonical}#localbusiness` },
         offers: {
           "@type": "AggregateOffer",
           priceCurrency: "INR",
@@ -1080,48 +1069,31 @@ export default async function OutstationRoutePage({
           offerCount: "3",
           url: canonical,
         },
-        hasOfferCatalog: {
-          "@type": "OfferCatalog",
-          name: `${origin} to ${destination} Outstation Fleet`,
-          itemListElement: [
-            {
-              "@type": "Offer",
-              priceCurrency: "INR",
-              ...(fareSummary
-                ? { price: String(fareSummary.faresByVehicle.sedan.oneWay) }
-                : { price: String(SEDAN_RATE), unitText: "KM" }),
-              availability: "https://schema.org/InStock",
-              itemOffered: {
-                "@type": "Service",
-                name: `Swift Dzire Outstation Sedan (${origin} to ${destination})`,
-              },
-            },
-            {
-              "@type": "Offer",
-              priceCurrency: "INR",
-              ...(fareSummary
-                ? { price: String(fareSummary.faresByVehicle.ertiga.oneWay) }
-                : { price: String(ERTIGA_RATE), unitText: "KM" }),
-              availability: "https://schema.org/InStock",
-              itemOffered: {
-                "@type": "Service",
-                name: `Maruti Ertiga 7-Seater Outstation SUV (${origin} to ${destination})`,
-              },
-            },
-            {
-              "@type": "Offer",
-              priceCurrency: "INR",
-              ...(fareSummary
-                ? { price: String(fareSummary.faresByVehicle.crysta.oneWay) }
-                : { price: String(CRYSTA_RATE), unitText: "KM" }),
-              availability: "https://schema.org/InStock",
-              itemOffered: {
-                "@type": "Service",
-                name: `Toyota Innova Crysta Outstation Cab (${origin} to ${destination})`,
-              },
-            },
-          ],
-        },
+      },
+      {
+        "@type": "HowTo",
+        "@id": `${canonical}#howto`,
+        name: `How to Book ${origin} to ${destination} Outstation Cab`,
+        step: [
+          {
+            "@type": "HowToStep",
+            position: 1,
+            name: "Confirm Route & Travel Date",
+            text: `Share pickup in ${origin}, drop in ${destination}, and travel date/time.`,
+          },
+          {
+            "@type": "HowToStep",
+            position: 2,
+            name: "Choose Vehicle Class",
+            text: "Pick Maruti Swift Dzire, Maruti Ertiga, or Toyota Innova Crysta.",
+          },
+          {
+            "@type": "HowToStep",
+            position: 3,
+            name: "Confirm on Call or WhatsApp",
+            text: `Contact ${activePhoneDisplay} for instant one-way quote and driver dispatch.`,
+          },
+        ],
       },
       {
         "@type": "FAQPage",
@@ -1129,41 +1101,11 @@ export default async function OutstationRoutePage({
         mainEntity: faqs.map((item) => ({
           "@type": "Question",
           name: item.question,
-          acceptedAnswer: {
-            "@type": "Answer",
-            text: item.answer,
-          },
+          acceptedAnswer: { "@type": "Answer", text: item.answer },
         })),
       },
     ],
   };
-
-  const seoKeywords = [
-    `Outstation taxi ${origin} to ${destination}`,
-    `${origin} to ${destination} one way cab`,
-    `${origin} to ${destination} round trip taxi`,
-    `Intercity cab ${origin} to ${destination}`,
-    `Swift Dzire cab ${origin} to ${destination}`,
-    `Ertiga 7-seater ${origin} to ${destination}`,
-    `Innova Crysta hire ${origin} to ${destination}`,
-    ...(involvesKorba
-      ? [
-          "Outstation cab service Korba Chhattisgarh",
-          "Bus Stand Road & Transport Nagar Korba taxi",
-          "BALCO & NTPC Jamnipali Korba outstation cab",
-        ]
-      : []),
-    ...(involvesRaipur
-      ? [
-          "Raipur Airport (Mana) outstation taxi",
-          "Raipur Railway Station to interstate cab",
-          "Outstation taxi service Chhattisgarh",
-        ]
-      : []),
-    `${origin} to ${destination} outstation fare`,
-    `${origin} to ${destination} road distance`,
-    `24x7 interstate taxi ${origin}`,
-  ];
 
   const makeWhatsAppUrl = (vehicle?: string, exactFare?: number) => {
     const carLine = vehicle ? `\nPreferred Vehicle: ${vehicle}` : "";
@@ -1173,7 +1115,7 @@ export default async function OutstationRoutePage({
       ? `\nEst. Starting Fare: ${fareSummary.startingFareFormatted} (${fareSummary.distanceLabel})`
       : "";
     const msg = encodeURIComponent(
-      `Hello ${BUSINESS_NAME}, I want to book an outstation cab.\n\nFrom: ${origin}\nTo: ${destination}${carLine}${fareLine}\n\nPlease share availability and best one-way / round-trip fare.`
+      `Hello ${BUSINESS_NAME}, I want to book an outstation cab.\n\nFrom: ${origin}\nTo: ${destination}${carLine}${fareLine}\n\nPlease share availability and best one-way fare.`
     );
     return `https://wa.me/${activeWhatsapp}?text=${msg}`;
   };
@@ -1184,7 +1126,6 @@ export default async function OutstationRoutePage({
       <FloatingContact origin={origin} destination={destination} />
 
       <main className="flex flex-col min-h-screen bg-[#f8fafc] font-sans">
-        {/* Unified SEO + AEO + GEO JSON-LD */}
         <script
           type="application/ld+json"
           dangerouslySetInnerHTML={{
@@ -1192,7 +1133,6 @@ export default async function OutstationRoutePage({
           }}
         />
 
-        {/* SEO Breadcrumbs */}
         <nav
           aria-label="Breadcrumb"
           className="bg-slate-900 text-slate-400 text-xs py-2 px-4 sm:px-6 lg:px-8 flex items-center gap-2 overflow-x-auto whitespace-nowrap"
@@ -1210,7 +1150,6 @@ export default async function OutstationRoutePage({
 
         <RouteHero initialPickup={origin} initialDrop={destination} />
 
-        {/* OUTSTATION TRUST BAR */}
         <div className="bg-gradient-to-r from-indigo-900 via-indigo-800 to-slate-900 text-white py-6 border-b-4 border-amber-400 shadow-xl relative z-10">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center divide-x divide-white/10">
@@ -1231,7 +1170,7 @@ export default async function OutstationRoutePage({
               <div className="px-2 group">
                 <RouteIcon className="w-7 h-7 text-amber-400 mx-auto mb-2 group-hover:scale-110 transition-transform" />
                 <p className="text-[11px] md:text-xs font-bold uppercase tracking-widest text-slate-300">
-                  One-Way &amp; Round Trip
+                  One-Way &amp; Car Rental
                 </p>
               </div>
               <div className="px-2 group">
@@ -1244,7 +1183,6 @@ export default async function OutstationRoutePage({
           </div>
         </div>
 
-        {/* LIVE STARTING FARE & VEHICLE BREAKDOWN TABLE */}
         {fareSummary && (
           <RouteStartingFareCard
             origin={origin}
@@ -1256,19 +1194,18 @@ export default async function OutstationRoutePage({
           />
         )}
 
-        {/* ROUTE OVERVIEW */}
         <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 md:py-24">
           <div className="flex flex-col lg:flex-row gap-16 items-center">
             <div className="lg:w-1/2 space-y-6">
               <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-indigo-100/80 border border-indigo-200 text-indigo-800 text-xs font-black uppercase tracking-wider">
-                <RouteIcon className="w-4 h-4" />{" "}
+                <RouteIcon className="w-4 h-4" />
                 {fareSummary
                   ? `Starting @ ${fareSummary.startingFareFormatted} • 24/7 Interstate Travel`
                   : "24/7 Intercity & Interstate Travel"}
               </div>
 
               <h1 className="text-3xl md:text-[42px] font-black text-slate-900 leading-[1.15]">
-                Outstation Cab from{" "}
+                Outstation Cab &amp; One-Way Taxi from{" "}
                 <span className="text-amber-500">{origin}</span> to{" "}
                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-indigo-600 to-blue-500">
                   {destination}
@@ -1276,8 +1213,8 @@ export default async function OutstationRoutePage({
               </h1>
 
               <p className="text-lg text-slate-600 leading-relaxed font-medium">
-                Long-distance highway travel made safe and comfortable! Book a
-                reliable AC outstation cab from{" "}
+                Direct answer: Book a reliable AC outstation cab, one-way taxi,
+                or rental car from{" "}
                 <strong className="text-slate-900">
                   {origin} ({originHub.state})
                 </strong>{" "}
@@ -1285,15 +1222,13 @@ export default async function OutstationRoutePage({
                 <strong className="text-slate-900">
                   {destination} ({destHub.state})
                 </strong>{" "}
-                with {BUSINESS_NAME}. Choose a one-way drop
+                with {BUSINESS_NAME}
                 {fareSummary
-                  ? ` (starting @ ${fareSummary.startingFareFormatted})`
+                  ? ` starting @ ${fareSummary.startingFareFormatted}`
                   : ""}{" "}
-                with zero return fare or a flexible multi-day round trip with
-                zero hidden charges.
+                with zero return fare and verified highway drivers.
               </p>
 
-              {/* Verified Distance & Duration Facts (AEO/GEO) */}
               {(displayDistance || displayDuration) && (
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                   {displayDistance && (
@@ -1359,7 +1294,6 @@ export default async function OutstationRoutePage({
               </div>
             </div>
 
-            {/* Visual Card */}
             <div className="lg:w-1/2 w-full">
               <div className="bg-white rounded-[32px] p-8 md:p-10 shadow-[0_20px_60px_-15px_rgba(0,0,0,0.1)] border border-slate-100 relative overflow-hidden">
                 <div className="absolute -top-10 -right-10 w-40 h-40 bg-gradient-to-bl from-indigo-100 to-transparent rounded-full -z-0" />
@@ -1415,8 +1349,7 @@ export default async function OutstationRoutePage({
                       One-Way Policy
                     </p>
                     <p className="text-slate-800 font-semibold text-sm mt-0.5">
-                      Why pay return fares? Book our one-way drop to{" "}
-                      {destination}
+                      Book our one-way drop to {destination}
                       {fareSummary
                         ? ` starting @ ${fareSummary.startingFareFormatted}`
                         : ""}{" "}
@@ -1429,7 +1362,6 @@ export default async function OutstationRoutePage({
           </div>
         </section>
 
-        {/* HYPER-LOCAL PICKUP & DROP COVERAGE (ORIGIN + DESTINATION LOCALITIES) */}
         <section className="bg-white py-14 border-t border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="max-w-3xl mb-8">
@@ -1478,7 +1410,6 @@ export default async function OutstationRoutePage({
           </div>
         </section>
 
-        {/* FLEET & FARE GUIDE */}
         <section className="bg-white py-16 border-y border-slate-100">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center max-w-3xl mx-auto mb-12">
@@ -1492,7 +1423,7 @@ export default async function OutstationRoutePage({
             </div>
 
             <div className="grid md:grid-cols-3 gap-6">
-              <div className="border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all duration-300 hover:border-amber-300 group flex flex-col justify-between">
+              <div className="border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-4">
                     <div>
@@ -1503,7 +1434,7 @@ export default async function OutstationRoutePage({
                         Maruti Swift Dzire
                       </p>
                     </div>
-                    <CarFront className="w-10 h-10 text-slate-300 group-hover:text-amber-400 transition-colors" />
+                    <CarFront className="w-10 h-10 text-slate-300" />
                   </div>
                   <p className="text-lg font-black text-indigo-700 mb-4">
                     {fareSummary
@@ -1543,7 +1474,7 @@ export default async function OutstationRoutePage({
                 </a>
               </div>
 
-              <div className="border border-amber-400 bg-amber-50/30 rounded-3xl p-6 shadow-md hover:shadow-xl transition-all duration-300 relative group flex flex-col justify-between">
+              <div className="border border-amber-400 bg-amber-50/30 rounded-3xl p-6 shadow-md hover:shadow-xl transition-all relative flex flex-col justify-between">
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-amber-400 text-slate-900 text-[10px] font-black uppercase px-3 py-1 rounded-full tracking-widest">
                   Highway Favorite
                 </div>
@@ -1597,7 +1528,7 @@ export default async function OutstationRoutePage({
                 </a>
               </div>
 
-              <div className="border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all duration-300 hover:border-indigo-400 group flex flex-col justify-between">
+              <div className="border border-slate-200 rounded-3xl p-6 hover:shadow-xl transition-all flex flex-col justify-between">
                 <div>
                   <div className="flex justify-between items-start mb-4">
                     <div>
@@ -1608,7 +1539,7 @@ export default async function OutstationRoutePage({
                         Toyota Innova Crysta
                       </p>
                     </div>
-                    <CarFront className="w-10 h-10 text-slate-300 group-hover:text-indigo-500 transition-colors" />
+                    <CarFront className="w-10 h-10 text-slate-300" />
                   </div>
                   <p className="text-lg font-black text-indigo-700 mb-4">
                     {fareSummary
@@ -1651,7 +1582,6 @@ export default async function OutstationRoutePage({
           </div>
         </section>
 
-        {/* FAQs */}
         <section className="py-16 bg-white border-b border-slate-100">
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="text-center mb-12">
@@ -1663,7 +1593,7 @@ export default async function OutstationRoutePage({
               {faqs.map((faq) => (
                 <div
                   key={faq.question}
-                  className="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-100 hover:shadow-md transition duration-300"
+                  className="bg-slate-50 p-6 md:p-8 rounded-3xl border border-slate-100 hover:shadow-md transition"
                 >
                   <h3 className="font-black text-xl text-slate-900 flex items-start gap-3">
                     <span className="text-indigo-600">Q.</span> {faq.question}
@@ -1677,7 +1607,6 @@ export default async function OutstationRoutePage({
           </div>
         </section>
 
-        {/* RELATED OUTSTATION ROUTES (INTERNAL LINKING) */}
         <section className="py-12 bg-slate-50 border-b border-slate-200">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <h2 className="text-2xl font-black text-slate-900">
@@ -1704,20 +1633,19 @@ export default async function OutstationRoutePage({
           </div>
         </section>
 
-        {/* KEYWORD CLOUD */}
         <section className="py-12 bg-slate-900">
           <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
             <div className="flex items-center justify-center gap-2 mb-8">
               <Search className="w-5 h-5 text-amber-500" />
               <h2 className="text-lg font-bold text-white">
-                Popular Outstation Searches
+                Outstation Searches
               </h2>
             </div>
             <div className="flex flex-wrap justify-center gap-3">
               {seoKeywords.map((keyword) => (
                 <span
                   key={keyword}
-                  className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-full text-xs sm:text-sm font-semibold text-slate-400 hover:border-amber-400 hover:text-white transition-colors cursor-default"
+                  className="px-4 py-2 bg-slate-800 border border-slate-700 rounded-full text-xs sm:text-sm font-semibold text-slate-300 hover:border-amber-400 hover:text-white transition-colors cursor-default"
                 >
                   {keyword}
                 </span>
